@@ -2,14 +2,18 @@
 
 Ferramenta de mesa para D&D 5e: o baralho dos 22 Arcanos Maiores de Qamar. Sorteia três cartas, controla as cargas e mostra o efeito de cada uma. Roda no navegador, sem login, sem build e sem dependências. Funciona offline depois do primeiro acesso.
 
+**App:** https://taro-de-qamar.vercel.app/
+
 ## Abrir localmente
 
 - Duplo clique em `index.html`. O offline não ativa assim (o navegador não registra service worker em `file:`), mas o resto funciona.
 - Ou, para testar com offline: `python -m http.server 8000` na pasta e abrir `http://localhost:8000`.
 
-## Publicar no GitHub Pages
+## Publicar
 
-No repositório: Settings → Pages → Deploy from a branch → `main` / root → Save. O endereço aparece na mesma tela em alguns minutos.
+A Vercel está conectada ao repositório: cada commit na `main` publica sozinho em https://taro-de-qamar.vercel.app/ em cerca de um minuto. Não há build: a Vercel serve os arquivos como estão.
+
+As cargas ficam salvas no navegador de cada aparelho. Use sempre o mesmo link no celular.
 
 ## Editar uma carta
 
