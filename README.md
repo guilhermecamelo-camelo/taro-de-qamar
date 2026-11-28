@@ -1,0 +1,72 @@
+# Tarô de Qamar
+
+Ferramenta de mesa para D&D 5e: o baralho dos 22 Arcanos Maiores de Qamar. Sorteia três cartas, controla as cargas e mostra o efeito de cada uma. Roda no navegador, sem login, sem build e sem dependências. Funciona offline depois do primeiro acesso.
+
+## Abrir localmente
+
+- Duplo clique em `index.html`. O offline não ativa assim (o navegador não registra service worker em `file:`), mas o resto funciona.
+- Ou, para testar com offline: `python -m http.server 8000` na pasta e abrir `http://localhost:8000`.
+
+## Publicar no GitHub Pages
+
+No repositório: Settings → Pages → Deploy from a branch → `main` / root → Save. O endereço aparece na mesma tela em alguns minutos.
+
+## Editar uma carta
+
+Todo o conteúdo fica em `cartas.js`. Pelo site do GitHub: abrir `cartas.js` → clicar no lápis → editar → Commit changes. Depois de publicar, o app busca a versão nova quando houver internet.
+
+Cada carta tem `numero`, `nome` e dois lados, `normal` e `invertida`. Cada lado tem:
+
+| Campo | O que é |
+|---|---|
+| `simbolo` | Significado simbólico resumido (até ~8 palavras). Sempre obrigatório. |
+| `status` | `"rascunho"`, `"em-revisao"`, `"aprovado"` ou `"indefinido"` (ver abaixo). |
+| `tipo` | `"magia"` (magia do Livro do Jogador) ou `"proprio"` (efeito homebrew). |
+| `magia` | Nome da magia em português. Só para `tipo: "magia"`. |
+| `pagina` | Página no Livro do Jogador, número maior que 0. Só para `tipo: "magia"`. |
+| `alcance` | Alcance da magia ou do efeito. |
+| `duracao` | Duração da magia ou do efeito. |
+| `concentracao` | `true` ou `false` (sem aspas). |
+| `efeito` | Texto completo do efeito, como aparece na tela. |
+
+Status:
+
+| Valor | Rótulo na tela | Significado |
+|---|---|---|
+| `"indefinido"` | Não definido | Efeito não criado. A tela mostra "Efeito ainda não definido" e não oferece Escolher. Só `simbolo` e `status` são necessários. |
+| `"rascunho"` | Rascunho | Efeito escrito, ainda não revisado. |
+| `"em-revisao"` | Em revisão | Em análise pelo mestre. |
+| `"aprovado"` | Aprovado | Aprovado pelo mestre. |
+
+Para aprovar, troque `status` para `"em-revisao"` ou `"aprovado"`. Qualquer status diferente de `"indefinido"` exige `tipo`, `efeito`, `alcance`, `duracao` e `concentracao` (e `magia` e `pagina` se o tipo for `"magia"`).
+
+**Se houver erro** (vírgula faltando, campo vazio, status escrito errado, número de cartas diferente de 22), o app abre mesmo assim e mostra um aviso no topo da tela listando cada problema, com a carta e o lado. Corrija o que o aviso apontar.
+
+## Testes
+
+Node 18 ou mais novo, na pasta do projeto:
+
+```
+node --test
+```
+
+Os testes cobrem a lógica (sorteio, cargas, estado salvo) e validam o formato de `cartas.js`.
+
+## Regras do baralho
+
+- 22 Arcanos Maiores. 3 cargas. Cada Tiragem dos Três gasta 1 carga. O descanso longo restaura as 3 (botão no app).
+- Usar o Tarô custa uma ação, como a ativação padrão de item mágico.
+- A tiragem sorteia 3 Arcanos distintos, com orientação fixa por posição: normal, invertida, normal.
+- Qamar escolhe 1 das 3. As outras 2 não têm efeito. Depois todas voltam ao baralho.
+- Sem carga, não há tiragem mágica.
+- Leitura livre: mesmas 3 cartas e mesma sequência de orientação, sem gastar carga e sem efeito mecânico. As posições são Passado, Presente e Futuro.
+- O app pede confirmação antes de gastar a carga ("Gastar 1 carga?") e antes de recuperar as cargas.
+- Efeitos são magias do Livro do Jogador (até 1º círculo) ou efeitos próprios do mesmo tamanho. Sem componentes. CD e ataque seguem os de Qamar.
+
+## Estado do conteúdo
+
+As 44 manifestações (22 cartas × normal e invertida) estão sendo preenchidas como Rascunho. Todas dependem de aprovação do mestre antes de valer como regra da campanha. Na mesa, rascunhos podem ser usados, sempre com o selo de status visível.
+
+---
+
+Projeto homebrew, sem afiliação com a Wizards of the Coast. Dungeons & Dragons é marca da Wizards of the Coast.
