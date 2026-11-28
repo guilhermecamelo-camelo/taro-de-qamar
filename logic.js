@@ -31,13 +31,13 @@
   function tirarMagica(estado, rng) {
     if (estado.cargas <= 0) return estado;
     if (estado.magica && estado.magica.escolha === null) return estado;
-    return { ...estado, cargas: estado.cargas - 1, magica: { cartas: sortearTres(rng), escolha: null, trocou: false } };
+    return { ...estado, cargas: estado.cargas - 1, magica: { cartas: sortearTres(rng), escolha: null, trocou: null } };
   }
 
   // Trapacear o Destino: troca a carta i por uma que não está na mesa (nem volta a que saiu).
   function trocar(estado, i, rng = rngCrypto) {
     const m = estado.magica;
-    if (!m || m.escolha !== null || m.trocou === true) return estado;
+    if (!m || m.escolha !== null || m.trocou !== null) return estado;
     if (i !== 0 && i !== 1 && i !== 2) return estado;
     const usados = m.cartas.map((c) => c.numero);
     let k = rng(TOTAL - usados.length);
@@ -47,7 +47,7 @@
       if (k-- === 0) break;
     }
     const cartas = m.cartas.map((c, j) => (j === i ? { ...c, numero } : c));
-    return { ...estado, magica: { ...m, cartas, trocou: true } };
+    return { ...estado, magica: { ...m, cartas, trocou: i } };
   }
 
   function escolher(estado, i) {
@@ -99,6 +99,8 @@
           if (!Number.isInteger(l.pagina) || l.pagina <= 0) erros.push(`${p}: página da magia deve ser maior que 0.`);
         }
       }
+      const def = ["normal", "invertida"].map((o) => c[o]).filter((l) => l && l.status !== "indefinido" && Array.isArray(l.cenas));
+      if (def.length && !def.some((l) => l.cenas.includes("combate"))) erros.push(`${id}: nenhum lado definido serve em combate.`);
     });
     return erros;
   }
@@ -127,8 +129,9 @@
     if (o.magica && typeof o.magica === "object") {
       const cartas = sorteioValido(o.magica.cartas);
       const esc = o.magica.escolha;
-      const tr = o.magica.trocou === undefined ? false : o.magica.trocou;
-      if (cartas && typeof tr === "boolean" && (esc === null || esc === 0 || esc === 1 || esc === 2)) magica = { cartas, escolha: esc, trocou: tr };
+      // trocou: índice da carta trocada ou null; undefined/false (estado antigo) = ainda não trocou
+      const tr = o.magica.trocou === undefined || o.magica.trocou === false ? null : o.magica.trocou;
+      if (cartas && (tr === null || tr === 0 || tr === 1 || tr === 2) && (esc === null || esc === 0 || esc === 1 || esc === 2)) magica = { cartas, escolha: esc, trocou: tr };
     }
     let livre = null;
     if (o.livre && typeof o.livre === "object") {

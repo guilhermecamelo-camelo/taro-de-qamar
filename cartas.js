@@ -91,7 +91,7 @@ window.CARTAS = [
       duracao: "Concentração, até 1 minuto",
       concentracao: true,
       cenas: ["combate", "social", "exploracao"],
-      efeito: "Efeito próprio, *Selo do Silêncio*: uma criatura que Qamar possa ver faz teste de Sabedoria contra a CD de magia de Qamar (13). Se falhar, fica muda: não fala, não grita e não conjura magias com componente verbal. Repete o teste no fim de cada turno dela (fora de combate, a cada minuto). Fora de combate: cala um guarda antes do alarme ou um orador no meio do discurso.",
+      efeito: "Efeito próprio, *Selo do Silêncio*: uma criatura que Qamar possa ver faz teste de Sabedoria contra a CD de magia de Qamar (13). Se falhar, fica muda: não fala, não grita e não conjura magias com componente verbal. Em combate, repete o teste no fim de cada turno dela; fora dele, o efeito dura o minuto inteiro sem novo teste. Fora de combate: cala um guarda antes do alarme ou um orador no meio do discurso.",
     },
     invertida: {
       simbolo: "Segredo revelado, intuição ignorada, silêncio que pesa",
@@ -159,7 +159,7 @@ window.CARTAS = [
       duracao: "Instantânea",
       concentracao: false,
       cenas: ["social", "exploracao"],
-      efeito: "Conjura *Purificar Alimentos*: toda comida e bebida não mágica numa esfera de 1,5 metro de raio, centrada num ponto dentro do alcance, fica livre de venenos e doenças. Social: num banquete suspeito, limpa a mesa do grupo sem ninguém notar. Exploração: torna segura a água ou a comida achada pelo caminho.",
+      efeito: "Conjura *Purificar Alimentos*: toda comida e bebida não mágica numa esfera de 1,5 metro de raio, centrada num ponto dentro do alcance, fica livre de venenos e doenças. Social: num banquete suspeito, limpa a mesa do grupo. Exploração: torna segura a água ou a comida achada pelo caminho.",
     },
   },
   {
@@ -213,7 +213,7 @@ window.CARTAS = [
       duracao: "Concentração, até 1 minuto",
       concentracao: true,
       cenas: ["combate", "social"],
-      efeito: "Efeito próprio, *Laço Partido*: uma criatura que Qamar possa ver faz teste de Sabedoria contra a CD de magia de Qamar (13). Se falhar, a discórdia toma conta dela: tem desvantagem em jogadas de ataque e em testes de Carisma e não pode usar a ação de Ajuda. Repete o teste no fim de cada turno dela (fora de combate, a cada minuto). Fora de combate: briga com os próprios companheiros e negocia mal.",
+      efeito: "Efeito próprio, *Laço Partido*: uma criatura que Qamar possa ver faz teste de Sabedoria contra a CD de magia de Qamar (13). Se falhar, a discórdia toma conta dela: tem desvantagem em jogadas de ataque e em testes de Carisma e não pode usar a ação de Ajuda. Em combate, repete o teste no fim de cada turno dela; fora dele, o efeito dura o minuto inteiro sem novo teste. Fora de combate: não ajuda os companheiros e negocia mal.",
     },
   },
   {
@@ -257,7 +257,7 @@ window.CARTAS = [
       duracao: "24 horas",
       concentracao: false,
       cenas: ["combate", "exploracao"],
-      efeito: "Conjura *Amizade Animal*: uma besta que Qamar possa ver faz teste de Sabedoria contra a CD de magia de Qamar (13); se falhar, fica enfeitiçada por Qamar pela duração. Bestas com Inteligência 4 ou mais não são afetadas. Termina se o grupo ferir a besta. Em combate: tira da luta um lobo, urso ou cão de guarda. Fora de combate: passa por animais de guarda ou selvagens sem briga.",
+      efeito: "Conjura *Amizade Animal*: uma besta que Qamar possa ver faz teste de Sabedoria contra a CD de magia de Qamar (13); se falhar, fica enfeitiçada por Qamar pela duração, o que só a impede de atacá-lo. A besta precisa ver e ouvir Qamar. Bestas com Inteligência 4 ou mais não são afetadas. Termina se o grupo ferir a besta. Em combate: um lobo, urso ou cão de guarda não ataca Qamar, mas segue na luta. Fora de combate: passa por animais de guarda ou selvagens sem briga.",
     },
     invertida: {
       simbolo: "Impulso sem freio, insegurança, força contida",
@@ -313,7 +313,7 @@ window.CARTAS = [
       duracao: "Concentração, até 1 minuto",
       concentracao: true,
       cenas: ["social", "investigacao"],
-      efeito: "Conjura *Amizade*: pela duração, Qamar tem vantagem em todos os testes de Carisma contra uma criatura à escolha dele que não seja hostil. Quando a magia acaba, a criatura percebe que foi influenciada por magia e fica hostil a Qamar. Investigação: arranca de uma testemunha o que ela não contaria, sabendo que a roda vai girar contra ele depois.",
+      efeito: "Conjura *Amizade*: pela duração, Qamar tem vantagem em todos os testes de Carisma contra uma criatura à escolha dele que não seja hostil. Quando a magia acaba, a criatura percebe que foi influenciada por magia e fica hostil a Qamar. Investigação: ajuda a convencer uma testemunha (vantagem em Carisma), sabendo que a roda vai girar contra ele depois.",
     },
     invertida: {
       simbolo: "Azar passageiro, resistência à mudança, ciclo preso",
@@ -323,7 +323,7 @@ window.CARTAS = [
       duracao: "1 hora",
       concentracao: false,
       cenas: ["combate", "investigacao", "social", "exploracao"],
-      efeito: "Efeito próprio, *Presságio*: Qamar vira uma carta a mais e rola um d20, anotando o resultado. Por 1 hora, uma vez, pode trocar por esse número uma jogada de ataque, teste de habilidade ou teste de resistência dele ou de uma criatura que possa ver, antes de saber se a jogada teve sucesso. O presságio não usado se perde. Vale em qualquer cena.",
+      efeito: "Efeito próprio, *Presságio*: Qamar rola um d20 agora e guarda o resultado. Por 1 hora, uma vez, pode substituir por esse número uma jogada de ataque, teste de habilidade ou salvaguarda dele ou de uma criatura que possa ver, declarando a troca ANTES da jogada. O presságio não usado se perde. Vale em qualquer cena.",
     },
   },
   {
@@ -403,7 +403,7 @@ window.CARTAS = [
       duracao: "Concentração, até 1 minuto",
       concentracao: true,
       cenas: ["combate", "social", "investigacao"],
-      efeito: "Efeito próprio, *Pavor do Fim*: uma criatura que Qamar possa ver faz teste de Sabedoria contra a CD de magia de Qamar (13). Se falhar, fica amedrontada por Qamar: desvantagem em testes de habilidade e jogadas de ataque enquanto o vê, e não se aproxima dele por vontade própria. Repete o teste no fim de cada turno dela (fora de combate, a cada minuto). Fora de combate: num interrogatório, mente e resiste pior.",
+      efeito: "Efeito próprio, *Pavor do Fim*: uma criatura que Qamar possa ver faz teste de Sabedoria contra a CD de magia de Qamar (13). Se falhar, fica amedrontada por Qamar: desvantagem em testes de habilidade e jogadas de ataque enquanto o vê, e não se aproxima dele por vontade própria. Em combate, repete o teste no fim de cada turno dela; fora dele, o efeito dura o minuto inteiro sem novo teste. Fora de combate: num interrogatório, mente e resiste pior.",
     },
   },
   {
@@ -447,7 +447,7 @@ window.CARTAS = [
       duracao: "Concentração, até 1 hora",
       concentracao: true,
       cenas: ["combate", "social", "investigacao"],
-      efeito: "Conjura *Bruxaria* (no livro, ação bônus): Qamar amaldiçoa uma criatura que possa ver. Pela duração, causa 1d6 de dano necrótico extra sempre que a acerta com um ataque, e o alvo tem desvantagem nos testes de uma habilidade escolhida por Qamar. Fora de combate: amaldiçoando Carisma, o alvo mente e barganha mal; amaldiçoando Sabedoria, não percebe as mentiras de Qamar.",
+      efeito: "Conjura *Bruxaria* (no livro, ação bônus): Qamar amaldiçoa uma criatura que possa ver. Pela duração, causa 1d6 de dano necrótico extra sempre que a acerta com um ataque, e o alvo tem desvantagem nos testes de uma habilidade escolhida por Qamar. Fora de combate: amaldiçoando Carisma, o alvo mente e barganha mal; amaldiçoando Sabedoria, o alvo percebe pior as mentiras de Qamar (desvantagem em Intuição).",
     },
     invertida: {
       simbolo: "Libertação, quebra de correntes, consciência do vício",
@@ -473,7 +473,7 @@ window.CARTAS = [
       duracao: "Instantânea",
       concentracao: false,
       cenas: ["combate", "exploracao"],
-      efeito: "Efeito próprio, *Raio da Torre*: um raio cai num ponto dentro do alcance. Cada criatura a até 1,5 metro do ponto faz teste de Destreza contra a CD de magia de Qamar (13): se falhar, sofre 2d8 de dano elétrico e cai; se passar, sofre metade e fica de pé. Objetos e estruturas na área sofrem dano dobrado. Fora de combate: arrebenta uma porta, corrente, cadeado ou ponte de madeira.",
+      efeito: "Efeito próprio, *Raio da Torre*: um raio cai num ponto dentro do alcance. Cada criatura a até 1,5 metro do ponto faz teste de Destreza contra a CD de magia de Qamar (13): se falhar, sofre 2d8 de dano elétrico e cai; se passar, sofre metade e fica de pé. Objetos e estruturas na área sofrem dano dobrado. Fora de combate: pode arrebentar uma porta, corrente, cadeado ou ponte de madeira.",
     },
     invertida: {
       simbolo: "Desastre evitado, medo da mudança, colapso lento",
@@ -527,7 +527,7 @@ window.CARTAS = [
       duracao: "Concentração, até 1 minuto",
       concentracao: true,
       cenas: ["combate", "social", "exploracao"],
-      efeito: "Efeito próprio, *Véu da Lua*: uma criatura que Qamar possa ver faz teste de Sabedoria contra a CD de magia de Qamar (13). Se falhar, tudo se embaralha: desvantagem em jogadas de ataque e em testes de Sabedoria (Percepção e Intuição), e não pode usar reações. Repete o teste no fim de cada turno dela (fora de combate, a cada minuto). Fora de combate: o vigia não nota o grupo nem a mentira.",
+      efeito: "Efeito próprio, *Véu da Lua*: uma criatura que Qamar possa ver faz teste de Sabedoria contra a CD de magia de Qamar (13). Se falhar, tudo se embaralha: desvantagem em jogadas de ataque e em testes de Sabedoria (Percepção e Intuição), e não pode usar reações. Em combate, repete o teste no fim de cada turno dela; fora dele, o efeito dura o minuto inteiro sem novo teste. Fora de combate: o vigia nota pior o grupo e a mentira (desvantagem em Percepção e Intuição).",
     },
     invertida: {
       simbolo: "Verdade emergindo, ilusões que se dissipam",
@@ -581,7 +581,7 @@ window.CARTAS = [
       duracao: "Instantânea",
       concentracao: false,
       cenas: ["combate", "exploracao"],
-      efeito: "Conjura *Onda Trovejante*: uma onda de força parte de Qamar num cubo de 4,5 metros. Cada criatura na área faz teste de Constituição contra a CD de magia de Qamar (13): se falhar, sofre 2d8 de dano trovejante e é empurrada 3 metros; se passar, metade e não é empurrada. Objetos soltos também são empurrados, e o estrondo é ouvido a 90 metros. Fora de combate: o estrondo atrai os guardas para longe.",
+      efeito: "Conjura *Onda Trovejante*: uma onda de força parte de Qamar num cubo de 4,5 metros. Cada criatura na área faz teste de Constituição contra a CD de magia de Qamar (13): se falhar, sofre 2d8 de dano trovejante e é empurrada 3 metros; se passar, metade e não é empurrada. O estrondo é ouvido a 90 metros. Fora de combate: empurra objetos soltos e abre caminho; o estrondo chama atenção para onde Qamar está (útil como distração só se ele quiser ser notado).",
     },
     invertida: {
       simbolo: "Autocrítica, chamado ignorado, recomeço hesitante",

@@ -25,7 +25,7 @@ Todas em `status: "rascunho"`. Páginas impressas do Livro do Jogador em portugu
 | 5 O Hierofante | Normal | Identificação | 248 | Investigação, Exploração | O saber da tradição: o que é, como se usa. |
 | 5 O Hierofante | Invertida | Resistência | 276 | Combate, Exploração | Caminho próprio: aguenta o que vier. |
 | 6 Os Enamorados | Normal | Enfeitiçar Pessoa | 241 | Social, Investigação | A escolha do coração, induzida. |
-| 6 Os Enamorados | Invertida | Efeito próprio (*Laço Partido*) | — | Combate, Social | Desarmonia: o alvo briga com os seus. Nenhuma magia de 1º círculo semeia discórdia. |
+| 6 Os Enamorados | Invertida | Efeito próprio (*Laço Partido*) | — | Combate, Social | Desarmonia: o alvo não ajuda os companheiros e negocia mal. Nenhuma magia de 1º círculo semeia discórdia. |
 | 7 A Carruagem | Normal | Marca do Caçador | 255 | Combate, Exploração, Investigação | Vitória pela disciplina: persegue o alvo até o fim. |
 | 7 A Carruagem | Invertida | Passos Longos | 265 | Combate, Exploração | Destrava o avanço. |
 | 8 A Força | Normal | Amizade Animal | 215 | Combate, Exploração | A mulher que doma o leão. |
@@ -92,11 +92,20 @@ A coluna "≥2 com troca" repete a sem troca porque a troca só acontece quando 
 - A Temperança: Palavra Curativa → Detectar Veneno e Doença (normal); Detectar Veneno e Doença → Palavra Curativa (invertida).
 - A Torre: Raio de Bruxa → Raio da Torre (efeito próprio); Armadura Arcana → Consertar.
 - A Estrela: Curar Ferimentos → Orientação (normal); Orientação → Curar Ferimentos (invertida).
-- A Lua: Véu também dá desvantagem em Intuição; Olhar também dá vantagem em Intuição; novos testes fora de combate a cada minuto.
+- A Lua: Véu também dá desvantagem em Intuição; Olhar também dá vantagem em Intuição. Fora de combate, Véu, Selo do Silêncio, Laço Partido e Pavor do Fim duram o minuto inteiro sem novo teste.
 - O Sol normal: Raio Guiador → Riso Histérico de Tasha.
 - O Julgamento invertida: Detectar o Bem e Mal → Mensagem.
 - O Mundo: Orbe Cromático → Falar com Animais (normal); Falar com Animais → Volta ao Mundo (efeito próprio).
 - Todos os lados ganharam `cenas` e, quando não era óbvio, uma frase sobre o uso fora de combate.
+
+## Ajustes de revisão (2026-11-28)
+
+- Onda Trovejante: o estrondo parte de Qamar e chama atenção para ele (distração só se ele quiser ser notado).
+- Amizade Animal: enfeitiçada só impede a besta de atacar Qamar; ela precisa ver e ouvir Qamar.
+- Bruxaria: o alvo percebe pior as mentiras (desvantagem em Intuição). Véu da Lua: nota pior (Percepção e Intuição).
+- Laço Partido: não ajuda os companheiros e negocia mal. Raio da Torre: pode arrebentar uma porta.
+- Purificar Alimentos: sem "sem ninguém notar". Amizade: ajuda a convencer (vantagem em Carisma).
+- Presságio: rola o d20 agora, guarda o resultado e declara a troca antes da jogada.
 
 ## Para o mestre olhar com atenção
 
@@ -104,5 +113,4 @@ A coluna "≥2 com troca" repete a sem troca porque a troca só acontece quando 
 2. **Riso Histérico de Tasha (O Sol)** continua sendo a magia mais forte da lista. Ficou porque nenhuma outra de dupla utilidade encaixava no Sol. Se pesar, troque por um efeito próprio mais fraco.
 3. **Cura como investigação (Palavra Curativa, Curar Ferimentos)** e **interrogatório como investigação (Bruxaria, Pavor do Fim, Fiel da Balança)**. A cena conta porque o efeito ajuda a obter informação: uma testemunha caída volta a falar, ou o alvo mente pior. Se o mestre achar generoso, tire "investigacao" desses lados (a simulação de investigação cai para perto da meta).
 4. **Bom Fruto em combate:** dar o fruto a um aliado a 0 PV usa a ação de quem dá. É a leitura comum da regra, mas o livro só fala da criatura que come.
-5. **Fora de combate, "a cada minuto"** (Selo do Silêncio, Laço Partido, Pavor do Fim, Véu da Lua): fora da iniciativa, o novo teste é a cada minuto. Na prática o efeito dura o minuto da concentração numa conversa ou numa passagem furtiva.
-6. **Fiel da Balança dura até 10 minutos** de concentração, para caber num interrogatório. Só revela que é mentira, não qual é a verdade.
+5. **Fiel da Balança dura até 10 minutos** de concentração, para caber num interrogatório. Só revela que é mentira, não qual é a verdade.

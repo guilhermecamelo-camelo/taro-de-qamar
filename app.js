@@ -10,14 +10,10 @@
   const POSICOES = ["Passado", "Presente", "Futuro"];
   const SEM_EFEITO = "Efeito ainda não definido";
   const ROTULO_CENA = { combate: "Combate", investigacao: "Investigação", social: "Social", exploracao: "Exploração" };
-  const KEY_TROCADA = KEY + ":trocada"; // só de interface: qual carta foi trocada (logic.js guarda apenas trocou=true)
 
   // ---------- persistência (falha em silêncio: o app segue só em memória) ----------
   function ler() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
   function salvar(estado) { try { localStorage.setItem(KEY, JSON.stringify(estado)); } catch (e) { /* sem storage */ } }
-
-  function lerTrocada() { try { return JSON.parse(localStorage.getItem(KEY_TROCADA)); } catch (e) { return null; } }
-  function salvarTrocada(i, numero) { try { localStorage.setItem(KEY_TROCADA, JSON.stringify({ i, numero })); } catch (e) { /* sem storage */ } }
 
   let estado = T.carregarEstado(ler());
   // ponytail: outra aba mudou as cargas → recarrega, para duas abas não gastarem a mesma carga
@@ -43,13 +39,6 @@
   const htmlCenas = (l) =>
     l && Array.isArray(l.cenas) && l.cenas.length
       ? `<p class="cenas">${l.cenas.map((c) => esc(ROTULO_CENA[c] || c)).join(" · ")}</p>` : "";
-
-  // A carta i é a trocada? Confere o número para não marcar a carta errada se o estado mudou.
-  function foiTrocada(i) {
-    const m = estado.magica;
-    const t = m && m.trocou ? lerTrocada() : null;
-    return !!t && t.i === i && m.cartas[i].numero === t.numero;
-  }
 
   function lua(cheia) {
     return `<svg viewBox="0 0 24 24" class="lua${cheia ? " cheia" : ""}" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg>`;
@@ -98,14 +87,14 @@
       else rodape = htmlCenas(l);
       if (esc_ === null) {
         if (def) rodape += `<button type="button" class="btn-escolher" data-acao="escolher" data-i="${i}">Escolher</button>`;
-        if (estado.magica.trocou !== true) rodape += `<button type="button" class="btn-trapacear" data-acao="trapacear" data-i="${i}">Trapacear</button>`;
+        if (estado.magica.trocou === null) rodape += `<button type="button" class="btn-trapacear" data-acao="trapacear" data-i="${i}">Trapacear</button>`;
       }
     }
     return `<li class="${cls}">` +
       (modo === "livre" ? `<p class="posicao">${POSICOES[i]}</p>` : "") +
       `<div class="arte">${window.svgCarta(c, ori)}</div>` +
       `<p class="ori">${ori === "invertida" ? "INVERTIDA" : "NORMAL"}</p>` +
-      (modo !== "livre" && foiTrocada(i) ? `<p class="trocada">trocada</p>` : "") +
+      (modo !== "livre" && estado.magica.trocou === i ? `<p class="trocada">trocada</p>` : "") +
       `<h3 class="nome">${esc(c.nome || "")}</h3>${rodape}</li>`;
   }
 
@@ -156,10 +145,10 @@
     } else if (!m.cartas.some((s) => T.ladoDefinido(lado(carta(s.numero), s.orientacao)))) {
       // Nenhuma das três tem efeito: sem isto a tiragem ficaria pendente para sempre.
       html += `<div class="nenhuma"><p>Nenhuma das três cartas tem efeito definido. A carga já foi gasta.</p>
-        ${m.trocou ? "" : `<p>Uma vez por tiragem, você pode trapacear e trocar uma delas antes de encerrar.</p>`}
+        ${m.trocou !== null ? "" : `<p>Uma vez por tiragem, você pode trapacear e trocar uma delas antes de encerrar.</p>`}
         <button type="button" class="btn btn-sec" data-acao="encerrar">Encerrar tiragem</button></div>`;
     } else {
-      html += `<p class="vazio">Escolha uma carta. ${m.trocou ? "As outras duas não têm efeito." : "Uma vez por tiragem, você pode trapacear e trocar uma delas."}</p>`;
+      html += `<p class="vazio">Escolha uma carta; as outras duas não têm efeito. ${m.trocou === null ? "Uma vez por tiragem, você pode trapacear e trocar uma delas." : ""}</p>`;
     }
     mesa.innerHTML = html;
   }
@@ -175,6 +164,8 @@
     tirar() {
       if (!CARTAS || estado.cargas === 0 || pendente()) return; // trava antes do confirm (duplo toque)
       if (!confirm("Gastar 1 carga?")) return;
+      estado = T.carregarEstado(ler()); // outra aba pode ter mudado o estado durante o confirm
+      if (estado.cargas === 0 || pendente()) return render();
       atualizar(T.tirarMagica(estado));
     },
     escolher(el) {
@@ -187,10 +178,10 @@
     },
     trapacear(el) {
       const m = estado.magica;
-      if (!m || m.escolha !== null || m.trocou === true) return; // trava antes do confirm (duplo toque)
+      if (!m || m.escolha !== null || m.trocou !== null) return; // trava antes do confirm (duplo toque)
       if (!confirm("Trapacear: trocar esta carta?")) return;
-      const i = Number(el.dataset.i);
-      if (atualizar(T.trocar(estado, i))) salvarTrocada(i, estado.magica.cartas[i].numero);
+      estado = T.carregarEstado(ler()); // outra aba pode ter mudado o estado durante o confirm
+      atualizar(T.trocar(estado, Number(el.dataset.i)));
     },
     encerrar() {
       atualizar({ ...estado, magica: null });
@@ -204,6 +195,8 @@
     recuperar() {
       if (estado.cargas === T.MAX_CARGAS) return;
       if (!confirm("Recuperar as 3 cargas? Use após um descanso longo.")) return;
+      estado = T.carregarEstado(ler());
+      if (estado.cargas === T.MAX_CARGAS) return render();
       atualizar(T.recuperar(estado));
     },
   };

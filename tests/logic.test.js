@@ -50,7 +50,7 @@ test("tirarMagica", () => {
   const e1 = T.tirarMagica(e0);
   assert.equal(e1.cargas, 2);
   assert.equal(e1.magica.escolha, null);
-  assert.equal(e1.magica.trocou, false);
+  assert.equal(e1.magica.trocou, null);
   assert.equal(e0.cargas, 3); // não mutou
   assert.equal(e0.magica, null);
   const e2 = T.tirarMagica(e1);
@@ -157,6 +157,13 @@ test("validarCartas", () => {
     const b = baralho(); b[8].normal.cenas = cenas;
     assert.ok(T.validarCartas(b).some((m) => m.includes("8") && m.includes("normal")), JSON.stringify(cenas));
   }
+  // carta com lado(s) definido(s) mas nenhum com combate
+  const sc2 = baralho(); sc2[5].normal.cenas = ["social", "exploracao"]; sc2[5].invertida.cenas = ["investigacao", "social"];
+  assert.ok(T.validarCartas(sc2).some((m) => m.includes("5") && m.includes("combate")));
+  const um = baralho(); um[5].normal.cenas = ["social", "exploracao"]; um[5].invertida = { simbolo: "x", status: "indefinido" };
+  assert.ok(T.validarCartas(um).some((m) => m.includes("5") && m.includes("combate")));
+  const tudoInd = baralho(); tudoInd[5].normal = { simbolo: "x", status: "indefinido" }; tudoInd[5].invertida = { simbolo: "y", status: "indefinido" };
+  assert.deepEqual(T.validarCartas(tudoInd), []);
   const okc = baralho(); okc[8].normal.cenas = ["investigacao", "exploracao", "combate"];
   assert.deepEqual(T.validarCartas(okc), []);
 });
@@ -192,7 +199,7 @@ test("carregarEstado: descarta pedaços inválidos", () => {
   assert.equal(load({ cartas: ok, escolha: 3 }, null).magica, null);
   assert.equal(load({ cartas: ok, escolha: "1" }, null).magica, null);
   assert.equal(load("x", null).magica, null);
-  assert.deepEqual(load({ cartas: ok, escolha: 2 }, null).magica, { cartas: ok, escolha: 2, trocou: false });
+  assert.deepEqual(load({ cartas: ok, escolha: 2 }, null).magica, { cartas: ok, escolha: 2, trocou: null });
   // pedaço inválido não derruba o outro
   const r = load({ cartas: ok, escolha: 9 }, { cartas: ok });
   assert.equal(r.magica, null);
@@ -204,10 +211,11 @@ test("carregarEstado: descarta pedaços inválidos", () => {
 test("carregarEstado: trocou", () => {
   const ok = [{ numero: 1, orientacao: "normal" }, { numero: 2, orientacao: "invertida" }, { numero: 3, orientacao: "normal" }];
   const load = (m) => T.carregarEstado(JSON.stringify({ cargas: 2, magica: m, livre: null }));
-  assert.deepEqual(load({ cartas: ok, escolha: null }).magica, { cartas: ok, escolha: null, trocou: false });
-  assert.deepEqual(load({ cartas: ok, escolha: null, trocou: true }).magica, { cartas: ok, escolha: null, trocou: true });
-  assert.equal(load({ cartas: ok, escolha: null, trocou: "sim" }).magica, null);
-  assert.equal(load({ cartas: ok, escolha: null, trocou: 1 }).magica, null);
+  const base = { cartas: ok, escolha: null };
+  assert.deepEqual(load(base).magica, { ...base, trocou: null }); // sem o campo
+  assert.deepEqual(load({ ...base, trocou: false }).magica, { ...base, trocou: null });
+  for (const v of [null, 0, 1, 2]) assert.deepEqual(load({ ...base, trocou: v }).magica, { ...base, trocou: v });
+  for (const v of [true, 3, -1, 1.5, "1", "sim"]) assert.equal(load({ ...base, trocou: v }).magica, null, String(v));
   const e = T.trocar(T.tirarMagica(T.estadoInicial()), 0);
   assert.deepEqual(T.carregarEstado(JSON.stringify(e)), e);
 });
@@ -218,11 +226,11 @@ test("trocar", () => {
   assert.notEqual(r, e);
   assert.deepEqual(r.magica.cartas.map((c) => c.numero), [0, 3, 2]); // pula 0,1,2 -> 3
   assert.deepEqual(r.magica.cartas.map((c) => c.orientacao), ORI);
-  assert.equal(r.magica.trocou, true);
+  assert.equal(r.magica.trocou, 1);
   assert.equal(r.magica.escolha, null);
   assert.equal(r.cargas, e.cargas);
   assert.equal(r.livre, e.livre);
-  assert.equal(e.magica.trocou, false); // não mutou
+  assert.equal(e.magica.trocou, null); // não mutou
   assert.equal(e.magica.cartas[1].numero, 1);
   // rng alto: último disponível (21) também é válido
   const r2 = T.trocar(e, 0, seq([18]));
@@ -239,6 +247,7 @@ test("trocar", () => {
     depois.forEach((n, j) => { if (j !== i) assert.equal(n, antes[j]); });
     assert.deepEqual(u.magica.cartas.map((c) => c.orientacao), ORI);
     assert.equal(u.cargas, t.cargas);
+    assert.equal(u.magica.trocou, i);
   }
 });
 
@@ -246,6 +255,9 @@ test("trocar: não age fora das regras", () => {
   const e = T.tirarMagica(T.estadoInicial());
   const t = T.trocar(e, 0);
   assert.equal(T.trocar(t, 1), t); // segunda troca
+  const t0 = T.trocar(e, 0);
+  assert.equal(t0.magica.trocou, 0); // índice 0 também bloqueia (não é falsy-bug)
+  assert.equal(T.trocar(t0, 0), t0);
   const esc = T.escolher(e, 0);
   assert.equal(T.trocar(esc, 1), esc); // depois de escolher
   const vazio = T.estadoInicial();
@@ -253,7 +265,7 @@ test("trocar: não age fora das regras", () => {
   for (const i of [3, -1, "1", 1.5, null, undefined]) assert.equal(T.trocar(e, i), e, String(i));
   // nova tiragem após escolha zera trocou
   const n = T.tirarMagica(T.escolher(t, 0));
-  assert.equal(n.magica.trocou, false);
+  assert.equal(n.magica.trocou, null);
 });
 
 test("destacar: *texto* vira <em>texto</em>; resto intacto", () => {
