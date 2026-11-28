@@ -4,6 +4,7 @@
   const ORIENTACOES = ["normal", "invertida", "normal"];
   const MAX_CARGAS = 3;
   const STATUS = ["rascunho", "em-revisao", "aprovado", "indefinido"];
+  const CENAS = ["combate", "investigacao", "social", "exploracao"];
   const TOTAL = 22;
 
   // Inteiro uniforme em [0, n) por amostragem com rejeição (sem viés de módulo).
@@ -30,7 +31,23 @@
   function tirarMagica(estado, rng) {
     if (estado.cargas <= 0) return estado;
     if (estado.magica && estado.magica.escolha === null) return estado;
-    return { ...estado, cargas: estado.cargas - 1, magica: { cartas: sortearTres(rng), escolha: null } };
+    return { ...estado, cargas: estado.cargas - 1, magica: { cartas: sortearTres(rng), escolha: null, trocou: false } };
+  }
+
+  // Trapacear o Destino: troca a carta i por uma que não está na mesa (nem volta a que saiu).
+  function trocar(estado, i, rng = rngCrypto) {
+    const m = estado.magica;
+    if (!m || m.escolha !== null || m.trocou === true) return estado;
+    if (i !== 0 && i !== 1 && i !== 2) return estado;
+    const usados = m.cartas.map((c) => c.numero);
+    let k = rng(TOTAL - usados.length);
+    let numero = 0;
+    for (; numero < TOTAL; numero++) {
+      if (usados.includes(numero)) continue;
+      if (k-- === 0) break;
+    }
+    const cartas = m.cartas.map((c, j) => (j === i ? { ...c, numero } : c));
+    return { ...estado, magica: { ...m, cartas, trocou: true } };
   }
 
   function escolher(estado, i) {
@@ -69,6 +86,9 @@
         if (!texto(l.simbolo)) erros.push(`${p}: falta o símbolo.`);
         if (!STATUS.includes(l.status)) { erros.push(`${p}: status inválido (${JSON.stringify(l.status)}).`); continue; }
         if (l.status === "indefinido") continue;
+        if (!Array.isArray(l.cenas) || l.cenas.length < 2 || new Set(l.cenas).size !== l.cenas.length || !l.cenas.every((c) => CENAS.includes(c))) {
+          erros.push(`${p}: cenas deve ter 2 ou mais valores distintos entre ${CENAS.join(", ")}.`);
+        }
         if (l.tipo !== "magia" && l.tipo !== "proprio") erros.push(`${p}: tipo deve ser "magia" ou "proprio".`);
         if (!texto(l.efeito)) erros.push(`${p}: falta o efeito.`);
         if (!texto(l.alcance)) erros.push(`${p}: falta o alcance.`);
@@ -107,7 +127,8 @@
     if (o.magica && typeof o.magica === "object") {
       const cartas = sorteioValido(o.magica.cartas);
       const esc = o.magica.escolha;
-      if (cartas && (esc === null || esc === 0 || esc === 1 || esc === 2)) magica = { cartas, escolha: esc };
+      const tr = o.magica.trocou === undefined ? false : o.magica.trocou;
+      if (cartas && typeof tr === "boolean" && (esc === null || esc === 0 || esc === 1 || esc === 2)) magica = { cartas, escolha: esc, trocou: tr };
     }
     let livre = null;
     if (o.livre && typeof o.livre === "object") {
@@ -123,8 +144,8 @@
   }
 
   const api = {
-    ORIENTACOES, MAX_CARGAS, STATUS, rngCrypto, sortearTres, estadoInicial,
-    tirarMagica, escolher, lerLivre, recuperar, ladoDefinido, validarCartas, carregarEstado,
+    ORIENTACOES, MAX_CARGAS, STATUS, CENAS, rngCrypto, sortearTres, estadoInicial,
+    tirarMagica, trocar, escolher, lerLivre, recuperar, ladoDefinido, validarCartas, carregarEstado,
     destacar,
   };
   if (typeof module !== "undefined") module.exports = api;

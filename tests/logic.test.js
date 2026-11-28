@@ -7,7 +7,7 @@ const ORI = ["normal", "invertida", "normal"];
 
 const lado = (extra = {}) => ({
   simbolo: "algo", status: "rascunho", tipo: "proprio",
-  alcance: "Pessoal", duracao: "Instantânea", concentracao: false, efeito: "x", ...extra,
+  alcance: "Pessoal", duracao: "Instantânea", concentracao: false, cenas: ["combate", "social"], efeito: "x", ...extra,
 });
 const baralho = () => Array.from({ length: 22 }, (_, n) => ({
   numero: n, nome: "Carta " + n, normal: lado(), invertida: lado(),
@@ -17,6 +17,7 @@ test("constantes", () => {
   assert.deepEqual(T.ORIENTACOES, ORI);
   assert.equal(T.MAX_CARGAS, 3);
   assert.deepEqual(T.STATUS, ["rascunho", "em-revisao", "aprovado", "indefinido"]);
+  assert.deepEqual(T.CENAS, ["combate", "investigacao", "social", "exploracao"]);
 });
 
 test("rngCrypto fica em [0,n)", () => {
@@ -49,6 +50,7 @@ test("tirarMagica", () => {
   const e1 = T.tirarMagica(e0);
   assert.equal(e1.cargas, 2);
   assert.equal(e1.magica.escolha, null);
+  assert.equal(e1.magica.trocou, false);
   assert.equal(e0.cargas, 3); // não mutou
   assert.equal(e0.magica, null);
   const e2 = T.tirarMagica(e1);
@@ -148,6 +150,15 @@ test("validarCartas", () => {
 
   const semLado = baralho(); delete semLado[4].invertida;
   assert.ok(T.validarCartas(semLado).length >= 1);
+
+  const sc = baralho(); delete sc[6].invertida.cenas;
+  assert.ok(T.validarCartas(sc).some((m) => m.includes("6") && m.includes("invertida") && m.includes("cenas")));
+  for (const cenas of [["social"], ["combat", "social"], ["social", "social"], "social"]) {
+    const b = baralho(); b[8].normal.cenas = cenas;
+    assert.ok(T.validarCartas(b).some((m) => m.includes("8") && m.includes("normal")), JSON.stringify(cenas));
+  }
+  const okc = baralho(); okc[8].normal.cenas = ["investigacao", "exploracao", "combate"];
+  assert.deepEqual(T.validarCartas(okc), []);
 });
 
 test("carregarEstado: lixo vira estado inicial", () => {
@@ -181,13 +192,68 @@ test("carregarEstado: descarta pedaços inválidos", () => {
   assert.equal(load({ cartas: ok, escolha: 3 }, null).magica, null);
   assert.equal(load({ cartas: ok, escolha: "1" }, null).magica, null);
   assert.equal(load("x", null).magica, null);
-  assert.deepEqual(load({ cartas: ok, escolha: 2 }, null).magica, { cartas: ok, escolha: 2 });
+  assert.deepEqual(load({ cartas: ok, escolha: 2 }, null).magica, { cartas: ok, escolha: 2, trocou: false });
   // pedaço inválido não derruba o outro
   const r = load({ cartas: ok, escolha: 9 }, { cartas: ok });
   assert.equal(r.magica, null);
   assert.deepEqual(r.livre, { cartas: ok });
   assert.equal(r.cargas, 2);
   assert.equal(load(null, { cartas: ok.slice(1) }).livre, null);
+});
+
+test("carregarEstado: trocou", () => {
+  const ok = [{ numero: 1, orientacao: "normal" }, { numero: 2, orientacao: "invertida" }, { numero: 3, orientacao: "normal" }];
+  const load = (m) => T.carregarEstado(JSON.stringify({ cargas: 2, magica: m, livre: null }));
+  assert.deepEqual(load({ cartas: ok, escolha: null }).magica, { cartas: ok, escolha: null, trocou: false });
+  assert.deepEqual(load({ cartas: ok, escolha: null, trocou: true }).magica, { cartas: ok, escolha: null, trocou: true });
+  assert.equal(load({ cartas: ok, escolha: null, trocou: "sim" }).magica, null);
+  assert.equal(load({ cartas: ok, escolha: null, trocou: 1 }).magica, null);
+  const e = T.trocar(T.tirarMagica(T.estadoInicial()), 0);
+  assert.deepEqual(T.carregarEstado(JSON.stringify(e)), e);
+});
+
+test("trocar", () => {
+  const e = T.tirarMagica(T.estadoInicial(), seq([0, 0, 0])); // 0,1,2
+  const r = T.trocar(e, 1, seq([0]));
+  assert.notEqual(r, e);
+  assert.deepEqual(r.magica.cartas.map((c) => c.numero), [0, 3, 2]); // pula 0,1,2 -> 3
+  assert.deepEqual(r.magica.cartas.map((c) => c.orientacao), ORI);
+  assert.equal(r.magica.trocou, true);
+  assert.equal(r.magica.escolha, null);
+  assert.equal(r.cargas, e.cargas);
+  assert.equal(r.livre, e.livre);
+  assert.equal(e.magica.trocou, false); // não mutou
+  assert.equal(e.magica.cartas[1].numero, 1);
+  // rng alto: último disponível (21) também é válido
+  const r2 = T.trocar(e, 0, seq([18]));
+  assert.equal(r2.magica.cartas[0].numero, 21);
+
+  for (let k = 0; k < 500; k++) {
+    const t = T.tirarMagica(T.estadoInicial());
+    const i = k % 3;
+    const u = T.trocar(t, i);
+    const antes = t.magica.cartas.map((c) => c.numero);
+    const depois = u.magica.cartas.map((c) => c.numero);
+    assert.equal(new Set(depois).size, 3);
+    assert.ok(depois[i] >= 0 && depois[i] <= 21 && !antes.includes(depois[i]));
+    depois.forEach((n, j) => { if (j !== i) assert.equal(n, antes[j]); });
+    assert.deepEqual(u.magica.cartas.map((c) => c.orientacao), ORI);
+    assert.equal(u.cargas, t.cargas);
+  }
+});
+
+test("trocar: não age fora das regras", () => {
+  const e = T.tirarMagica(T.estadoInicial());
+  const t = T.trocar(e, 0);
+  assert.equal(T.trocar(t, 1), t); // segunda troca
+  const esc = T.escolher(e, 0);
+  assert.equal(T.trocar(esc, 1), esc); // depois de escolher
+  const vazio = T.estadoInicial();
+  assert.equal(T.trocar(vazio, 0), vazio);
+  for (const i of [3, -1, "1", 1.5, null, undefined]) assert.equal(T.trocar(e, i), e, String(i));
+  // nova tiragem após escolha zera trocou
+  const n = T.tirarMagica(T.escolher(t, 0));
+  assert.equal(n.magica.trocou, false);
 });
 
 test("destacar: *texto* vira <em>texto</em>; resto intacto", () => {
