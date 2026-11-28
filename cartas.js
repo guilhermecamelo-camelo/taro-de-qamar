@@ -17,7 +17,7 @@
 // Um lado com status diferente de "indefinido" precisa de tipo, efeito, alcance,
 // duracao e concentracao. Tipo "magia" também exige magia e pagina.
 //
-// Depois de editar, rode: node --test tests/
+// Depois de editar, rode: node --test
 
 window.CARTAS = [
   {
@@ -188,7 +188,7 @@ window.CARTAS = [
       alcance: "9 metros",
       duracao: "1 hora",
       concentracao: false,
-      efeito: "Conjura *Enfeitiçar Pessoa*: um humanoide que Qamar possa ver faz teste de Sabedoria contra a CD de magia de Qamar (13), com vantagem se Qamar ou aliados estiverem lutando com ele. Se falhar, fica enfeitiçado e trata Qamar como um conhecido amigável por 1 hora, ou até Qamar ou aliados lhe causarem dano. Ao fim, sabe que foi enfeitiçado.",
+      efeito: "Conjura *Enfeitiçar Pessoa*: um humanoide que Qamar possa ver faz teste de Sabedoria contra a CD de magia de Qamar (13), com vantagem se Qamar ou aliados estiverem lutando com ele. Se falhar, fica enfeitiçado e trata Qamar como um conhecido amigável por 1 hora, ou até Qamar ou aliados fizerem algo nocivo a ele. Ao fim, sabe que foi enfeitiçado.",
     },
     invertida: {
       simbolo: "Desarmonia, escolha adiada, laço partido",
@@ -446,7 +446,7 @@ window.CARTAS = [
       alcance: "9 metros",
       duracao: "Concentração, até 1 minuto",
       concentracao: true,
-      efeito: "Conjura *Raio de Bruxa*: Qamar faz um ataque à distância com magia (ataque mágico de Qamar (+5)) contra uma criatura no alcance; se acertar, causa 1d12 de dano elétrico. Em cada turno seguinte, Qamar pode usar a ação para causar 1d12 de dano elétrico automático ao mesmo alvo. Termina se o alvo sair do alcance ou tiver cobertura total.",
+      efeito: "Conjura *Raio de Bruxa*: Qamar faz um ataque à distância com magia (ataque mágico de Qamar (+5)) contra uma criatura no alcance; se acertar, causa 1d12 de dano elétrico. Em cada turno seguinte, Qamar pode usar a ação para causar 1d12 de dano elétrico automático ao mesmo alvo. Termina se o alvo sair do alcance, tiver cobertura total, ou se Qamar usar a ação para qualquer outra coisa.",
     },
     invertida: {
       simbolo: "Desastre evitado, medo da mudança, colapso lento",
@@ -567,12 +567,12 @@ window.CARTAS = [
       simbolo: "Conclusão, completude, ciclo fechado",
       status: "rascunho",
       tipo: "magia",
-      magia: "Orbe Cromático",
+      magia: "Orbe Cromática",
       pagina: 264,
       alcance: "27 metros",
       duracao: "Instantânea",
       concentracao: false,
-      efeito: "Conjura *Orbe Cromático*: Qamar arremessa uma esfera de energia contra uma criatura no alcance, escolhendo o tipo: ácido, elétrico, fogo, frio, trovejante ou veneno. Ataque à distância com magia (ataque mágico de Qamar (+5)); se acertar, causa 3d8 de dano do tipo escolhido.",
+      efeito: "Conjura *Orbe Cromática*: Qamar arremessa uma esfera de energia contra uma criatura no alcance, escolhendo o tipo: ácido, elétrico, fogo, frio, trovejante ou veneno. Ataque à distância com magia (ataque mágico de Qamar (+5)); se acertar, causa 3d8 de dano do tipo escolhido.",
     },
     invertida: {
       simbolo: "Incompletude, atraso, fechamento que não chega",

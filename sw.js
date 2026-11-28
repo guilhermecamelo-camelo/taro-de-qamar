@@ -20,7 +20,11 @@ self.addEventListener("fetch", (e) => {
   if (req.method !== "GET" || new URL(req.url).origin !== self.location.origin) return;
   e.respondWith(
     // "no-cache" ignora o cache HTTP do navegador (o GitHub Pages guarda ~10 min), senão cartas.js velho voltaria.
-    fetch(req, { cache: "no-cache" })
+    // ponytail: 3 s de espera; sinal ruim na mesa cai no cache em vez de travar a abertura
+    Promise.race([
+      fetch(req, { cache: "no-cache" }),
+      new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 3000)),
+    ])
       .then((res) => {
         if (res.ok) {
           const copia = res.clone();

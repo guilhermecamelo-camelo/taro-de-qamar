@@ -15,6 +15,8 @@
   function salvar(estado) { try { localStorage.setItem(KEY, JSON.stringify(estado)); } catch (e) { /* sem storage */ } }
 
   let estado = T.carregarEstado(ler());
+  // ponytail: outra aba mudou as cargas → recarrega, para duas abas não gastarem a mesma carga
+  window.addEventListener("storage", (e) => { if (e.key === KEY) { estado = T.carregarEstado(e.newValue); render(); } });
   let vista = "magica"; // "magica" | "livre"; só de interface, não é salva
 
   function atualizar(novo) {
@@ -95,7 +97,7 @@
         <div><dt>Duração</dt><dd>${esc(l.duracao)}</dd></div>
         <div><dt>Concentração</dt><dd>${l.concentracao ? "Sim" : "Não"}</dd></div>
       </dl>
-      <p class="texto">${esc(l.efeito)}</p>`;
+      <p class="texto">${esc(l.efeito).replace(/*([^*]+)*/g, "<em>$1</em>")}</p>`;
   }
 
   function htmlEfeito(sorteio) {

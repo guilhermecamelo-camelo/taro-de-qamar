@@ -176,7 +176,7 @@ h1 {
   color: var(--prata-viva);
   cursor: pointer;
 }
-.indef { margin: 0; font-size: .8rem; line-height: 1.25; color: var(--prata-velha); font-style: italic; }
+.indef { margin: 0; font-size: .8rem; line-height: 1.25; color: var(--prata); font-style: italic; }
 
 .escolhida .arte { outline: 2px solid var(--prata-viva); outline-offset: 3px; border-radius: 7px; }
 .esmaecida { opacity: .35; }
@@ -270,7 +270,7 @@ h1 {
   padding: 14px 0 18px;
   border-top: 1px solid rgba(196, 191, 177, .2);
   font-size: .8rem;
-  color: var(--prata-velha);
+  color: var(--prata);
   text-align: center;
 }
 

@@ -65,5 +65,5 @@ Todas em `status: "rascunho"`. Páginas impressas do Livro do Jogador em portugu
 2. **Bênção (O Hierofante)** e **Riso Histérico de Tasha (O Louco)**: das magias de 1º círculo mais eficientes em combate. Ficaram porque o tema pede. Alternativas: *Orientação/Resistência* e *Área Escorregadia*.
 3. **Presságio (A Roda, efeito próprio)**: um d20 guardado por 1 hora para trocar uma jogada. Inspirado no Portento do Mago Adivinhador. Pesa menos que *Bênção*, mas é homebrew.
 4. **Véu da Lua (A Lua, efeito próprio)**: um alvo com desvantagem em ataques e sem reações, com novo teste a cada turno. Fica entre *Perdição* e *Riso Histérico*.
-5. **Destruição Trovejante (A Carruagem)**: no livro é ação bônus. Aqui gasta a ação do Tarô, e o dano extra só sai no próximo acerto corpo a corpo, dentro de 1 minuto (ataque com a mão inábil ou no turno seguinte).
-6. **Armadura Arcana (A Torre)**: dura 8 horas. Se Qamar usa armadura de couro, rende +2 de CA no dia todo por uma carga.
+5. **Destruição Trovejante (A Carruagem)**: no livro é ação bônus. Aqui gasta a ação do Tarô, e o dano extra só sai no próximo acerto corpo a corpo, dentro de 1 minuto (no mesmo turno, só num ataque de oportunidade; senão, no turno seguinte — o ataque com a mão inábil exige a ação de Ataque, que foi gasta no Tarô).
+6. **Armadura Arcana (A Torre)**: dura 8 horas e só funciona em quem não veste armadura. Para Qamar, exige tirar o couro (1 minuto) e rende +2 de CA (13+Des em vez de 11+Des); também serve num aliado sem armadura.
