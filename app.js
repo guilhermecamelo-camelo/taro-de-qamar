@@ -97,7 +97,7 @@
         <div><dt>Duração</dt><dd>${esc(l.duracao)}</dd></div>
         <div><dt>Concentração</dt><dd>${l.concentracao ? "Sim" : "Não"}</dd></div>
       </dl>
-      <p class="texto">${esc(l.efeito).replace(/*([^*]+)*/g, "<em>$1</em>")}</p>`;
+      <p class="texto">${T.destacar(esc(l.efeito))}</p>`;
   }
 
   function htmlEfeito(sorteio) {

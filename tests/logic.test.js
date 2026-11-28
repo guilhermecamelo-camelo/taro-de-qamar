@@ -189,3 +189,10 @@ test("carregarEstado: descarta pedaços inválidos", () => {
   assert.equal(r.cargas, 2);
   assert.equal(load(null, { cartas: ok.slice(1) }).livre, null);
 });
+
+test("destacar: *texto* vira <em>texto</em>; resto intacto", () => {
+  assert.equal(T.destacar("Conjura *Sono*: alvo dorme."), "Conjura <em>Sono</em>: alvo dorme.");
+  assert.equal(T.destacar("a *b* c *d*"), "a <em>b</em> c <em>d</em>");
+  assert.equal(T.destacar("sem destaque"), "sem destaque");
+  assert.equal(T.destacar("2 * 3"), "2 * 3");
+});

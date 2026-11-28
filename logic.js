@@ -117,9 +117,15 @@
     return { cargas: o.cargas, magica, livre };
   }
 
+  // *Nome* -> <em>Nome</em>. Recebe texto já escapado para HTML.
+  function destacar(s) {
+    return String(s).replace(/\*([^*\s][^*]*)\*/g, "<em>$1</em>");
+  }
+
   const api = {
     ORIENTACOES, MAX_CARGAS, STATUS, rngCrypto, sortearTres, estadoInicial,
     tirarMagica, escolher, lerLivre, recuperar, ladoDefinido, validarCartas, carregarEstado,
+    destacar,
   };
   if (typeof module !== "undefined") module.exports = api;
   else root.Tarot = api;
