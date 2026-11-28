@@ -1,0 +1,207 @@
+// Tarô de Qamar: interface. Toda regra de jogo vem de window.Tarot (logic.js).
+(function () {
+  "use strict";
+
+  const T = window.Tarot;
+  const KEY = "taro-de-qamar:estado";
+  const CARTAS = Array.isArray(window.CARTAS) ? window.CARTAS : null;
+  const ROTULO_STATUS = { rascunho: "Rascunho", "em-revisao": "Em revisão", aprovado: "Aprovado", indefinido: "Não definido" };
+  const POSICOES = ["Passado", "Presente", "Futuro"];
+  const SEM_EFEITO = "Efeito ainda não definido";
+
+  // ---------- persistência (falha em silêncio: o app segue só em memória) ----------
+  function ler() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+  function salvar(estado) { try { localStorage.setItem(KEY, JSON.stringify(estado)); } catch (e) { /* sem storage */ } }
+
+  let estado = T.carregarEstado(ler());
+  let vista = "magica"; // "magica" | "livre"; só de interface, não é salva
+
+  function atualizar(novo) {
+    if (novo === estado) return false;
+    estado = novo;
+    salvar(estado);
+    return true;
+  }
+
+  // ---------- utilidades ----------
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const carta = (n) => (CARTAS && CARTAS.find((c) => c && c.numero === n)) || { numero: n, nome: "Carta " + n };
+  const lado = (c, ori) => (c && typeof c[ori] === "object" ? c[ori] : null);
+  const pendente = () => !!estado.magica && estado.magica.escolha === null;
+  const selo = (status) =>
+    `<span class="selo selo-${ROTULO_STATUS[status] ? status : "outro"}">${esc(ROTULO_STATUS[status] || status)}</span>`;
+
+  function lua(cheia) {
+    return `<svg viewBox="0 0 24 24" class="lua${cheia ? " cheia" : ""}" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg>`;
+  }
+
+  // ---------- render ----------
+  function renderCargas() {
+    let luas = "";
+    for (let i = 0; i < T.MAX_CARGAS; i++) luas += lua(i < estado.cargas);
+    $("cargas").innerHTML =
+      `<span class="luas">${luas}</span><span class="cargas-num">${estado.cargas}/${T.MAX_CARGAS} cargas</span>` +
+      `<button type="button" class="link" data-acao="recuperar">Recuperar cargas</button>`;
+  }
+
+  function renderAcoes() {
+    const bloqueado = !CARTAS;
+    let html;
+    if (vista === "livre") {
+      html =
+        `<button type="button" class="btn btn-livre" data-acao="livre"${bloqueado ? " disabled" : ""}>Nova leitura livre</button>` +
+        `<button type="button" class="btn btn-sec" data-acao="voltar">Voltar à tiragem</button>`;
+    } else {
+      const rotulo = estado.magica && !pendente() ? "Nova tiragem" : "Tirar cartas";
+      const off = bloqueado || estado.cargas === 0 || pendente();
+      html =
+        `<button type="button" class="btn btn-magica" data-acao="tirar"${off ? " disabled" : ""}>${rotulo}</button>` +
+        `<button type="button" class="btn btn-sec" data-acao="livre"${bloqueado ? " disabled" : ""}>Leitura livre</button>`;
+      if (estado.cargas === 0 && !bloqueado) html += `<p class="esgotadas">Cargas esgotadas — recuperam no descanso longo</p>`;
+    }
+    $("acoes").innerHTML = html;
+  }
+
+  function htmlCarta(sorteio, i, modo) {
+    const c = carta(sorteio.numero);
+    const ori = sorteio.orientacao;
+    const l = lado(c, ori);
+    const def = T.ladoDefinido(l);
+    let cls = "carta " + ori;
+    let rodape = "";
+    if (modo === "livre") {
+      rodape = `<p class="simbolo">${esc((l && l.simbolo) || "")}</p>`;
+    } else {
+      const esc_ = estado.magica.escolha;
+      if (esc_ !== null) cls += i === esc_ ? " escolhida" : " esmaecida";
+      if (!def) rodape = `<p class="indef">${SEM_EFEITO}</p>`;
+      else if (esc_ === null) rodape = `<button type="button" class="btn-escolher" data-acao="escolher" data-i="${i}">Escolher</button>`;
+    }
+    return `<li class="${cls}">` +
+      (modo === "livre" ? `<p class="posicao">${POSICOES[i]}</p>` : "") +
+      `<div class="arte">${window.svgCarta(c, ori)}</div>` +
+      `<p class="ori">${ori === "invertida" ? "INVERTIDA" : "NORMAL"}</p>` +
+      `<h3 class="nome">${esc(c.nome || "")}</h3>${rodape}</li>`;
+  }
+
+  function htmlEfeito(sorteio) {
+    const c = carta(sorteio.numero);
+    const l = lado(c, sorteio.orientacao);
+    // cartas.js pode ter mudado depois da escolha salva.
+    if (!T.ladoDefinido(l)) return `<article class="efeito" id="efeito"><p class="texto">${SEM_EFEITO}</p></article>`;
+    const fonte = l.tipo === "magia" ? `<em>${esc(l.magia)}</em> · PHB p. ${esc(l.pagina)}` : "Efeito próprio";
+    return `<article class="efeito" id="efeito">
+      <header>${selo(l.status)}<h2>${esc(c.nome)} <span>${sorteio.orientacao}</span></h2></header>
+      <p class="fonte">${fonte}</p>
+      <dl>
+        <div><dt>Alcance</dt><dd>${esc(l.alcance)}</dd></div>
+        <div><dt>Duração</dt><dd>${esc(l.duracao)}</dd></div>
+        <div><dt>Concentração</dt><dd>${l.concentracao ? "Sim" : "Não"}</dd></div>
+      </dl>
+      <p class="texto">${esc(l.efeito)}</p>
+      <p class="custo">Custo: uma ação · Homebrew, sujeito à aprovação do mestre</p>
+    </article>`;
+  }
+
+  function renderMesa() {
+    const mesa = $("mesa");
+    // Sem cartas.js não há o que mostrar; a tiragem pendente fica salva até o arquivo voltar.
+    if (!CARTAS) { mesa.innerHTML = ""; return; }
+    if (vista === "livre" && estado.livre) {
+      mesa.innerHTML = `<div class="livre">
+        <p class="faixa">Leitura livre — sem efeito mágico</p>
+        <ol class="cartas">${estado.livre.cartas.map((s, i) => htmlCarta(s, i, "livre")).join("")}</ol></div>`;
+      return;
+    }
+    const m = estado.magica;
+    if (!m) {
+      mesa.innerHTML = `<ol class="cartas vazias" aria-hidden="true"><li></li><li></li><li></li></ol>
+        <p class="vazio">${estado.cargas > 0 ? "Toque em Tirar cartas para a Tiragem dos Três." : ""}</p>`;
+      return;
+    }
+    let html = `<ol class="cartas">${m.cartas.map((s, i) => htmlCarta(s, i, "magica")).join("")}</ol>`;
+    if (m.escolha !== null) {
+      html += htmlEfeito(m.cartas[m.escolha]);
+    } else if (!m.cartas.some((s) => T.ladoDefinido(lado(carta(s.numero), s.orientacao)))) {
+      // Nenhuma das três tem efeito: sem isto a tiragem ficaria pendente para sempre.
+      html += `<div class="nenhuma"><p>Nenhuma das três cartas tem efeito definido. A carga já foi gasta.</p>
+        <button type="button" class="btn btn-sec" data-acao="encerrar">Encerrar tiragem</button></div>`;
+    } else {
+      html += `<p class="vazio">Escolha uma carta. As outras duas não têm efeito.</p>`;
+    }
+    mesa.innerHTML = html;
+  }
+
+  function render() {
+    renderCargas();
+    renderAcoes();
+    renderMesa();
+  }
+
+  // ---------- ações ----------
+  const acoes = {
+    tirar() {
+      if (!CARTAS || estado.cargas === 0 || pendente()) return; // trava antes do confirm (duplo toque)
+      if (!confirm("Gastar 1 carga?")) return;
+      atualizar(T.tirarMagica(estado));
+    },
+    escolher(el) {
+      if (atualizar(T.escolher(estado, Number(el.dataset.i)))) {
+        render();
+        const ef = $("efeito");
+        if (ef) ef.scrollIntoView({ block: "nearest" });
+        return true;
+      }
+    },
+    encerrar() {
+      atualizar({ ...estado, magica: null });
+    },
+    livre() {
+      if (!CARTAS) return;
+      atualizar(T.lerLivre(estado));
+      vista = "livre";
+    },
+    voltar() { vista = "magica"; },
+    recuperar() {
+      if (estado.cargas === T.MAX_CARGAS) return;
+      if (!confirm("Recuperar as 3 cargas? Use após um descanso longo.")) return;
+      atualizar(T.recuperar(estado));
+    },
+  };
+
+  document.addEventListener("click", (ev) => {
+    const el = ev.target.closest("[data-acao]");
+    if (!el || el.disabled || !acoes[el.dataset.acao]) return;
+    if (!acoes[el.dataset.acao](el)) render();
+  });
+
+  // ---------- abas ----------
+  // A Consulta (Task 4) entra aqui: preencher a seção #consulta ao abrir a aba.
+  document.querySelector(".abas").addEventListener("click", (ev) => {
+    const aba = ev.target.closest('[role="tab"]');
+    if (!aba) return;
+    for (const b of document.querySelectorAll('.abas [role="tab"]')) {
+      const ativa = b === aba;
+      b.setAttribute("aria-selected", String(ativa));
+      $(b.getAttribute("aria-controls")).hidden = !ativa;
+    }
+  });
+
+  // ---------- validação do conteúdo ----------
+  function renderAviso() {
+    const aviso = $("aviso");
+    if (!CARTAS) {
+      aviso.innerHTML = "<strong>Erro ao carregar cartas.js</strong><p>O arquivo tem um erro de digitação ou não foi encontrado. As tiragens estão desligadas até ele ser corrigido.</p>";
+      aviso.hidden = false;
+      return;
+    }
+    const erros = T.validarCartas(CARTAS);
+    if (!erros.length) return;
+    aviso.innerHTML = `<strong>Problemas em cartas.js (${erros.length})</strong><ul>${erros.map((e) => `<li>${esc(e)}</li>`).join("")}</ul>`;
+    aviso.hidden = false;
+  }
+
+  renderAviso();
+  render();
+})();
