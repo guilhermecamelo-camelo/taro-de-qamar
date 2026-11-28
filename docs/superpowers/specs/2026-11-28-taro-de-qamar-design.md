@@ -48,7 +48,7 @@ Livro de regras de referência: `Livro do Jogador D&D 5E.pdf` (Downloads do usu�
 2. **CD e ataque = os de Qamar** (hoje CD 13, +5). Textos escrevem "CD de magia de Qamar (13)" para escalar com o nível.
 3. **Sem componentes**; **concentração segue a regra normal** (se a magia exige concentração, conta como a concentração de Qamar).
 4. **Não repetir as magias que Qamar já conhece** (lista na seção 1).
-5. **Padrão por orientação**: normal **age sobre o mundo** (combate/ação); invertida **lê o mundo** (percepção, revelação, proteção). Toda tiragem traz assim 2 opções de ação e 1 de leitura.
+5. **Dupla utilidade** (revisão de 2026-11-28, substitui o antigo "normal age / invertida lê"): **cada efeito precisa servir em pelo menos duas das quatro cenas** — combate, investigação, social, exploração. A orientação não define a cena: a invertida é outra faceta do arcano, não um papel fixo. Cada arcano tem, entre os dois lados, pelo menos um efeito útil em combate. Cada lado definido declara suas cenas no campo `cenas`. *Decisão do usuário, após teste de estresse (ver docs/efeitos-rascunho.md).*
 6. Efeitos próprios ficam no tamanho de uma magia de 1º círculo, usando só condições e mecânicas do Livro do Jogador (vantagem/desvantagem, condições padrão, testes de resistência com a CD de Qamar). Duração e alcance seguem os padrões de magias de 1º círculo.
 7. Invertida não é a versão "ruim": é manifestação alternativa do arquétipo.
 8. **Fonte das magias**: qualquer lista de classe do Livro do Jogador (o item conjura a magia, como o Deck of Wonder faz com *Augury*, que é de clérigo), respeitando o teto de 1º círculo. Evitar repetir a mesma magia em duas manifestações; repetir só se nenhuma outra encaixar. *Decisão do builder.*
@@ -83,6 +83,7 @@ Arquivo único `cartas.js`, carregado por `<script>` comum (funciona também abr
     alcance: "...",
     duracao: "...",
     concentracao: false,
+    cenas: ["combate", "social"], // 2+ entre "combate" | "investigacao" | "social" | "exploracao"
     efeito: "Texto completo do efeito, como aparece na tela."
   },
   invertida: { /* mesma forma */ }
@@ -110,6 +111,8 @@ Arquivo único `cartas.js`, carregado por `<script>` comum (funciona também abr
 ### Proteções
 - Clique duplo / toques repetidos não geram duas tiragens nem consomem duas cargas (botão travado durante a tiragem; carga descontada uma única vez por tiragem).
 - **Persistência local** (`localStorage`): cargas e a tiragem em andamento (cartas sorteadas + escolha). Recarregar a página não restaura cargas nem permite resortear a mesma tiragem. Se o armazenamento falhar, o app continua funcionando só em memória.
+- **Trapacear o Destino** (*decisão do usuário*): uma vez por tiragem mágica, antes de escolher, Qamar pode trocar **uma** das três cartas pela do topo do baralho, na mesma posição e orientação. A nova carta nunca repete as que estão na mesa nem a que saiu. Sem custo de carga; pede confirmação ("Trapacear: trocar esta carta?") porque não tem volta. A troca fica salva (recarregar não libera outra). Não existe na leitura livre.
+- Cada carta mostra suas cenas (ex.: "Combate · Social") para a escolha ser rápida na mesa.
 - **Confirmação antes da tiragem mágica**: "Gastar 1 carga? Sim / Não". Só no "Sim" a carga sai e as cartas aparecem. Não existe desfazer depois. *Decisão do usuário.*
 - A carga é descontada **no momento da tiragem confirmada**, não da escolha.
 - Orientações sem efeito (indefinidas ou vetadas pelo mestre) **continuam no sorteio** e aparecem como "Efeito ainda não definido", sem botão Escolher; Qamar escolhe entre as outras. *Decisão do usuário.*
