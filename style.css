@@ -15,6 +15,7 @@
   --moldura: var(--prata-velha);
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", "Noto Serif", Georgia, serif;
   --raio: 6px;
+  --gap-cartas: 8px; /* animacoes.css usa no voo das cartas */
   color-scheme: dark;
 }
 
@@ -65,10 +66,7 @@ h1 {
 }
 
 .cargas { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
-.luas { display: inline-flex; gap: 3px; }
-.lua { width: 20px; height: 20px; }
-.lua circle { fill: none; stroke: var(--prata-velha); stroke-width: 1.5; }
-.lua.cheia circle { fill: var(--prata-viva); stroke: var(--prata-viva); }
+.luas { display: inline-flex; } /* as luas (.lua.cheia / .lua.nova) estão em atmosfera.css */
 .cargas-num { font-variant-numeric: tabular-nums; font-size: .95rem; }
 
 .link {
@@ -140,14 +138,20 @@ h1 {
   padding: 0;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+  gap: var(--gap-cartas);
   align-items: start;
 }
 
-.carta { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; transition: opacity .18s ease; }
+/* O cartão 3D, a carta invertida, a escolhida e as esmaecidas estão em animacoes.css. */
+.carta { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; }
 .arte { width: 100%; aspect-ratio: 2 / 3; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, .45)); }
 .arte svg { display: block; width: 100%; height: 100%; }
-.invertida .arte { transform: rotate(180deg); }
+/* A escolha só anima no render em que acontece (app.js põe .escolhendo); em F5, outra aba
+   ou volta de aba, estado final direto. A especificidade vence animacoes.css. */
+.cartas:not(.escolhendo) .carta.escolhida,
+.cartas:not(.escolhendo) .carta.escolhida .arte::before,
+.cartas:not(.escolhendo) .carta.escolhida .frente::after,
+.cartas:not(.escolhendo) .carta.esmaecida { animation: none; }
 
 .sv-papel { fill: var(--papel); }
 .sv-trama { stroke: var(--tinta); stroke-opacity: .05; stroke-width: .6; }
@@ -193,10 +197,6 @@ h1 {
 .trocada { position: absolute; top: 6px; left: 6px; margin: 0; padding: 0 6px; border-radius: 3px; background: var(--petroleo); border: 1px solid var(--prata); font-size: .7rem; line-height: 1.5; color: var(--prata-viva); }
 .indef { margin: 0; font-size: .8rem; line-height: 1.25; color: var(--prata); font-style: italic; }
 
-.escolhida .arte { outline: 2px solid var(--prata-viva); outline-offset: 3px; border-radius: 7px; }
-.esmaecida { opacity: .35; }
-
-.vazias li { aspect-ratio: 2 / 3; border: 1px dashed rgba(196, 191, 177, .35); border-radius: var(--raio); }
 .vazio { margin: 14px 0; color: var(--prata); text-align: center; }
 
 .nenhuma { margin-top: 16px; text-align: center; }
@@ -290,7 +290,7 @@ h1 {
 }
 
 @media (min-width: 560px) {
-  .cartas { gap: 16px; }
+  :root { --gap-cartas: 16px; }
   .nome { font-size: 1rem; }
   .ori { font-size: .8rem; }
 }

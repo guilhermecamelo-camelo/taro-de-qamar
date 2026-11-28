@@ -1,0 +1,136 @@
+/* atmosfera.css — céu noturno, luar e acabamentos. Carregar DEPOIS de style.css. */
+
+:root {
+  --estrela: rgba(230, 226, 214, .55);
+  --estrela-fraca: rgba(196, 191, 177, .35);
+  --lua-brilho: rgba(230, 226, 214, .55);
+  --lua-apagada: #0a2227;
+  --halo-luar: rgba(196, 191, 177, .14);
+  --aviso-bordo: #f0c9d0;
+}
+
+/* ---------- céu ---------- */
+/* estrelas + vinheta: camada fixa atrás do conteúdo */
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+body::before {
+  background-image:
+    radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(4, 16, 19, .55) 100%),
+    radial-gradient(1px 1px at 20px 30px, var(--estrela), transparent),
+    radial-gradient(1px 1px at 110px 90px, var(--estrela-fraca), transparent),
+    radial-gradient(1.2px 1.2px at 70px 150px, var(--estrela), transparent),
+    radial-gradient(1px 1px at 170px 20px, var(--estrela-fraca), transparent);
+  background-size: 100% 100%, 190px 190px, 230px 230px, 310px 310px, 270px 270px;
+}
+/* única camada com brilho lento */
+body::after {
+  background-image:
+    radial-gradient(1.6px 1.6px at 40px 60px, var(--prata-viva), transparent),
+    radial-gradient(1.4px 1.4px at 180px 140px, var(--prata-viva), transparent);
+  background-size: 360px 300px, 440px 380px;
+  opacity: .5;
+  animation: cintila 7s ease-in-out infinite alternate;
+}
+@keyframes cintila {
+  from { opacity: .15; }
+  to   { opacity: .6; }
+}
+
+/* ---------- cabeçalho ---------- */
+.topo { position: relative; }
+.topo::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  top: -14px; bottom: -14px; left: 0; right: 0;
+  background: radial-gradient(ellipse 40% 70% at 28% 50%, var(--halo-luar), transparent 70%);
+}
+.topo h1 {
+  margin-right: auto;
+  font-size: 1.75rem;
+  letter-spacing: .06em;
+  text-shadow: 0 0 18px rgba(230, 226, 214, .25);
+}
+.marca-lua {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin-right: -4px;
+  border-radius: 50%;
+  box-shadow: inset -8px -1px 0 0 var(--prata-viva), 0 0 12px -2px var(--lua-brilho);
+  transform: rotate(-20deg);
+}
+
+/* ---------- cargas como luas ---------- */
+.luas { gap: 4px; }
+.lua {
+  width: 22px;
+  height: 22px;
+  transition: filter 400ms ease, opacity 400ms ease;
+}
+.lua circle {
+  transition: fill 400ms ease, stroke 400ms ease, opacity 400ms ease;
+}
+.lua.cheia { filter: drop-shadow(0 0 4px var(--lua-brilho)); }
+.lua.cheia circle { fill: var(--prata-viva); stroke: var(--prata); stroke-width: 1; }
+.lua.nova { filter: none; }
+.lua.nova circle { fill: var(--lua-apagada); stroke: var(--prata-velha); stroke-width: 1; opacity: .5; }
+
+/* ---------- abas e rodapé: filetes ---------- */
+.abas {
+  border-bottom: 0;
+  background: linear-gradient(90deg, transparent, rgba(196, 191, 177, .45) 20%, rgba(196, 191, 177, .45) 80%, transparent) bottom / 100% 1px no-repeat;
+}
+.rodape {
+  border-top: 1px solid;
+  border-image: linear-gradient(90deg, transparent, rgba(196, 191, 177, .4) 25%, rgba(196, 191, 177, .4) 75%, transparent) 1;
+}
+
+/* ---------- aviso de cargas esgotadas ---------- */
+.esgotadas {
+  border-color: rgba(163, 72, 90, .7);
+  background: linear-gradient(180deg, rgba(122, 34, 51, .32), rgba(85, 21, 34, .28));
+  box-shadow: inset 0 0 0 3px rgba(13, 43, 48, .6), inset 0 0 0 4px rgba(196, 191, 177, .22);
+  color: var(--aviso-bordo);
+  font-style: italic;
+  letter-spacing: .02em;
+}
+
+/* ---------- mesa vazia: baralho ---------- */
+.baralho {
+  position: relative;
+  width: 28%;
+  max-width: 120px;
+  aspect-ratio: 2 / 3;
+  margin: 28px auto 24px;
+  animation: respira 4s ease-in-out infinite;
+}
+.baralho span {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--prata-velha);
+  border-radius: 6px;
+  background:
+    radial-gradient(circle at 50% 50%, transparent 0 7px, rgba(196, 191, 177, .55) 7px 8px, transparent 8px 13px, rgba(196, 191, 177, .3) 13px 14px, transparent 14px),
+    linear-gradient(160deg, var(--bordo), var(--bordo-escuro));
+  box-shadow: inset 0 0 0 4px var(--bordo-escuro), inset 0 0 0 5px rgba(196, 191, 177, .45), 0 3px 8px rgba(0, 0, 0, .5);
+}
+.baralho span:nth-child(1) { transform: translate(-6px, 4px) rotate(-6deg); }
+.baralho span:nth-child(2) { transform: translate(5px, 2px) rotate(4deg); }
+.baralho span:nth-child(3) { transform: rotate(-1deg); }
+@keyframes respira {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(2px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::after, .baralho { animation: none !important; }
+  .lua, .lua circle { transition: none !important; }
+}

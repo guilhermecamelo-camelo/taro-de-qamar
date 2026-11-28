@@ -1,0 +1,193 @@
+/* Tarô de Qamar: coreografia das cartas (distribuir, virar, trocar, escolher).
+   Carregar DEPOIS de style.css:  <link rel="stylesheet" href="animacoes.css">
+
+   ---------------------------------------------------------------------------
+   MARKUP (contrato com app.js)
+
+   <ol class="cartas [entrando]">
+     <li class="carta normal|invertida [trocando] [escolhida|esmaecida]" style="--i:0|1|2">
+       <p class="posicao">Passado</p>                      (só leitura livre; filho direto do li)
+       <div class="arte">
+         <div class="carta-3d">
+           <div class="face verso">{svgVerso()}</div>
+           <div class="face frente">{svgCarta(c, ori)}</div>
+         </div>
+       </div>
+       <p class="ori">INVERTIDA</p>
+       <p class="trocada">trocada</p>
+       <h3 class="nome">…</h3>
+       … .cenas / .indef / .simbolo / .btn-escolher / .btn-trapacear …
+     </li>
+   </ol>
+   <article class="efeito [entrando]" id="efeito">…</article>
+
+   - Não há wrapper de informações: todo filho direto do <li> que não seja
+     .arte nem .posicao aparece por opacity quando a carta termina de virar.
+     Por isso esses elementos precisam continuar filhos DIRETOS do <li>.
+   - --i é a posição (0, 1, 2) e é obrigatório em .entrando e .trocando.
+   - Repouso (sem classes de evento): frente visível; .invertida gira o cartão
+     180° em .carta-3d (não mais em .arte). O texto .ori fica fora e não gira.
+   - A lista da Consulta (.item .arte, sem .carta-3d) não é afetada.
+
+   ---------------------------------------------------------------------------
+   DURAÇÕES   (D = --t-distribuir, V = --t-virar)
+
+   .cartas.entrando   total = 4·D + 3·V              (150/450 → 1950 ms)
+       voo da carta i:     início i·D,        duração 2·D
+       virada da carta i:  início 4·D + i·V,  duração V
+       informações da i:   terminam junto com a virada dela
+   .carta.trocando    total = 3·D + V                (150/450 → 900 ms)
+
+   Fim por evento (borbulha até #mesa), sempre no .carta-3d:
+       mesa.addEventListener("animationend", (e) => {
+         if (!e.target.classList.contains("carta-3d")) return;
+         const li = e.target.closest(".carta");
+         li.classList.remove("trocando");
+         if (!li.nextElementSibling) li.parentNode.classList.remove("entrando");
+       });
+   Remover a classe a qualquer momento leva direto ao estado final (é o "pular").
+   Com prefers-reduced-motion não há animação e portanto NÃO há animationend;
+   as classes ficam inertes (nada depende de removê-las).
+
+   Enquanto .entrando / .trocando estão ativas, as cartas ficam com
+   pointer-events: none (botões invisíveis não recebem toque); o toque cai no
+   <ol> e borbulha, então o "pular" deve ouvir no #mesa ou acima.
+   --------------------------------------------------------------------------- */
+
+:root {
+  --t-distribuir: 150ms;
+  --t-virar: 450ms;
+}
+
+/* ---------- cartão 3D ---------- */
+/* A sombra sai do filter de .arte e vai para as faces: assim nada é
+   re-rasterizado durante o giro, e a sombra some junto quando a carta fica de perfil. */
+.carta .arte { position: relative; perspective: 800px; filter: none; }
+.carta.invertida .arte { transform: none; } /* substitui a regra de style.css */
+
+.carta-3d { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; }
+.invertida .carta-3d { transform: rotate(180deg); }
+
+.face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 5% / 3.34%; /* rx=6 do SVG 120×180 */
+  box-shadow: 0 0 8px rgba(0, 0, 0, .5);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.face.verso { transform: rotateY(180deg); }
+
+/* ---------- verso ---------- */
+.sv-verso-fundo { fill: var(--bordo); }
+.sv-verso-moldura { fill: none; stroke: var(--prata); }
+.sv-verso-moldura path { fill: var(--prata); }
+.sv-verso-lua { fill: var(--prata-viva); }
+.sv-verso-estrela { fill: var(--prata); }
+
+/* ---------- distribuir e virar ---------- */
+.cartas.entrando .carta {
+  --inicio-voo: calc(var(--i, 0) * var(--t-distribuir));
+  --inicio-virar: calc(4 * var(--t-distribuir) + var(--i, 0) * var(--t-virar));
+}
+.carta.trocando {
+  --inicio-voo: 0ms;
+  --inicio-virar: calc(3 * var(--t-distribuir));
+}
+.cartas.entrando .carta, .carta.trocando { pointer-events: none; }
+
+:is(.cartas.entrando .carta, .carta.trocando) .arte {
+  animation: qamar-chegar calc(2 * var(--t-distribuir)) cubic-bezier(.2, .7, .2, 1) var(--inicio-voo) both;
+}
+:is(.cartas.entrando .carta, .carta.trocando) .carta-3d {
+  animation: qamar-virar var(--t-virar) cubic-bezier(.35, 0, .25, 1.2) var(--inicio-virar) both;
+}
+:is(.cartas.entrando .carta, .carta.trocando).invertida .carta-3d { animation-name: qamar-virar-invertida; }
+:is(.cartas.entrando .carta, .carta.trocando) > :not(.arte):not(.posicao) {
+  animation: qamar-surgir calc(.4 * var(--t-virar)) ease-out calc(var(--inicio-virar) + .6 * var(--t-virar)) both;
+}
+
+/* O baralho fica acima da carta do meio: cada carta parte de lá (--gap-cartas = gap de .cartas, em style.css). */
+@keyframes qamar-chegar {
+  from { opacity: 0; transform: translate(calc((1 - var(--i, 1)) * (100% + var(--gap-cartas, 8px))), -45%) rotate(-7deg) scale(.86); }
+  50% { opacity: 1; }
+  to { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
+}
+/* Normal vira de lado. */
+@keyframes qamar-virar {
+  from { transform: rotateY(180deg); }
+  to { transform: rotateY(0deg); }
+}
+/* Invertida vira de ponta-cabeça: é o próprio gesto que a deixa invertida.
+   rotateX(180deg) rotateY(180deg) é a mesma matriz de rotate(180deg) do repouso. */
+@keyframes qamar-virar-invertida {
+  from { transform: rotateX(0deg) rotateY(180deg); }
+  to { transform: rotateX(180deg) rotateY(180deg); }
+}
+@keyframes qamar-surgir {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ---------- escolher ---------- */
+.carta.escolhida {
+  z-index: 1;
+  transform: translateY(-6px);
+  animation: qamar-erguer 350ms cubic-bezier(.2, .7, .2, 1) both;
+}
+.carta.escolhida .arte { outline: none; } /* o halo substitui o outline de style.css */
+.carta.escolhida .arte::before {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 9px;
+  box-shadow: 0 0 0 1.5px var(--prata-viva), 0 0 16px 2px rgba(230, 226, 214, .55);
+  animation: qamar-surgir 350ms ease-out both;
+}
+/* Brilho que atravessa a arte uma vez; em repouso (ou sem animação) fica invisível. */
+.carta.escolhida .frente::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .6), transparent);
+  opacity: 0;
+  animation: qamar-brilho 700ms ease-in-out 150ms both;
+}
+.carta.esmaecida {
+  opacity: .35;
+  transform: scale(.96);
+  animation: qamar-esmaecer 300ms ease-out both;
+}
+
+@keyframes qamar-erguer {
+  from { transform: translateY(0); }
+  to { transform: translateY(-6px); }
+}
+@keyframes qamar-brilho {
+  from { opacity: 1; transform: translateX(-140%) skewX(-18deg); }
+  to { opacity: 1; transform: translateX(340%) skewX(-18deg); }
+}
+@keyframes qamar-esmaecer {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: .35; transform: scale(.96); }
+}
+
+/* ---------- painel do efeito ---------- */
+.efeito.entrando { animation: qamar-subir 300ms cubic-bezier(.2, .7, .2, 1) both; }
+@keyframes qamar-subir {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- movimento reduzido: estado final direto ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .cartas .carta, .cartas .carta *, .cartas .carta *::before, .cartas .carta *::after, .efeito.entrando {
+    animation: none !important;
+    transition: none !important;
+  }
+  .cartas.entrando .carta, .carta.trocando { pointer-events: auto; }
+}

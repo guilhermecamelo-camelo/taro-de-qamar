@@ -1,0 +1,27 @@
+.dialogo {
+  width: min(88vw, 360px);
+  margin: auto;
+  padding: 22px 18px 18px;
+  border: 0;
+  border-radius: var(--raio);
+  background: var(--papel);
+  color: var(--tinta);
+  font-family: var(--serif);
+  box-shadow: inset 0 0 0 1px var(--papel-sombra), inset 0 0 0 5px var(--papel), inset 0 0 0 6px var(--prata-velha),
+    0 10px 30px rgba(0, 0, 0, .5);
+}
+.dialogo[open] { animation: dialogo-entra .16s ease-out; }
+.dialogo::backdrop { background: color-mix(in srgb, var(--petroleo-fundo) 80%, transparent); }
+.dialogo p { margin: 0 0 18px; font-size: 1.1rem; line-height: 1.45; text-align: center; }
+.dialogo-acoes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.dialogo .btn { min-height: 48px; }
+/* .btn-sec global é prata sobre transparente: some no papel */
+.dialogo .btn-sec { color: var(--tinta); border-color: var(--prata-velha); }
+
+@keyframes dialogo-entra {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dialogo[open] { animation: none; }
+}

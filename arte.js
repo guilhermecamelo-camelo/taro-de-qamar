@@ -81,4 +81,17 @@
 <g class="sv-glifo" transform="translate(60 96) scale(.82)">${GLIFOS[n] || '<circle r="20"/>'}</g>
 </svg>`;
   };
+
+  // Verso: composição com simetria de 180° (a carta gira), sem cores fixas (classes sv-verso-*).
+  // ponytail: o desenho é um meio (T) copiado e girado 180°; sem ids, então não há conflito de defs.
+  window.svgVerso = function () {
+    const losango = (x, y, s) => `<path d="M${x} ${y - s}L${x + s * 0.6} ${y}L${x} ${y + s}L${x - s * 0.6} ${y}Z" class="sv-verso-estrela"/>`;
+    const lua = `<path d="M7.2 -12.5A14.4 14.4 0 1 0 7.2 12.5A12.5 12.5 0 1 1 7.2 -12.5Z" transform="translate(60 66)" class="sv-verso-lua"/>`;
+    const T = lua + [[30, 52], [90, 46], [60, 30], [24, 90]].map(([x, y]) => losango(x, y, 4)).join("");
+    return `<svg viewBox="0 0 120 180" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<rect width="120" height="180" rx="6" class="sv-verso-fundo"/>
+<g class="sv-verso-moldura" fill="none"><rect x="4" y="4" width="112" height="172" rx="4" stroke-width="2"/><rect x="9" y="9" width="102" height="162" rx="2" stroke-width=".8"/>${canto(9, 9)}${canto(111, 9)}${canto(9, 171)}${canto(111, 171)}</g>
+<g>${T}<g transform="rotate(180 60 90)">${T}</g></g>
+</svg>`;
+  };
 })();

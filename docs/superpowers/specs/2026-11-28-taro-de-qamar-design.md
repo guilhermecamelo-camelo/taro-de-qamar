@@ -133,7 +133,9 @@ Arquivo único `cartas.js`, carregado por `<script>` comum (funciona também abr
 ## 7. Visual
 - Fantasia elegante e misteriosa: azul-petróleo, bordô, prata envelhecida, textura de carta antiga (CSS/SVG, sem imagens de terceiros).
 - Artes **originais e simples**: moldura SVG, numeral romano, símbolo geométrico por arcano. Trocáveis por artes definitivas depois.
-- Legibilidade primeiro: texto do efeito grande o bastante para ler com o celular na mesa; contraste alto; sem animações pesadas (no máximo uma transição curta de virar a carta, respeitando `prefers-reduced-motion`).
+- Legibilidade primeiro: texto do efeito grande o bastante para ler com o celular na mesa; contraste alto.
+- Animação leve e com propósito: ritual da tiragem (cartas distribuídas de verso e viradas uma a uma, ~2 s, pulável com um toque), gesto de troca e destaque da escolha. Só `transform`/`opacity`; tudo desligado com `prefers-reduced-motion`. A animação é só visual: o estado é salvo antes.
+- Confirmações (gastar carga, trapacear, recuperar cargas) usam um diálogo no tema (`<dialog>`), com fallback para `window.confirm`.
 - Responsivo: celular é o alvo principal (3 cartas cabem numa linha no celular em retrato, com toque fácil); tablet e desktop centralizados.
 
 ## 8. Entrega e operação

@@ -1,7 +1,7 @@
 // Service worker: funciona offline, mas sempre tenta a rede primeiro,
 // então editar cartas.js aparece assim que houver internet.
-const CACHE = "taro-v2";
-const ARQUIVOS = ["./", "index.html", "style.css", "cartas.js", "logic.js", "arte.js", "app.js"];
+const CACHE = "taro-v3";
+const ARQUIVOS = ["./", "index.html", "style.css", "cartas.js", "logic.js", "arte.js", "app.js", "animacoes.css", "atmosfera.css", "dialogo.css", "dialogo.js"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ARQUIVOS)).then(() => self.skipWaiting()));

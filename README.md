@@ -68,6 +68,7 @@ Os testes cobrem a lógica (sorteio, cargas, estado salvo) e validam o formato d
 - Sem carga, não há tiragem mágica.
 - Leitura livre: mesmas 3 cartas e mesma sequência de orientação, sem gastar carga e sem efeito mecânico. As posições são Passado, Presente e Futuro.
 - O app pede confirmação antes de gastar a carga ("Gastar 1 carga?") e antes de recuperar as cargas.
+- A tiragem tem um ritual de virada (~2 s): as cartas saem de verso e são viradas uma a uma. Um toque pula.
 - Efeitos são magias do Livro do Jogador (até 1º círculo) ou efeitos próprios do mesmo tamanho. Sem componentes. CD e ataque seguem os de Qamar.
 
 ## Estado do conteúdo
