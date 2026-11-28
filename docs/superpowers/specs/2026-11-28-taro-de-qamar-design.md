@@ -105,7 +105,7 @@ Arquivo único `cartas.js`, carregado por `<script>` comum (funciona também abr
 - Botões pós-resolução: **Nova tiragem** (se houver carga) e **Recuperar cargas**.
 - Sem cargas: aviso claro ("Cargas esgotadas — recuperam no descanso longo"), botão de tiragem mágica desabilitado; leitura livre continua disponível.
 - **Recuperar cargas** pede confirmação (evita toque acidental).
-- **Leitura livre** é um **sorteio novo e independente** (3 cartas distintas, normal/invertida/normal), não a releitura da última tiragem mágica. Uma tiragem mágica pendente continua salva e reaparece ao voltar. *Decisão do builder.* Visual distinto (ex.: moldura/cor diferente e faixa "Leitura livre — sem efeito mágico"), sem botões Escolher, mostra o significado simbólico de cada carta na orientação, não toca nas cargas.
+- **Leitura livre** é um **sorteio novo e independente** (3 cartas distintas, normal/invertida/normal), não a releitura da última tiragem mágica. Uma tiragem mágica pendente continua salva e reaparece ao voltar. *Decisão do builder.* Visual distinto (ex.: moldura/cor diferente e faixa "Leitura livre — sem efeito mágico"), sem botões Escolher, mostra o significado simbólico de cada carta na orientação, não toca nas cargas. Cada posição tem rótulo: **Passado · Presente · Futuro** (a invertida cai sempre no Presente). Os rótulos aparecem só na leitura livre. *Decisão do usuário.*
 
 ### Proteções
 - Clique duplo / toques repetidos não geram duas tiragens nem consomem duas cargas (botão travado durante a tiragem; carga descontada uma única vez por tiragem).
