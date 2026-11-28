@@ -144,7 +144,7 @@ h1 {
   align-items: start;
 }
 
-.carta { display: flex; flex-direction: column; align-items: center; text-align: center; transition: opacity .18s ease; }
+.carta { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; transition: opacity .18s ease; }
 .arte { width: 100%; aspect-ratio: 2 / 3; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, .45)); }
 .arte svg { display: block; width: 100%; height: 100%; }
 .invertida .arte { transform: rotate(180deg); }
@@ -176,6 +176,21 @@ h1 {
   color: var(--prata-viva);
   cursor: pointer;
 }
+.btn-trapacear {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 6px;
+  padding: 0 2px;
+  border-radius: var(--raio);
+  border: 1px dashed var(--prata-velha);
+  background: transparent;
+  color: var(--prata);
+  font-size: .8rem;
+  cursor: pointer;
+}
+.cenas { margin: 0 0 6px; font-size: .75rem; line-height: 1.25; color: var(--prata); }
+.efeito .cenas, .lado .cenas { margin: 0 0 8px; font-size: .95rem; color: #4a4339; }
+.trocada { position: absolute; top: 6px; left: 6px; margin: 0; padding: 0 6px; border-radius: 3px; background: var(--petroleo); border: 1px solid var(--prata); font-size: .7rem; line-height: 1.5; color: var(--prata-viva); }
 .indef { margin: 0; font-size: .8rem; line-height: 1.25; color: var(--prata); font-style: italic; }
 
 .escolhida .arte { outline: 2px solid var(--prata-viva); outline-offset: 3px; border-radius: 7px; }

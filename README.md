@@ -31,6 +31,7 @@ Cada carta tem `numero`, `nome` e dois lados, `normal` e `invertida`. Cada lado 
 | `alcance` | Alcance da magia ou do efeito. |
 | `duracao` | Duração da magia ou do efeito. |
 | `concentracao` | `true` ou `false` (sem aspas). |
+| `cenas` | Em quais cenas o efeito serve: lista com 2 ou mais valores distintos entre `"combate"`, `"investigacao"`, `"social"` e `"exploracao"`. Obrigatório para status diferente de `"indefinido"`. Aparece na carta como "Combate · Social". |
 | `efeito` | Texto completo do efeito, como aparece na tela. |
 
 Status:
@@ -61,7 +62,9 @@ Os testes cobrem a lógica (sorteio, cargas, estado salvo) e validam o formato d
 - 22 Arcanos Maiores. 3 cargas. Cada Tiragem dos Três gasta 1 carga. O descanso longo restaura as 3 (botão no app).
 - Usar o Tarô custa uma ação, como a ativação padrão de item mágico.
 - A tiragem sorteia 3 Arcanos distintos, com orientação fixa por posição: normal, invertida, normal.
-- Qamar escolhe 1 das 3. As outras 2 não têm efeito. Depois todas voltam ao baralho.
+- Qamar escolhe 1 das 3 (podendo antes trapacear, ver abaixo). As outras 2 não têm efeito. Depois todas voltam ao baralho.
+- Trapacear o Destino: uma vez por tiragem mágica, antes de escolher, Qamar troca uma das três cartas por outra que não está na mesa (mesma posição e orientação). Não gasta carga, pede confirmação e fica salvo (recarregar não libera outra troca). Não existe na leitura livre. Vale também para carta sem efeito definido.
+- Dupla utilidade: cada efeito serve em pelo menos duas das quatro cenas (combate, investigação, social, exploração), declaradas no campo `cenas` e mostradas na carta.
 - Sem carga, não há tiragem mágica.
 - Leitura livre: mesmas 3 cartas e mesma sequência de orientação, sem gastar carga e sem efeito mecânico. As posições são Passado, Presente e Futuro.
 - O app pede confirmação antes de gastar a carga ("Gastar 1 carga?") e antes de recuperar as cargas.
