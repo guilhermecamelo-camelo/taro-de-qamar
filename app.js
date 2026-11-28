@@ -6,6 +6,7 @@
   const KEY = "taro-de-qamar:estado";
   const CARTAS = Array.isArray(window.CARTAS) ? window.CARTAS : null;
   const ROTULO_STATUS = { rascunho: "Rascunho", "em-revisao": "Em revisão", aprovado: "Aprovado", indefinido: "Não definido" };
+  const ERRO_CARTAS = "<strong>Erro ao carregar cartas.js</strong><p>O arquivo tem um erro de digitação ou não foi encontrado. As tiragens estão desligadas até ele ser corrigido.</p>";
   const POSICOES = ["Passado", "Presente", "Futuro"];
   const SEM_EFEITO = "Efeito ainda não definido";
 
@@ -85,21 +86,26 @@
       `<h3 class="nome">${esc(c.nome || "")}</h3>${rodape}</li>`;
   }
 
-  function htmlEfeito(sorteio) {
-    const c = carta(sorteio.numero);
-    const l = lado(c, sorteio.orientacao);
-    // cartas.js pode ter mudado depois da escolha salva.
-    if (!T.ladoDefinido(l)) return `<article class="efeito" id="efeito"><p class="texto">${SEM_EFEITO}</p></article>`;
+  // Fonte, alcance/duração/concentração e texto de um lado definido (tiragem e consulta).
+  function htmlDadosEfeito(l) {
     const fonte = l.tipo === "magia" ? `<em>${esc(l.magia)}</em> · PHB p. ${esc(l.pagina)}` : "Efeito próprio";
-    return `<article class="efeito" id="efeito">
-      <header>${selo(l.status)}<h2>${esc(c.nome)} <span>${sorteio.orientacao}</span></h2></header>
-      <p class="fonte">${fonte}</p>
+    return `<p class="fonte">${fonte}</p>
       <dl>
         <div><dt>Alcance</dt><dd>${esc(l.alcance)}</dd></div>
         <div><dt>Duração</dt><dd>${esc(l.duracao)}</dd></div>
         <div><dt>Concentração</dt><dd>${l.concentracao ? "Sim" : "Não"}</dd></div>
       </dl>
-      <p class="texto">${esc(l.efeito)}</p>
+      <p class="texto">${esc(l.efeito)}</p>`;
+  }
+
+  function htmlEfeito(sorteio) {
+    const c = carta(sorteio.numero);
+    const l = lado(c, sorteio.orientacao);
+    // cartas.js pode ter mudado depois da escolha salva.
+    if (!T.ladoDefinido(l)) return `<article class="efeito" id="efeito"><p class="texto">${SEM_EFEITO}</p></article>`;
+    return `<article class="efeito" id="efeito">
+      <header>${selo(l.status)}<h2>${esc(c.nome)} <span>${sorteio.orientacao}</span></h2></header>
+      ${htmlDadosEfeito(l)}
       <p class="custo">Custo: uma ação · Homebrew, sujeito à aprovação do mestre</p>
     </article>`;
   }
@@ -176,8 +182,45 @@
     if (!acoes[el.dataset.acao](el)) render();
   });
 
+  // ---------- consulta ----------
+  // Sem diferenciar maiúsculas nem acentos.
+  const norm = (t) => String(t).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+
+  function htmlLadoConsulta(c, ori) {
+    const l = lado(c, ori);
+    const status = (l && l.status) || "indefinido";
+    const corpo = T.ladoDefinido(l)
+      ? htmlDadosEfeito(l)
+      : `<p class="indef">${SEM_EFEITO}</p>`;
+    return `<section class="lado ${ori}"><h4>${ori === "invertida" ? "Invertida" : "Normal"} ${selo(status)}</h4>` +
+      `<p class="simbolo">${esc((l && l.simbolo) || "")}</p>${corpo}</section>`;
+  }
+
+  function renderConsulta() {
+    const filtros = $("filtros");
+    const lista = $("lista");
+    if (!CARTAS) {
+      filtros.hidden = true;
+      lista.innerHTML = ERRO_CARTAS;
+      return;
+    }
+    const q = norm($("busca").value.trim());
+    const st = $("filtro-status").value;
+    const itens = CARTAS.filter((c) =>
+      c && norm(c.nome || "").includes(q) &&
+      (!st || ["normal", "invertida"].some((o) => ((lado(c, o) || {}).status || "indefinido") === st)));
+    lista.innerHTML = itens.length
+      ? `<ol class="consulta">${itens.map((c) => `<li class="item">
+          <header><div class="arte">${window.svgCarta(c, "normal")}</div>
+            <h3><span class="num">${window.romanoCarta(c.numero)}</span> ${esc(c.nome || "")}</h3></header>
+          <div class="lados">${htmlLadoConsulta(c, "normal")}${htmlLadoConsulta(c, "invertida")}</div></li>`).join("")}</ol>`
+      : `<p class="vazio">Nenhuma carta encontrada</p>`;
+  }
+
+  $("busca").addEventListener("input", renderConsulta);
+  $("filtro-status").addEventListener("change", renderConsulta);
+
   // ---------- abas ----------
-  // A Consulta (Task 4) entra aqui: preencher a seção #consulta ao abrir a aba.
   document.querySelector(".abas").addEventListener("click", (ev) => {
     const aba = ev.target.closest('[role="tab"]');
     if (!aba) return;
@@ -186,13 +229,14 @@
       b.setAttribute("aria-selected", String(ativa));
       $(b.getAttribute("aria-controls")).hidden = !ativa;
     }
+    if (aba.id === "aba-consulta") renderConsulta();
   });
 
   // ---------- validação do conteúdo ----------
   function renderAviso() {
     const aviso = $("aviso");
     if (!CARTAS) {
-      aviso.innerHTML = "<strong>Erro ao carregar cartas.js</strong><p>O arquivo tem um erro de digitação ou não foi encontrado. As tiragens estão desligadas até ele ser corrigido.</p>";
+      aviso.innerHTML = ERRO_CARTAS;
       aviso.hidden = false;
       return;
     }

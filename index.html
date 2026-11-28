@@ -27,7 +27,19 @@
     </section>
 
     <section id="consulta" role="tabpanel" aria-labelledby="aba-consulta" hidden>
-      <p class="vazio">A consulta dos Arcanos ainda não está disponível.</p>
+      <div class="filtros" id="filtros">
+        <label>Nome <input type="search" id="busca" autocomplete="off"></label>
+        <label>Status
+          <select id="filtro-status">
+            <option value="">Todos</option>
+            <option value="rascunho">Rascunho</option>
+            <option value="em-revisao">Em revisão</option>
+            <option value="aprovado">Aprovado</option>
+            <option value="indefinido">Não definido</option>
+          </select>
+        </label>
+      </div>
+      <div id="lista"></div>
     </section>
   </main>
 

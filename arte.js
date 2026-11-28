@@ -12,6 +12,8 @@
     return s;
   }
 
+  window.romanoCarta = romano;
+
   // Estrela de n pontas (raio externo R, interno r), começando no ângulo a0 (graus).
   function estrela(n, R, r, a0) {
     let d = "";
