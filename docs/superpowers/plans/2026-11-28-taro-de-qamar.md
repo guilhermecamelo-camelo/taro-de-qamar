@@ -58,7 +58,7 @@ O usuário quer um webapp de mesa para D&D 5e (2014): o baralho mágico do perso
 | `tests/cartas.test.js` | Valida o `cartas.js` real. |
 | `README.md` | Executar, publicar e editar cartas. |
 
-Comando de teste: `node --test tests/` (rodado na raiz do repo).
+Comando de teste: `node --test` (rodado na raiz do repo).
 
 ---
 
@@ -93,9 +93,9 @@ Comando de teste: `node --test tests/` (rodado na raiz do repo).
   - `validarCartas`: um array válido de 22 dá `[]`. 21 cartas, número repetido, status `"aprovada"`, `tipo:"magia"` sem `magia`/`pagina` e lado sem `simbolo` produzem cada um ao menos 1 mensagem. Um lado `"indefinido"` sem `efeito` é válido.
   - `carregarEstado`: `null`, `"{"`, `'{"cargas":"7"}'` e `'{"cargas":-1}'` dão `estadoInicial()`. Um estado válido serializado com `JSON.stringify` volta igual (ida e volta), e `magica` com índice de carta fora de 0..21 é descartado.
 
-- [ ] **Step 2: Rodar** `node --test tests/`. Esperado: FAIL (`Cannot find module '../logic.js'`).
+- [ ] **Step 2: Rodar** `node --test`. Esperado: FAIL (`Cannot find module '../logic.js'`).
 - [ ] **Step 3: Implementar `logic.js`** num IIFE: `(function (root) { ...; if (typeof module !== "undefined") module.exports = api; else root.Tarot = api; })(this);`. `sortearTres` usa um Fisher–Yates parcial sobre [0..21]. `rngCrypto` usa amostragem por rejeição para não enviesar. Regras de validação: 22 itens, `numero` inteiro único de 0 a 21, `nome` não vazio, e para cada lado (`normal`/`invertida`) `simbolo` não vazio e `status` em `STATUS`. Se `status !== "indefinido"`, exige `tipo` em `{"magia","proprio"}`, `efeito`, `alcance` e `duracao`, além de `concentracao` booleano. Se `tipo === "magia"`, exige `magia` e `pagina > 0`.
-- [ ] **Step 4: Rodar** `node --test tests/`. Esperado: todos PASS.
+- [ ] **Step 4: Rodar** `node --test`. Esperado: todos PASS.
 - [ ] **Step 5: Commit** `feat: lógica da tiragem, estado e validação` (com a cópia do plano).
 
 ### Task 2: Esqueleto do conteúdo (`cartas.js`)
@@ -108,9 +108,9 @@ Comando de teste: `node --test tests/` (rodado na raiz do repo).
 - Produces: `window.CARTAS`, com 22 objetos `{ numero, nome, normal: Lado, invertida: Lado }` (formato da spec §5, com `simbolo` dentro de cada lado).
 
 - [ ] **Step 1: Escrever o teste** `tests/cartas.test.js`: carrega `cartas.js` com `vm.runInNewContext(src, { window: ctx })` e verifica `validarCartas(ctx.CARTAS)` igual a `[]`, além dos nomes esperados por número (0 O Louco, 1 O Mago, 2 A Sacerdotisa, 3 A Imperatriz, 4 O Imperador, 5 O Hierofante, 6 Os Enamorados, 7 A Carruagem, 8 A Força, 9 O Eremita, 10 A Roda da Fortuna, 11 A Justiça, 12 O Enforcado, 13 A Morte, 14 A Temperança, 15 O Diabo, 16 A Torre, 17 A Estrela, 18 A Lua, 19 O Sol, 20 O Julgamento, 21 O Mundo).
-- [ ] **Step 2: Rodar** `node --test tests/`. Esperado: FAIL.
+- [ ] **Step 2: Rodar** `node --test`. Esperado: FAIL.
 - [ ] **Step 3: Criar `cartas.js`** com um comentário no topo explicando como editar (campos, valores de status, "indefinido" para efeito ainda não criado). As 22 cartas têm `simbolo` por orientação (tradição do tarô, linguagem própria, até cerca de 8 palavras) e todos os lados ficam `status: "indefinido"` por enquanto. O conteúdo mecânico entra na Task 5.
-- [ ] **Step 4: Rodar** `node --test tests/`. Esperado: PASS.
+- [ ] **Step 4: Rodar** `node --test`. Esperado: PASS.
 - [ ] **Step 5: Commit** `feat: esqueleto dos 22 Arcanos`.
 
 ### Task 3: Tela de Tiragem (mágica e livre)
@@ -145,7 +145,7 @@ Comando de teste: `node --test tests/` (rodado na raiz do repo).
   - "Recuperar" volta a 3.
   - Numa aba anônima com storage bloqueado, o app funciona em memória.
   - Trocar temporariamente um status para `"aprovada"` em `cartas.js` mostra o aviso.
-  - `node --test tests/` continua PASS.
+  - `node --test` continua PASS.
 - [ ] **Step 8: Commit** `feat: tela de tiragem mágica e leitura livre`.
 
 ### Task 4: Tela de Consulta
@@ -183,7 +183,7 @@ Regras de design (spec §3, copiadas aqui):
 
 - [ ] **Step 1: Montar a tabela das 44 escolhas** (arcano, orientação, magia ou efeito próprio, uma linha de justificativa) e salvar em `docs/efeitos-rascunho.md`, para o usuário e o mestre revisarem. Conferir a lista de proibidas e as repetições.
 - [ ] **Step 2: Preencher `cartas.js`** com os 44 lados a partir da tabela.
-- [ ] **Step 3: Rodar** `node --test tests/`. Esperado: PASS (a validação exige `magia` e `pagina` em todo lado `tipo:"magia"`).
+- [ ] **Step 3: Rodar** `node --test`. Esperado: PASS (a validação exige `magia` e `pagina` em todo lado `tipo:"magia"`).
 - [ ] **Step 4: Conferir no app.** O filtro "Rascunho" lista as 22. "Não definido" lista 0. Uma tiragem mostra efeitos completos.
 - [ ] **Step 5: Commit** `content: 44 manifestações em rascunho`.
 
@@ -194,7 +194,7 @@ Regras de design (spec §3, copiadas aqui):
 - Modify: `index.html` (registro do service worker)
 
 - [ ] **Step 1: `sw.js`.** `CACHE = "taro-v1"`, que guarda `./`, `index.html`, `style.css`, `cartas.js`, `logic.js`, `arte.js` e `app.js` no `install`. No `fetch` de GET usa **rede-primeiro**: em caso de sucesso, atualiza o cache e responde. Em caso de falha, responde com o cache. O `activate` apaga caches antigos. Em `index.html`, registra com `navigator.serviceWorker?.register("sw.js")` só se `location.protocol !== "file:"`.
-- [ ] **Step 2: `README.md`.** Explica como abrir localmente (duplo clique em `index.html` ou `python -m http.server`), como publicar (Settings → Pages → Deploy from branch `main` / root), como editar uma carta (no GitHub web: abrir `cartas.js` → lápis → editar → commit; os campos e os status ficam numa tabela), como mudar o status para Em revisão ou Aprovado e como rodar os testes (`node --test tests/`). Lista também o que está definido, o que está em rascunho e o que está pendente.
+- [ ] **Step 2: `README.md`.** Explica como abrir localmente (duplo clique em `index.html` ou `python -m http.server`), como publicar (Settings → Pages → Deploy from branch `main` / root), como editar uma carta (no GitHub web: abrir `cartas.js` → lápis → editar → commit; os campos e os status ficam numa tabela), como mudar o status para Em revisão ou Aprovado e como rodar os testes (`node --test`). Lista também o que está definido, o que está em rascunho e o que está pendente.
 - [ ] **Step 3: Verificar** com `python -m http.server`: abrir, depois DevTools → Network → Offline, recarregar, e o app continua abrindo. Editar o texto de uma carta, voltar online e recarregar: a mudança aparece.
 - [ ] **Step 4: Commit** `feat: funcionamento offline e README`.
 
@@ -225,7 +225,7 @@ Onda 5:            Revisão final [Opus]
 ```
 - A Task 2 roda em paralelo com a Task 1 porque o teste dela importa `logic.js`. O subagente da Task 2 recebe a interface de `validarCartas` e roda o teste quando a Task 1 terminar. Quem orquestra só confirma o PASS conjunto antes da Onda 2.
 - Cada subagente recebe só a sua task, as Global Constraints, o Review Focus e o caminho da spec. Não recebe a conversa.
-- Commits ficam com quem orquestra, ao fim de cada onda, depois de `node --test tests/` passar. Isso evita conflito entre subagentes em paralelo.
+- Commits ficam com quem orquestra, ao fim de cada onda, depois de `node --test` passar. Isso evita conflito entre subagentes em paralelo.
 - Sem revisão entre tarefas, só a final. As tarefas são pequenas e o teste automático cobre a lógica.
 
 **Estimativa:** 8 subagentes (3 Opus, 3 Sonnet, 2 Haiku). Rodar tudo em Opus custaria aproximadamente o dobro.
