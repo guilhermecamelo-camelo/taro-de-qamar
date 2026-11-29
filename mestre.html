@@ -23,12 +23,14 @@
     td:first-child { width: 2em; color: #4a4339; }
     .proprio { font-style: italic; }
     .efeitos p { margin: 0 0 6px; }
+    .termos { display: grid; grid-template-columns: 1fr 1fr; gap: 0 22px; list-style: none; padding: 0; }
+    .nota { margin: 4px 0 0; }
     .rodape { margin-top: 10px; color: #4a4339; font-size: .9em; }
     .erro { padding: 10px; border-left: 4px solid #b88a3c; background: rgba(184, 138, 60, .2); }
     button { margin: 0 0 14px; padding: 8px 14px; border: 1px solid #7a2233; border-radius: 6px; background: #7a2233; color: #fff; font: inherit; cursor: pointer; }
     @media (max-width: 600px) { .duas { grid-template-columns: 1fr; } }
     @media print {
-      body { padding: 0; background: #fff; font-size: 8.2pt; line-height: 1.24; }
+      body { padding: 0; background: #fff; font-size: 7.6pt; line-height: 1.24; }
       main { max-width: none; }
       button { display: none; }
       .duas { grid-template-columns: 1fr 1fr; }
@@ -40,49 +42,62 @@
 <main>
   <button type="button" onclick="print()">Imprimir ou salvar em PDF</button>
   <h1>Tarô de Qamar</h1>
-  <p class="sub">Item mágico homebrew, para aprovação do mestre. D&amp;D 5e (2014). Portador: Qamar, Ladino 3, Trapaceiro Arcano.</p>
+  <p class="sub">Item mágico homebrew para D&amp;D 5e (2014). O mestre aprova este item antes da sessão. Portador: Qamar, Ladino 3, Trapaceiro Arcano.</p>
+
+  <h2>Termos</h2>
+  <ul class="termos">
+    <li><strong>Carta:</strong> 1 dos 22 Arcanos Maiores do baralho.</li>
+    <li><strong>Lado:</strong> cada carta tem 2 lados, o normal e o invertido. Cada lado tem 1 efeito.</li>
+    <li><strong>Tiragem:</strong> Qamar tira 3 cartas do baralho.</li>
+    <li><strong>Carga:</strong> 1 uso do baralho.</li>
+    <li><strong>Efeito próprio:</strong> efeito criado para este item. O Livro do Jogador não tem este efeito.</li>
+  </ul>
 
   <div class="duas">
     <section>
-      <h2>Como funciona</h2>
-      <ul>
-        <li>O baralho tem 3 cargas, que voltam no descanso longo.</li>
-        <li>Usar o Tarô custa uma ação e 1 carga.</li>
-        <li>Saem 3 Arcanos Maiores distintos. O primeiro e o terceiro saem na posição normal, e o do meio sai invertido.</li>
-        <li>Uma vez por tiragem, antes de escolher, Qamar pode trocar uma das três cartas por outra, sorteada. A orientação daquela posição não muda.</li>
-        <li>Qamar escolhe uma carta e ativa o efeito daquela orientação. As outras duas não fazem nada.</li>
-        <li>Leitura livre: três cartas sem gastar carga e sem efeito mecânico, só para a cena.</li>
-      </ul>
+      <h2>Como a tiragem funciona</h2>
+      <ol>
+        <li>O baralho tem 3 cargas. Um descanso longo recupera as 3 cargas.</li>
+        <li>Uma tiragem custa 1 ação e 1 carga.</li>
+        <li>Qamar tira 3 cartas diferentes.</li>
+        <li>A carta 1 e a carta 3 mostram o lado normal. A carta 2 mostra o lado invertido.</li>
+        <li>Antes de escolher, Qamar pode trocar 1 das 3 cartas. O sorteio decide a carta nova. A carta nova mostra o mesmo lado da posição. O limite é 1 troca por tiragem.</li>
+        <li>Qamar escolhe 1 carta. O efeito do lado visível começa.</li>
+        <li>As outras 2 cartas não têm efeito.</li>
+      </ol>
+      <p class="nota"><strong>Leitura livre:</strong> Qamar tira 3 cartas sem gastar carga. A leitura livre não tem efeito mecânico. Use a leitura livre para interpretar a cena.</p>
     </section>
     <section>
       <h2>Regras dos efeitos</h2>
       <ul>
-        <li>Cada efeito é uma magia do Livro do Jogador (truque ou 1º círculo) ou um dos efeitos próprios desta folha.</li>
-        <li>CD 13 e ataque mágico +5, os números de conjuração de Qamar (Inteligência).</li>
-        <li>Sem componentes.</li>
-        <li>Concentração pela regra normal: uma por vez, e ela compete com as magias do próprio Qamar.</li>
-        <li>Magias que no livro pedem ação bônus, 1 minuto ou ritual saem com a ação do Tarô.</li>
+        <li>Cada efeito é 1 magia do Livro do Jogador ou 1 efeito próprio.</li>
+        <li>As magias são truques ou magias de 1º círculo.</li>
+        <li>A CD dos efeitos é 13. O ataque mágico é +5. Estes são os números de conjuração de Qamar (Inteligência).</li>
+        <li>Os efeitos não usam componentes.</li>
+        <li>A concentração segue a regra do livro. Qamar mantém 1 concentração por vez.</li>
+        <li>Um efeito com concentração termina outra magia de concentração de Qamar.</li>
+        <li>No livro, algumas magias pedem ação bônus, 1 minuto ou ritual. Com o Tarô, estas magias custam 1 ação.</li>
       </ul>
     </section>
   </div>
 
-  <h2>Para decidir antes da sessão</h2>
+  <h2>Decisões do mestre antes da sessão</h2>
   <ol>
-    <li>O baralho dá a Qamar magias de fora de ilusão e encantamento. A restrição do Trapaceiro Arcano vale para as magias conhecidas (p. 93), e o livro prevê magia conjurada por item (p. 201).</li>
-    <li>"Sem componentes" dispensa materiais com custo, como a pérola de 100 po de <em>Identificação</em>.</li>
-    <li>Nove lados são truques. Sugestão: o truque escolhido pode ser repetido sem carga até o fim da cena.</li>
-    <li><em>Presságio</em>: um 20 guardado conta como acerto crítico?</li>
-    <li>A tiragem é um gesto que todos na cena percebem?</li>
-    <li>Raridade e sintonização. Não foram conferidas, porque dependem do Guia do Mestre.</li>
+    <li>O baralho dá a Qamar magias de escolas diferentes de ilusão e encantamento. A restrição de escola do Trapaceiro Arcano vale para as magias conhecidas (p. 93). O livro permite magia conjurada por item (p. 201). Decida se aceita.</li>
+    <li>Sem componentes, Qamar não paga materiais com custo. Exemplo: a pérola de 100 po de <em>Identificação</em>. Decida se aceita.</li>
+    <li>9 lados são truques. Sugestão: depois de escolher um truque, Qamar repete o truque sem gastar carga até o fim da cena.</li>
+    <li><em>Presságio</em> guarda 1 resultado de d20. Decida se um 20 guardado é acerto crítico.</li>
+    <li>Decida se todas as criaturas na cena percebem a tiragem.</li>
+    <li>Decida a raridade do item. Decida se o item exige sintonização. Ninguém conferiu estes 2 pontos, porque as regras estão no Guia do Mestre.</li>
   </ol>
 
-  <h2>Os 22 Arcanos</h2>
+  <h2>As 22 cartas</h2>
   <div id="tabela"></div>
 
-  <h2>Efeitos próprios, texto completo</h2>
+  <h2>Efeitos próprios: texto completo</h2>
   <div class="duas efeitos" id="proprios"></div>
 
-  <p class="rodape">As páginas são do Livro do Jogador em português. O texto de cada magia, como aparece para o jogador, está na aba Consulta do app: taro-de-qamar.vercel.app</p>
+  <p class="rodape">Os números de página são do Livro do Jogador em português. O texto completo de cada magia está na aba Consulta do app: taro-de-qamar.vercel.app</p>
 </main>
 
 <script src="cartas.js"></script>
@@ -95,7 +110,7 @@
     var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
     var nomeProprio = function (l) { var m = /\*([^*]+)\*/.exec(l.efeito || ""); return m ? m[1] : "efeito próprio"; };
     var cel = function (l) {
-      if (!l || !window.Tarot.ladoDefinido(l)) return "ainda não definido";
+      if (!l || !window.Tarot.ladoDefinido(l)) return "sem efeito definido";
       return l.tipo === "magia" ? esc(l.magia) + " (p. " + esc(l.pagina) + ")" : '<span class="proprio">' + esc(nomeProprio(l)) + "</span> (próprio)";
     };
     var linhas = "", blocos = "";
@@ -109,7 +124,7 @@
         }
       });
     });
-    tab.innerHTML = "<table><thead><tr><th></th><th>Arcano</th><th>Normal</th><th>Invertida</th></tr></thead><tbody>" + linhas + "</tbody></table>";
+    tab.innerHTML = "<table><thead><tr><th>Nº</th><th>Carta</th><th>Lado normal</th><th>Lado invertido</th></tr></thead><tbody>" + linhas + "</tbody></table>";
     prop.innerHTML = blocos || "<p>Nenhum.</p>";
   })();
 </script>
