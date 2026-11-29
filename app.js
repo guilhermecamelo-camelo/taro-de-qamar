@@ -104,6 +104,8 @@
       if (esc_ !== null) cls += i === esc_ ? " escolhida" : " esmaecida";
       if (!def) rodape = `<p class="indef">${SEM_EFEITO}</p>`;
       else rodape = htmlCenas(l);
+      // No celular a carta escolhida ocupa a tela: o botão de nova tiragem se repete embaixo dela.
+      if (i === esc_ && estado.cargas > 0) rodape += `<button type="button" class="btn btn-magica nova-baixo" data-acao="tirar">Nova tiragem</button>`;
       if (esc_ === null) {
         if (def) rodape += `<button type="button" class="btn-escolher" data-acao="escolher" data-i="${i}" aria-label="Escolher ${nome}">Escolher</button>`;
         if (estado.magica.trocou === null) rodape += `<button type="button" class="btn-trapacear" data-acao="trapacear" data-i="${i}" aria-label="Trapacear ${nome}">Trapacear</button>`;

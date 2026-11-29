@@ -216,7 +216,7 @@
 /* ---------- carta virtual (celular) ----------
    Depois da escolha, a carta escolhida ocupa a tela e o efeito fica abaixo, rolando.
    app.js põe .resolvida no <ol> e rola até a carta. */
-.descartadas { display: none; }
+.descartadas, .nova-baixo { display: none; }
 @media (max-width: 559px) {
   .cartas.resolvida { grid-template-columns: minmax(0, 1fr); }
   .cartas.resolvida .carta.esmaecida { display: none; }
@@ -228,7 +228,7 @@
     animation: none;
   }
   /* A carta cabe inteira na tela, com espaço para a orientação, o nome e as cenas. */
-  .cartas.resolvida .carta.escolhida .arte { width: min(100%, calc((100svh - 190px) * 2 / 3)); }
+  .cartas.resolvida .carta.escolhida .arte { width: min(100%, calc((100svh - 262px) * 2 / 3)); }
   .cartas.resolvida.escolhendo .carta.escolhida .arte { animation: qamar-ampliar 450ms cubic-bezier(.2, .7, .2, 1) both; }
   .cartas.resolvida .carta.escolhida .ori { margin-top: 16px; font-size: .9rem; }
   .cartas.resolvida .carta.escolhida .nome { min-height: 0; font-size: 1.6rem; }
@@ -278,6 +278,8 @@
     clip-path: inset(50%);
     white-space: nowrap;
   }
+  .cartas.resolvida .carta.escolhida::after { order: 1; }
+  .nova-baixo { display: block; order: 2; width: min(100%, 280px); margin-top: 14px; }
   .descartadas { display: block; margin: 14px 0 0; font-size: .9rem; color: var(--prata); text-align: center; }
 }
 @keyframes qamar-ampliar {
