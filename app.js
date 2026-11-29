@@ -254,6 +254,7 @@
 
   // ---------- ações ----------
   // Retorno verdadeiro = nada a renderizar (ou a ação já renderizou).
+  let tLendo;
   const acoes = {
     async tirar() {
       if (!CARTAS || estado.cargas === 0 || pendente()) return; // trava antes do diálogo (duplo toque)
@@ -286,7 +287,14 @@
     },
     // Só visual (não é salvo): gira a carta escolhida para mostrar o efeito no verso. Sem render.
     virar(el) {
-      const virada = el.closest(".carta").classList.toggle("virada");
+      const li = el.closest(".carta");
+      const virada = li.classList.toggle("virada");
+      // .lendo faz a carta crescer até caber o texto (ver animacoes.css). Entra no meio do giro,
+      // quando a frente já sumiu; sai na hora ao voltar.
+      clearTimeout(tLendo);
+      if (!virada) li.classList.remove("lendo");
+      else if (semMovimento()) li.classList.add("lendo");
+      else tLendo = setTimeout(() => { if (li.classList.contains("virada")) li.classList.add("lendo"); }, tempo("--t-virar") / 2);
       el.setAttribute("aria-pressed", virada);
       el.setAttribute("aria-label", virada ? "Virar a carta de volta" : "Virar a carta para ler o efeito");
       if (virada) navigator.vibrate?.(10);

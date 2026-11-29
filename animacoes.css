@@ -257,11 +257,17 @@
     height: 100%;
     margin: 0;
     padding: 18px 16px;
-    overflow-y: auto;
-    overscroll-behavior: contain;
+    overflow: hidden;
     border-radius: 0;
     text-align: left;
   }
+  /* .lendo (app.js, no meio do giro): a carta cresce até caber o texto inteiro e a PÁGINA rola.
+     Rolagem dentro de um elemento girado em 3D não responde ao toque em vários celulares. */
+  .cartas.resolvida.tem-verso .escolhida.lendo .arte { width: 100%; aspect-ratio: auto; }
+  .cartas.resolvida.tem-verso .escolhida.lendo .carta-3d { height: auto; }
+  .cartas.resolvida.tem-verso .escolhida.lendo .face.verso { position: relative; inset: auto; min-height: 56svh; }
+  .cartas.resolvida.tem-verso .escolhida.lendo .verso-efeito { height: auto; min-height: 56svh; }
+  .cartas.resolvida.tem-verso .escolhida.lendo { justify-content: flex-start; }
   /* A carta invertida está de ponta-cabeça: o texto do verso desvira para ser lido. */
   .invertida .verso-efeito { transform: rotate(180deg); }
   .verso-efeito h2 { font-size: 1.15rem; }
