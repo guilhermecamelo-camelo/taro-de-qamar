@@ -61,6 +61,7 @@ Os testes cobrem a lógica (sorteio, cargas, estado salvo) e validam o formato d
 
 - 22 Arcanos Maiores. 3 cargas. Cada Tiragem dos Três gasta 1 carga. O descanso longo restaura as 3 (botão no app).
 - Usar o Tarô custa uma ação, como a ativação padrão de item mágico.
+- A tiragem é visível: todas as criaturas na cena percebem quando Qamar tira as cartas.
 - A tiragem sorteia 3 Arcanos distintos, com orientação fixa por posição: normal, invertida, normal.
 - Qamar escolhe 1 das 3 (podendo antes trapacear, ver abaixo). As outras 2 não têm efeito. Depois todas voltam ao baralho.
 - Trapacear o Destino: uma vez por tiragem mágica, antes de escolher, Qamar troca uma das três cartas por outra que não está na mesa (mesma posição e orientação). Não gasta carga, pede confirmação e fica salvo (recarregar não libera outra troca). Não existe na leitura livre. Vale também para carta sem efeito definido.

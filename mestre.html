@@ -71,6 +71,7 @@
         <li>Antes de escolher, Qamar pode trocar 1 das 3 cartas. O sorteio decide a carta nova. A carta nova mostra o mesmo lado da posição. O limite é 1 troca por tiragem.</li>
         <li>Qamar escolhe 1 carta. O efeito do lado visível começa.</li>
         <li>As outras 2 cartas não têm efeito.</li>
+        <li>Todas as criaturas na cena percebem a tiragem.</li>
       </ol>
       <p class="nota"><strong>Leitura livre:</strong> Qamar tira 3 cartas sem gastar carga. A leitura livre não tem efeito mecânico. Use a leitura livre para interpretar a cena.</p>
     </section>
@@ -95,8 +96,7 @@
     <li><details><summary>Sem componentes, Qamar não paga materiais com custo. Exemplo: a pérola de 100 po de <em>Identificação</em>. Decida se aceita.</summary><div id="d2"></div></details></li>
     <li><details><summary><span id="n-truques">9</span> lados são truques. Sugestão: depois de escolher um truque, Qamar repete o truque sem gastar carga até o fim da cena.</summary><div id="d3"></div></details></li>
     <li><details><summary><em>Presságio</em> guarda 1 resultado de d20. Decida se um 20 guardado é acerto crítico.</summary><div id="d4"></div></details></li>
-    <li><details><summary>Decida se todas as criaturas na cena percebem a tiragem.</summary><div id="d5"></div></details></li>
-    <li><details><summary>Decida a raridade do item. Decida se o item exige sintonização. Ninguém conferiu estes 2 pontos, porque as regras estão no Guia do Mestre.</summary><div id="d6"></div></details></li>
+    <li><details><summary>Decida a raridade do item. Decida se o item exige sintonização. Ninguém conferiu estes 2 pontos, porque as regras estão no Guia do Mestre.</summary><div id="d5"></div></details></li>
   </ol>
 
   <h2>As 22 cartas</h2>
@@ -185,13 +185,7 @@
       par("Contraexemplo:", "Qamar guarda um 12. A decisão não muda este resultado.")
       : "<p>O baralho não tem este efeito.</p>");
 
-    var enf = acha("Enfeitiçar Pessoa"), fogo = acha("Mãos Flamejantes");
     poe("d5",
-      par("Cartas:", "a decisão vale para todos os " + lados.length + " lados.") +
-      (enf ? par("Exemplo:", "<em>Enfeitiçar Pessoa</em> (" + onde(enf) + ") numa cena social. Se todos percebem a tiragem, as criaturas na cena sabem que Qamar usou magia. Se ninguém percebe, só o alvo sabe, ao fim do efeito.") : "") +
-      (fogo ? par("Contraexemplo:", "<em>Mãos Flamejantes</em> (" + onde(fogo) + "). O cone de fogo é visível. A decisão não muda esta cena.") : ""));
-
-    poe("d6",
       par("Cartas:", "a decisão vale para o item inteiro.") +
       par("Exemplo:", "com sintonização, só Qamar usa o baralho.") +
       par("Contraexemplo:", "sem sintonização, outro personagem com o baralho faz a tiragem.") +

@@ -37,6 +37,7 @@ Livro de regras de referência: `Livro do Jogador D&D 5E.pdf` (Downloads do usu�
 ### Decididas pelo usuário
 - 22 Arcanos Maiores. 3 cargas. Cada Tiragem dos Três consome 1 carga. Descanso longo restaura as 3 (botão no app).
 - **Usar o Tarô custa uma ação** (regra padrão de ativação de item mágico do 5e).
+- **A tiragem é visível**: todas as criaturas na cena percebem quando Qamar tira as cartas. Faz parte do espetáculo do tarô. *Decisão do usuário (2026-11-29).*
 - Tiragem: 3 Arcanos distintos sorteados entre os 22; orientação fixa por posição: **normal, invertida, normal**. Qamar escolhe 1; as outras 2 não têm efeito. Depois, todas voltam ao baralho.
 - Sem carga, não há tiragem mágica.
 - Efeitos são **magias do Livro do Jogador**; onde nenhuma magia encaixar no arquétipo, um **efeito próprio**.
