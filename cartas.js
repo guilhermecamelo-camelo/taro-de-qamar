@@ -10,10 +10,11 @@
 //   alcance    alcance da magia ou do efeito
 //   duracao    duração da magia ou do efeito
 //   concentracao  true ou false
-//   cenas      cenas em que o efeito é útil de verdade: 2 ou mais, sem repetir, entre
+//   cenas      cenas em que o efeito é útil de verdade: 1 ou mais, sem repetir, entre
 //              "combate" | "investigacao" | "social" | "exploracao".
-//              Regra da dupla utilidade: todo lado serve em pelo menos 2 cenas, e cada
-//              arcano tem ao menos um lado com "combate". A orientação não define a cena.
+//              Dupla utilidade é meta do baralho (a maioria dos lados serve em 2+ cenas),
+//              não exigência por lado. Cada arcano tem ao menos um lado com "combate".
+//              A orientação não define a cena.
 //   efeito     texto completo do efeito, como aparece na tela
 //
 // "indefinido" = o efeito ainda não foi criado. O app mostra "Efeito ainda não definido"
@@ -37,7 +38,7 @@ window.CARTAS = [
       duracao: "1 minuto",
       concentracao: false,
       cenas: ["combate", "exploracao"],
-      efeito: "Conjura *Salto*: a distância de salto de uma criatura tocada é triplicada por 1 minuto. Em combate: pula sobre inimigos, mesas e fossos para alcançar ou fugir de um alvo. Fora de combate: cruza abismos, telhados e muros que pediriam corda.",
+      efeito: "Conjura *Salto*: a distância de salto de uma criatura tocada é triplicada por 1 minuto. Em combate: pula sobre inimigos, mesas e fossos para alcançar ou fugir de um alvo. Fora de combate: com Força 8, Qamar salta cerca de 7 metros em distância (com corrida) mas pouco em altura, então serve melhor num aliado forte.",
     },
     invertida: {
       simbolo: "Imprudência, hesitação, medo de partir",
@@ -49,7 +50,7 @@ window.CARTAS = [
       duracao: "8 horas",
       concentracao: false,
       cenas: ["exploracao", "investigacao"],
-      efeito: "Conjura *Alarme* (ritual de 1 minuto; sai com a ação do Tarô): protege uma porta, janela ou área de até um cubo de 6 metros. Por 8 horas, quando uma criatura Miúda ou maior não designada por Qamar tocar ou entrar na área, soa um alarme mental (acorda Qamar) ou audível. Investigação: vigia um cofre ou a cena do crime para flagrar quem volta.",
+      efeito: "Conjura *Alarme* (ritual de 1 minuto; sai com a ação do Tarô): protege uma porta, janela ou área de até um cubo de 6 metros. Por 8 horas, quando uma criatura Miúda ou maior não designada por Qamar tocar ou entrar na área, soa um alarme mental (acorda Qamar, se ele estiver a até 1,5 km) ou audível. Investigação: vigia um cofre ou a cena do crime para flagrar quem volta.",
     },
   },
   {
@@ -77,7 +78,7 @@ window.CARTAS = [
       duracao: "Concentração, até 10 minutos",
       concentracao: true,
       cenas: ["investigacao", "exploracao"],
-      efeito: "Conjura *Detectar Magia* (ritual; sai com a ação do Tarô): pela duração, Qamar sente a presença de magia a até 9 metros. Com uma ação, vê uma aura em volta de criaturas e objetos visíveis que carregam magia e descobre a escola da magia, se houver. Barreiras grossas de rocha, metal, chumbo ou terra a bloqueiam. Serve para achar pistas, armadilhas e tesouros mágicos.",
+      efeito: "Conjura *Detectar Magia* (ritual; sai com a ação do Tarô): pela duração, Qamar sente a presença de magia a até 9 metros. Com uma ação, vê uma aura em volta de criaturas e objetos visíveis que carregam magia e descobre a escola da magia, se houver. A magia atravessa a maioria das barreiras, mas 30 centímetros de rocha, 2,5 centímetros de metal comum, uma fina camada de chumbo ou 90 centímetros de madeira ou terra a bloqueiam. Serve para achar pistas, armadilhas e tesouros mágicos.",
     },
   },
   {
@@ -86,12 +87,14 @@ window.CARTAS = [
     normal: {
       simbolo: "Intuição, segredo, saber silencioso",
       status: "rascunho",
-      tipo: "proprio",
-      alcance: "18 metros",
+      tipo: "magia",
+      magia: "Bênção",
+      pagina: 221,
+      alcance: "9 metros",
       duracao: "Concentração, até 1 minuto",
       concentracao: true,
-      cenas: ["combate", "social", "exploracao"],
-      efeito: "Efeito próprio, *Selo do Silêncio*: uma criatura que Qamar possa ver faz teste de Sabedoria contra a CD de magia de Qamar (13). Se falhar, fica muda: não fala, não grita e não conjura magias com componente verbal. Em combate, repete o teste no fim de cada turno dela; fora dele, o efeito dura o minuto inteiro sem novo teste. Fora de combate: cala um guarda antes do alarme ou um orador no meio do discurso.",
+      cenas: ["combate"],
+      efeito: "Conjura *Bênção*: Qamar abençoa até três criaturas à escolha dele dentro do alcance. Sempre que um alvo fizer uma jogada de ataque ou um teste de resistência antes de a magia acabar, pode rolar 1d4 e somar o resultado à jogada.",
     },
     invertida: {
       simbolo: "Segredo revelado, intuição ignorada, silêncio que pesa",
@@ -131,7 +134,7 @@ window.CARTAS = [
       duracao: "Instantânea",
       concentracao: false,
       cenas: ["exploracao", "combate"],
-      efeito: "Conjura *Bom Fruto*: até dez frutos mágicos surgem na mão de Qamar e duram 24 horas. Comer um fruto (uma ação) recupera 1 ponto de vida; cada fruto alimenta uma criatura por um dia. Em combate: dar um fruto a um aliado caído o põe de pé com 1 PV. Fora de combate: comida para o grupo numa viagem.",
+      efeito: "Conjura *Bom Fruto*: até dez frutos mágicos surgem na mão de Qamar e duram 24 horas. Comer um fruto (uma ação de quem come) recupera 1 ponto de vida; cada fruto alimenta uma criatura por um dia. Em combate: um aliado de pé pode gastar a ação dele para comer um fruto e recuperar 1 PV. Fora de combate: comida para o grupo numa viagem.",
     },
   },
   {
@@ -147,7 +150,7 @@ window.CARTAS = [
       duracao: "1 rodada",
       concentracao: false,
       cenas: ["combate", "social"],
-      efeito: "Conjura *Comando*: Qamar dá uma ordem de uma palavra (Aproxime-se, Largue, Fuja, Caia, Pare) a uma criatura que possa ver. Ela faz teste de Sabedoria contra a CD de magia de Qamar (13); se falhar, obedece no próximo turno dela. Não funciona em mortos-vivos, em quem não entende o idioma nem com ordem diretamente danosa. Fora de combate: faz um guarda largar a chave ou sair da porta.",
+      efeito: "Conjura *Comando*: Qamar dá uma ordem de uma palavra (Aproxime-se, Largue, Fuja, Deite-se, Parado) a uma criatura que possa ver. Ela faz teste de Sabedoria contra a CD de magia de Qamar (13); se falhar, obedece no próximo turno dela. Não funciona em mortos-vivos, em quem não entende o idioma nem com ordem diretamente danosa. Fora de combate: faz um guarda largar a chave ou sair da porta.",
     },
     invertida: {
       simbolo: "Tirania, rigidez, poder mal usado",
@@ -203,17 +206,19 @@ window.CARTAS = [
       duracao: "1 hora",
       concentracao: false,
       cenas: ["social", "investigacao"],
-      efeito: "Conjura *Enfeitiçar Pessoa*: um humanoide que Qamar possa ver faz teste de Sabedoria contra a CD de magia de Qamar (13), com vantagem se estiver lutando com o grupo. Se falhar, fica enfeitiçado e trata Qamar como um conhecido amigável por 1 hora, ou até o grupo lhe fazer mal. Ao fim, sabe que foi enfeitiçado. Investigação: um informante amigável conta o que sabe.",
+      efeito: "Conjura *Enfeitiçar Pessoa*: um humanoide que Qamar possa ver faz teste de Sabedoria contra a CD de magia de Qamar (13), com vantagem se estiver lutando com o grupo. Se falhar, fica enfeitiçado e trata Qamar como um conhecido amigável por 1 hora, ou até o grupo lhe fazer mal. Ao fim, sabe que foi enfeitiçado. Investigação: Qamar tem vantagem nos testes de Carisma para fazê-lo falar.",
     },
     invertida: {
       simbolo: "Desarmonia, escolha adiada, laço partido",
       status: "rascunho",
-      tipo: "proprio",
-      alcance: "18 metros",
+      tipo: "magia",
+      magia: "Perdição",
+      pagina: 267,
+      alcance: "9 metros",
       duracao: "Concentração, até 1 minuto",
       concentracao: true,
-      cenas: ["combate", "social"],
-      efeito: "Efeito próprio, *Laço Partido*: uma criatura que Qamar possa ver faz teste de Sabedoria contra a CD de magia de Qamar (13). Se falhar, a discórdia toma conta dela: tem desvantagem em jogadas de ataque e em testes de Carisma e não pode usar a ação de Ajuda. Em combate, repete o teste no fim de cada turno dela; fora dele, o efeito dura o minuto inteiro sem novo teste. Fora de combate: não ajuda os companheiros e negocia mal.",
+      cenas: ["combate"],
+      efeito: "Conjura *Perdição*: até três criaturas que Qamar possa ver fazem teste de Carisma contra a CD de magia de Qamar (13). Cada uma que falhar fica amaldiçoada: sempre que fizer uma jogada de ataque ou um teste de resistência antes de a magia acabar, rola 1d4 e subtrai o resultado da jogada.",
     },
   },
   {
@@ -257,7 +262,7 @@ window.CARTAS = [
       duracao: "24 horas",
       concentracao: false,
       cenas: ["combate", "exploracao"],
-      efeito: "Conjura *Amizade Animal*: uma besta que Qamar possa ver faz teste de Sabedoria contra a CD de magia de Qamar (13); se falhar, fica enfeitiçada por Qamar pela duração, o que só a impede de atacá-lo. A besta precisa ver e ouvir Qamar. Bestas com Inteligência 4 ou mais não são afetadas. Termina se o grupo ferir a besta. Em combate: um lobo, urso ou cão de guarda não ataca Qamar, mas segue na luta. Fora de combate: passa por animais de guarda ou selvagens sem briga.",
+      efeito: "Conjura *Amizade Animal*: uma besta que Qamar possa ver faz teste de Sabedoria contra a CD de magia de Qamar (13); se falhar, fica enfeitiçada por Qamar pela duração: não pode atacá-lo, e ele tem vantagem em testes de habilidade para interagir socialmente com ela. A besta precisa ver e ouvir Qamar. Bestas com Inteligência 4 ou mais não são afetadas. Termina se o grupo ferir a besta. Em combate: um lobo, urso ou cão de guarda não ataca Qamar, mas segue na luta. Fora de combate: passa por animais de guarda ou selvagens sem briga.",
     },
     invertida: {
       simbolo: "Impulso sem freio, insegurança, força contida",
@@ -285,7 +290,7 @@ window.CARTAS = [
       duracao: "Concentração, até 1 minuto",
       concentracao: true,
       cenas: ["combate", "investigacao"],
-      efeito: "Conjura *Fogo das Fadas*: objetos num cubo de 6 metros dentro do alcance ficam delineados por luz azul, verde ou violeta. Cada criatura na área faz teste de Destreza contra a CD de magia de Qamar (13); se falhar, também fica delineada. Ataques contra quem está delineado têm vantagem, e o alvo não se beneficia de invisibilidade. Investigação: revela quem ou o que está invisível na sala.",
+      efeito: "Conjura *Fogo das Fadas*: objetos num cubo de 6 metros dentro do alcance ficam delineados por luz azul, verde ou violeta. Cada criatura na área faz teste de Destreza contra a CD de magia de Qamar (13); se falhar, também fica delineada. Ataques contra quem está delineado têm vantagem, e o alvo não se beneficia de invisibilidade. Investigação: pode revelar um invisível que esteja no cubo e falhe no teste de Destreza.",
     },
     invertida: {
       simbolo: "Isolamento, retiro forçado, fuga de si",
@@ -323,7 +328,7 @@ window.CARTAS = [
       duracao: "1 hora",
       concentracao: false,
       cenas: ["combate", "investigacao", "social", "exploracao"],
-      efeito: "Efeito próprio, *Presságio*: Qamar rola um d20 agora e guarda o resultado. Por 1 hora, uma vez, pode substituir por esse número uma jogada de ataque, teste de habilidade ou salvaguarda dele ou de uma criatura que possa ver, declarando a troca ANTES da jogada. O presságio não usado se perde. Vale em qualquer cena.",
+      efeito: "Efeito próprio, *Presságio*: Qamar rola um d20 agora, à vista do mestre, e guarda o resultado. Por 1 hora, uma vez, pode substituir por esse número uma jogada de ataque, teste de habilidade ou salvaguarda dele ou de uma criatura que possa ver, declarando a troca ANTES da jogada. O presságio não usado se perde. Vale em qualquer cena.",
     },
   },
   {
@@ -332,12 +337,14 @@ window.CARTAS = [
     normal: {
       simbolo: "Equilíbrio, verdade, consequência justa",
       status: "rascunho",
-      tipo: "proprio",
+      tipo: "magia",
+      magia: "Duelo Compelido",
+      pagina: 240,
       alcance: "9 metros",
-      duracao: "Concentração, até 10 minutos",
+      duracao: "Concentração, até 1 minuto",
       concentracao: true,
-      cenas: ["combate", "social", "investigacao"],
-      efeito: "Efeito próprio, *Fiel da Balança*: uma criatura que Qamar possa ver faz teste de Sabedoria contra a CD de magia de Qamar (13). Se falhar, pela duração Qamar sabe sempre que ela diz uma mentira deliberada, e cada vez que ela acerta um ataque sofre 1d6 de dano psíquico. Fora de combate: num interrogatório ou negociação, Qamar sabe quando ela mente (não o que é verdade).",
+      cenas: ["combate"],
+      efeito: "Conjura *Duelo Compelido* (no livro, ação bônus): uma criatura que Qamar possa ver faz teste de Sabedoria contra a CD de magia de Qamar (13). Se falhar, é atraída por ele: tem desvantagem em ataques contra quem não seja Qamar e, para se mover a mais de 9 metros dele, precisa passar num novo teste de Sabedoria. Termina se Qamar atacar outra criatura ou se um aliado dele ferir o alvo.",
     },
     invertida: {
       simbolo: "Injustiça, parcialidade, verdade evitada",
@@ -377,7 +384,7 @@ window.CARTAS = [
       duracao: "Até 1 hora",
       concentracao: false,
       cenas: ["social", "exploracao"],
-      efeito: "Conjura *Prestidigitação*: um efeito pequeno à escolha: faíscas, sopro, música ou odor; acender ou apagar uma vela, tocha ou fogueira; limpar ou sujar um objeto; esquentar, esfriar ou dar sabor; uma marca ou símbolo por 1 hora; ou uma bugiganga ilusória na mão. Social: o truque de charlatão que convence. Exploração: apaga a tocha ou marca o caminho.",
+      efeito: "Conjura *Prestidigitação*: um efeito pequeno à escolha: faíscas, sopro, música ou odor; acender ou apagar uma vela, tocha ou fogueira; limpar ou sujar um objeto; esquentar, esfriar ou dar sabor; uma marca ou símbolo por 1 hora; ou uma bugiganga ilusória na mão, que dura até o fim do próximo turno de Qamar. Social: o truque de charlatão que convence. Exploração: apaga a tocha ou marca o caminho.",
     },
   },
   {
@@ -393,7 +400,7 @@ window.CARTAS = [
       duracao: "Concentração, até 10 minutos",
       concentracao: true,
       cenas: ["investigacao", "exploracao"],
-      efeito: "Conjura *Detectar o Bem e Mal*: pela duração, Qamar sabe se há uma aberração, celestial, corruptor, elemental, fada ou morto-vivo a até 9 metros, e onde está, e se algum local ou objeto a até 9 metros foi consagrado ou profanado. Barreiras grossas de rocha, metal, chumbo ou terra a bloqueiam. Serve para achar o morto-vivo na cripta ou o corruptor disfarçado.",
+      efeito: "Conjura *Detectar o Bem e Mal*: pela duração, Qamar sabe se há uma aberração, celestial, corruptor, elemental, fada ou morto-vivo a até 9 metros, e onde está, e se algum local ou objeto a até 9 metros foi consagrado ou profanado. A magia atravessa a maioria das barreiras, mas 30 centímetros de rocha, 2,5 centímetros de metal comum, uma fina camada de chumbo ou 90 centímetros de madeira ou terra a bloqueiam. Serve para achar o morto-vivo na cripta ou o corruptor disfarçado.",
     },
     invertida: {
       simbolo: "Resistência à mudança, estagnação, medo do fim",
@@ -403,7 +410,7 @@ window.CARTAS = [
       duracao: "Concentração, até 1 minuto",
       concentracao: true,
       cenas: ["combate", "social", "investigacao"],
-      efeito: "Efeito próprio, *Pavor do Fim*: uma criatura que Qamar possa ver faz teste de Sabedoria contra a CD de magia de Qamar (13). Se falhar, fica amedrontada por Qamar: desvantagem em testes de habilidade e jogadas de ataque enquanto o vê, e não se aproxima dele por vontade própria. Em combate, repete o teste no fim de cada turno dela; fora dele, o efeito dura o minuto inteiro sem novo teste. Fora de combate: num interrogatório, mente e resiste pior.",
+      efeito: "Efeito próprio, *Pavor do Fim*: uma criatura que Qamar possa ver faz teste de Sabedoria contra a CD de magia de Qamar (13). Se falhar, fica amedrontada por Qamar: desvantagem em testes de habilidade e jogadas de ataque enquanto Qamar estiver em sua linha de visão, e não pode se mover voluntariamente para mais perto dele. Em combate, repete o teste no fim de cada turno dela; fora dele, o efeito dura o minuto inteiro sem novo teste. Fora de combate: num interrogatório, mente e resiste pior.",
     },
   },
   {
@@ -419,7 +426,7 @@ window.CARTAS = [
       duracao: "Concentração, até 10 minutos",
       concentracao: true,
       cenas: ["investigacao", "social", "exploracao"],
-      efeito: "Conjura *Detectar Veneno e Doença* (ritual; sai com a ação do Tarô): pela duração, Qamar sente a presença e a localização de venenos, criaturas venenosas e doenças a até 9 metros e identifica o tipo de cada um. Barreiras grossas a bloqueiam. Social: sabe qual taça do banquete está envenenada. Investigação: descobre a causa de uma morte.",
+      efeito: "Conjura *Detectar Veneno e Doença* (ritual; sai com a ação do Tarô): pela duração, Qamar sente a presença e a localização de venenos, criaturas venenosas e doenças a até 9 metros e identifica o tipo de cada um. A magia atravessa a maioria das barreiras, mas 30 centímetros de rocha, 2,5 centímetros de metal comum, uma fina camada de chumbo ou 90 centímetros de madeira ou terra a bloqueiam. Social: sabe qual taça do banquete está envenenada. Investigação: descobre a causa de uma morte.",
     },
     invertida: {
       simbolo: "Excesso, desequilíbrio, impaciência",
@@ -468,12 +475,14 @@ window.CARTAS = [
     normal: {
       simbolo: "Ruptura súbita, queda de falsas certezas",
       status: "rascunho",
-      tipo: "proprio",
+      tipo: "magia",
+      magia: "Sussurros Dissonantes",
+      pagina: 281,
       alcance: "18 metros",
       duracao: "Instantânea",
       concentracao: false,
-      cenas: ["combate", "exploracao"],
-      efeito: "Efeito próprio, *Raio da Torre*: um raio cai num ponto dentro do alcance. Cada criatura a até 1,5 metro do ponto faz teste de Destreza contra a CD de magia de Qamar (13): se falhar, sofre 2d8 de dano elétrico e cai; se passar, sofre metade e fica de pé. Objetos e estruturas na área sofrem dano dobrado. Fora de combate: pode arrebentar uma porta, corrente, cadeado ou ponte de madeira.",
+      cenas: ["combate"],
+      efeito: "Conjura *Sussurros Dissonantes*: Qamar sussurra uma melodia que só uma criatura dentro do alcance ouve. Ela faz teste de Sabedoria contra a CD de magia de Qamar (13): se falhar, sofre 3d6 de dano psíquico e usa a reação, se tiver, para se afastar dele o máximo possível; se passar, sofre metade e não se move. Não entra em terreno obviamente perigoso. Criaturas surdas passam automaticamente.",
     },
     invertida: {
       simbolo: "Desastre evitado, medo da mudança, colapso lento",
@@ -537,7 +546,7 @@ window.CARTAS = [
       duracao: "Concentração, até 10 minutos",
       concentracao: true,
       cenas: ["investigacao", "social", "exploracao"],
-      efeito: "Efeito próprio, *Olhar da Lua*: pela duração, Qamar tem vantagem em testes de Sabedoria (Percepção e Intuição) e de Inteligência (Investigação), inclusive para notar criaturas e objetos escondidos e desvendar ilusões e disfarces. Se falhar ao examinar uma ilusão ou disfarce, ainda percebe que há algo errado, sem saber o quê. Social: nota o impostor e a mentira.",
+      efeito: "Efeito próprio, *Olhar da Lua*: pela duração, Qamar tem vantagem em testes de Sabedoria (Percepção e Intuição) e de Inteligência (Investigação), inclusive para notar criaturas e objetos escondidos e desvendar ilusões e disfarces. Social: nota o impostor e a mentira.",
     },
   },
   {
@@ -614,12 +623,14 @@ window.CARTAS = [
     invertida: {
       simbolo: "Incompletude, atraso, fechamento que não chega",
       status: "rascunho",
-      tipo: "proprio",
-      alcance: "9 metros",
-      duracao: "Instantânea",
-      concentracao: false,
-      cenas: ["combate", "exploracao"],
-      efeito: "Efeito próprio, *Volta ao Mundo*: Qamar troca de lugar, por teletransporte, com uma criatura voluntária que possa ver dentro do alcance. Em combate: tira um aliado cercado ou põe Qamar ao lado do alvo. Fora de combate: alcança um aliado do outro lado de grades ou de um abismo, se puder vê-lo.",
+      tipo: "magia",
+      magia: "Heroísmo",
+      pagina: 248,
+      alcance: "Toque",
+      duracao: "Concentração, até 1 minuto",
+      concentracao: true,
+      cenas: ["combate"],
+      efeito: "Conjura *Heroísmo*: uma criatura voluntária tocada é imbuída de bravura. Até a magia acabar, fica imune a amedrontada e ganha 3 pontos de vida temporários no início de cada turno dela (3 é o modificador de Inteligência de Qamar). Quando a magia acaba, o alvo perde os pontos de vida temporários que ela deu.",
     },
   },
 ];

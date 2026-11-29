@@ -3,11 +3,11 @@
 Todas em `status: "rascunho"`. Páginas impressas do Livro do Jogador em português.
 
 **Critérios**
-- **Dupla utilidade:** cada lado serve de verdade em pelo menos 2 das 4 cenas (combate, investigação, social, exploração), declaradas em `cenas`. A orientação não define a cena: a invertida é só outra faceta do arcano. Cada arcano tem ao menos um lado útil em combate.
-- **Trapacear o Destino:** Qamar escolhe 1 de 3 e ainda pode trocar 1 carta por tiragem. Com o item mais confiável, ficaram de fora *Sono*, *Leque Cromático* e *Convocar Familiar*, e saíram *Raio Guiador*, *Infligir Ferimentos* e *Bênção*.
+- **Dupla utilidade (meta, não exigência):** a maior parte dos lados serve em 2 ou mais das 4 cenas (combate, investigação, social, exploração). Cada lado declara 1 ou mais em `cenas`; a orientação não define a cena. Cada arcano tem ao menos um lado útil em combate.
+- **Trapacear o Destino:** Qamar escolhe 1 de 3 e ainda pode trocar 1 carta por tiragem. Com o item mais confiável, ficaram de fora *Sono*, *Leque Cromático* e *Convocar Familiar*, e saíram *Raio Guiador* e *Infligir Ferimentos*.
 - Teto em truque e 1º círculo, com a CD 13 e o ataque +5 de Qamar. Nenhuma magia repetida, nenhuma das 6 que ele conhece, nenhuma de reação, sem *Falar com Plantas*.
 - Ação bônus, ritual ou 1 minuto saem com a ação do Tarô, e o texto diz isso.
-- Magia de dano puro (só combate) não entra mais. Quando nenhuma magia de dupla utilidade encaixava no arcano, entrou um efeito próprio do tamanho de uma magia de 1º círculo, só com condições e testes do livro.
+- Desde 2026-11-29, 40 magias do livro e 4 efeitos próprios (Véu da Lua, Olhar da Lua, Presságio, Pavor do Fim), com prioridade para ilusão e encantamento (coerência com o Trapaceiro Arcano). Cinco lados de encantamento de 1º círculo servem só em combate (Bênção, Perdição, Duelo Compelido, Sussurros Dissonantes, Heroísmo).
 - Fora de combate, o texto de cada efeito diz em uma frase como ele ajuda.
 
 | Arcano | Orientação | Magia ou "Efeito próprio" | Página | Cenas | Justificativa |
@@ -16,7 +16,7 @@ Todas em `status: "rascunho"`. Páginas impressas do Livro do Jogador em portugu
 | 0 O Louco | Invertida | Alarme | 213 | Exploração, Investigação | O cão que late antes do abismo. |
 | 1 O Mago | Normal | Mãos Flamejantes | 254 | Combate, Exploração | Vontade que vira fogo na ponta dos dedos. |
 | 1 O Mago | Invertida | Detectar Magia | 237 | Investigação, Exploração | Expõe o truque e a magia escondida. |
-| 2 A Sacerdotisa | Normal | Efeito próprio (*Selo do Silêncio*) | — | Combate, Social, Exploração | O saber silencioso imposto a outro. Nenhuma magia de 1º círculo cala uma criatura. |
+| 2 A Sacerdotisa | Normal | Bênção | 221 | Combate | A intuição que guia a mão dos aliados. |
 | 2 A Sacerdotisa | Invertida | Compreender Idiomas | 226 | Investigação, Social | Segredo revelado: lê e entende qualquer língua. |
 | 3 A Imperatriz | Normal | Constrição | 230 | Combate, Exploração | A natureza fértil brota e prende. |
 | 3 A Imperatriz | Invertida | Bom Fruto | 222 | Exploração, Combate | Cuidado e sustento guardados para depois. |
@@ -25,7 +25,7 @@ Todas em `status: "rascunho"`. Páginas impressas do Livro do Jogador em portugu
 | 5 O Hierofante | Normal | Identificação | 248 | Investigação, Exploração | O saber da tradição: o que é, como se usa. |
 | 5 O Hierofante | Invertida | Resistência | 276 | Combate, Exploração | Caminho próprio: aguenta o que vier. |
 | 6 Os Enamorados | Normal | Enfeitiçar Pessoa | 241 | Social, Investigação | A escolha do coração, induzida. |
-| 6 Os Enamorados | Invertida | Efeito próprio (*Laço Partido*) | — | Combate, Social | Desarmonia: o alvo não ajuda os companheiros e negocia mal. Nenhuma magia de 1º círculo semeia discórdia. |
+| 6 Os Enamorados | Invertida | Perdição | 267 | Combate | Desarmonia: o laço se parte e a sorte vira contra os inimigos. |
 | 7 A Carruagem | Normal | Marca do Caçador | 255 | Combate, Exploração, Investigação | Vitória pela disciplina: persegue o alvo até o fim. |
 | 7 A Carruagem | Invertida | Passos Longos | 265 | Combate, Exploração | Destrava o avanço. |
 | 8 A Força | Normal | Amizade Animal | 215 | Combate, Exploração | A mulher que doma o leão. |
@@ -34,7 +34,7 @@ Todas em `status: "rascunho"`. Páginas impressas do Livro do Jogador em portugu
 | 9 O Eremita | Invertida | Névoa Obscurecente | 262 | Combate, Exploração | O retiro: some na névoa. |
 | 10 A Roda da Fortuna | Normal | Amizade | 214 | Social, Investigação | A sorte sorri, e depois a roda gira contra. |
 | 10 A Roda da Fortuna | Invertida | Efeito próprio (*Presságio*) | — | Todas | A cartomante lê um resultado antes de acontecer. |
-| 11 A Justiça | Normal | Efeito próprio (*Fiel da Balança*) | — | Combate, Social, Investigação | Verdade e consequência. *Zona da Verdade* é de 2º círculo. |
+| 11 A Justiça | Normal | Duelo Compelido (no livro, ação bônus) | 240 | Combate | Consequência justa: o alvo é obrigado a enfrentar quem o desafiou. |
 | 11 A Justiça | Invertida | Escrita Ilusória | 241 | Social, Exploração | A verdade evitada no papel. |
 | 12 O Enforcado | Normal | Área Escorregadia | 218 | Combate, Exploração | Vira o mundo de ponta-cabeça: quem pisa cai. |
 | 12 O Enforcado | Invertida | Prestidigitação | 269 | Social, Exploração | Impaciência que se contenta com pequenos truques. |
@@ -44,7 +44,7 @@ Todas em `status: "rascunho"`. Páginas impressas do Livro do Jogador em portugu
 | 14 A Temperança | Invertida | Palavra Curativa | 264 | Combate, Investigação | Corrige o desequilíbrio à distância. |
 | 15 O Diabo | Normal | Bruxaria | 223 | Combate, Social, Investigação | Maldição que prende o alvo. |
 | 15 O Diabo | Invertida | Proteção contra o Bem e Mal | 270 | Combate, Exploração | Quebra as correntes: nada de feitiço nem possessão. |
-| 16 A Torre | Normal | Efeito próprio (*Raio da Torre*) | — | Combate, Exploração | O raio que derruba a torre. *Raio de Bruxa* só serve em combate, e *Onda Trovejante* ficou no Julgamento. |
+| 16 A Torre | Normal | Sussurros Dissonantes | 281 | Combate | A ruptura súbita: a falsa certeza vira dor e fuga. |
 | 16 A Torre | Invertida | Consertar | 230 | Exploração, Investigação | Desastre evitado: remenda a rachadura. |
 | 17 A Estrela | Normal | Orientação | 264 | Social, Investigação, Exploração | A estrela-guia. |
 | 17 A Estrela | Invertida | Curar Ferimentos | 234 | Combate, Investigação | Reergue quem perdeu a esperança. |
@@ -55,31 +55,31 @@ Todas em `status: "rascunho"`. Páginas impressas do Livro do Jogador em portugu
 | 20 O Julgamento | Normal | Onda Trovejante | 264 | Combate, Exploração | A trombeta do chamado. |
 | 20 O Julgamento | Invertida | Mensagem | 256 | Social, Exploração | O chamado sussurrado, que só um ouve. |
 | 21 O Mundo | Normal | Falar com Animais | 244 | Investigação, Exploração | O mundo inteiro conversa. |
-| 21 O Mundo | Invertida | Efeito próprio (*Volta ao Mundo*) | — | Combate, Exploração | O ciclo que fecha: troca de lugar com um aliado. Teletransporte só existe a partir do 2º círculo. |
+| 21 O Mundo | Invertida | Heroísmo | 248 | Combate | Incompletude que pede coragem para seguir. |
 
-**Contagem:** 35 magias (8 truques: Amizade, Consertar, Globos de Luz, Mensagem, Orientação, Prestidigitação, Resistência, Taumaturgia; 27 de 1º círculo) e 9 efeitos próprios.
+**Contagem:** 40 magias (8 truques: Amizade, Consertar, Globos de Luz, Mensagem, Orientação, Prestidigitação, Resistência, Taumaturgia; 32 de 1º círculo) e 4 efeitos próprios (Véu da Lua, Olhar da Lua, Presságio, Pavor do Fim).
 
-**Cenas por lado:** combate 15 normais e 12 invertidas; investigação 11 e 9; social 10 e 10; exploração 15 e 17.
+**Cenas por lado:** combate 15 normais e 12 invertidas; investigação 10 e 9; social 8 e 9; exploração 13 e 16.
 
 ## Teste de estresse
 
-Simulação com 100.000 tiragens por cena (3 arcanos distintos, orientações normal, invertida, normal). Com troca: se nenhuma das 3 serve na cena, troca 1 carta pela posição com melhor chance, por outra que não está na mesa, mantendo a orientação. Metas: ≥70% sem troca, ≥90% com troca.
+Simulação com 300.000 tiragens por cena (3 arcanos distintos, orientações normal, invertida, normal). Com troca: se nenhuma das 3 serve na cena, troca 1 carta pela posição com melhor chance, por outra que não está na mesa, mantendo a orientação. Metas: ≥70% sem troca, ≥90% com troca. Os 5 lados novos contam só como combate.
 
-| Cena | Sem troca ≥1 útil | Sem troca ≥2 úteis | Com troca ≥1 útil | Com troca ≥2 úteis |
-|---|---|---|---|---|
-| Combate | 95,4% | 69,7% | 98,8% | 69,7% |
-| Investigação | 85,8% | 45,2% | 93,6% | 45,2% |
-| Social | 84,6% | 43,0% | 92,4% | 43,0% |
-| Exploração | 98,0% | 80,6% | 99,6% | 80,6% |
+| Cena | Sem troca ≥1 útil | Com troca ≥1 útil | ≥2 úteis |
+|---|---|---|---|
+| Combate | 95% | 99% | 70% |
+| Investigação | 83% | 92% | 41% |
+| Social | 77% | 87% | 32% |
+| Exploração | 96% | 99% | 71% |
 
-A coluna "≥2 com troca" repete a sem troca porque a troca só acontece quando nenhuma carta serve.
+Social fica abaixo dos 90% com troca (87%) porque a dupla utilidade passou a ser meta, não regra por lado.
 
 ## O que mudou
 
 - O Louco normal: Riso Histérico de Tasha → Salto (Tasha foi para o Sol).
 - O Mago normal: Mísseis Mágicos → Mãos Flamejantes.
 - A Sacerdotisa normal: Sussurros Dissonantes → Selo do Silêncio (efeito próprio).
-- A Imperatriz invertida: Bom Fruto mantido, agora com o uso em combate (levantar aliado caído).
+- A Imperatriz invertida: Bom Fruto mantido, agora com o uso em combate: um aliado de pé gasta a ação dele para comer um fruto (+1 PV). Quem come gasta a própria ação (p. 222).
 - O Imperador invertida: Escudo da Fé → Purificar Alimentos.
 - O Hierofante: Bênção → Identificação (normal); Identificação → Resistência (invertida).
 - Os Enamorados invertida: Santuário → Laço Partido (efeito próprio).
@@ -107,10 +107,22 @@ A coluna "≥2 com troca" repete a sem troca porque a troca só acontece quando 
 - Purificar Alimentos: sem "sem ninguém notar". Amizade: ajuda a convencer (vantagem em Carisma).
 - Presságio: rola o d20 agora, guarda o resultado e declara a troca antes da jogada.
 
+## Troca de 2026-11-29
+
+Cinco efeitos próprios saem; entram magias de encantamento de 1º círculo do Livro do Jogador, todas só de combate.
+
+- A Sacerdotisa normal: Selo do Silêncio → Bênção (p. 221).
+- Os Enamorados invertida: Laço Partido → Perdição (p. 267).
+- A Justiça normal: Fiel da Balança → Duelo Compelido (p. 240; ação bônus no livro).
+- A Torre normal: Raio da Torre → Sussurros Dissonantes (p. 281).
+- O Mundo invertida: Volta ao Mundo → Heroísmo (p. 248).
+
+Correções de texto da mesma data, conferidas no livro: Comando com as ordens do livro (Aproxime-se, Largue, Fuja, Deite-se, Parado); Enfeitiçar Pessoa e Amizade Animal com a vantagem social da condição Enfeitiçado (p. 290); Fogo das Fadas só revela invisível que falha no teste; barreiras das três magias de detecção com as medidas do livro (pp. 237-238); Alarme com alcance mental de 1,5 km; Prestidigitação com a bugiganga até o fim do próximo turno; Salto sem prometer altura (Força 8, p. 182); Olhar da Lua sem a frase do "algo errado"; Pavor do Fim com o texto da condição Amedrontado (p. 289); Presságio rolado à vista do mestre.
+
 ## Para o mestre olhar com atenção
 
-1. **9 efeitos próprios (eram 3).** Com dupla utilidade e um lado de combate por arcano, as magias do livro não bastam: quase todas as de combate só servem em combate. Os novos são *Selo do Silêncio*, *Laço Partido*, *Fiel da Balança*, *Pavor do Fim*, *Raio da Torre* e *Volta ao Mundo*, todos com teste de Sabedoria ou Destreza contra CD 13 e condições do livro.
+1. **4 efeitos próprios** (Véu da Lua, Olhar da Lua, Presságio, Pavor do Fim). O resto é magia do livro, com prioridade para ilusão e encantamento.
 2. **Riso Histérico de Tasha (O Sol)** continua sendo a magia mais forte da lista. Ficou porque nenhuma outra de dupla utilidade encaixava no Sol. Se pesar, troque por um efeito próprio mais fraco.
-3. **Cura como investigação (Palavra Curativa, Curar Ferimentos)** e **interrogatório como investigação (Bruxaria, Pavor do Fim, Fiel da Balança)**. A cena conta porque o efeito ajuda a obter informação: uma testemunha caída volta a falar, ou o alvo mente pior. Se o mestre achar generoso, tire "investigacao" desses lados (a simulação de investigação cai para perto da meta).
-4. **Bom Fruto em combate:** dar o fruto a um aliado a 0 PV usa a ação de quem dá. É a leitura comum da regra, mas o livro só fala da criatura que come.
-5. **Fiel da Balança dura até 10 minutos** de concentração, para caber num interrogatório. Só revela que é mentira, não qual é a verdade.
+3. **Cura como investigação (Palavra Curativa, Curar Ferimentos)** e **interrogatório como investigação (Bruxaria, Pavor do Fim)**. A cena conta porque o efeito ajuda a obter informação: uma testemunha caída volta a falar, ou o alvo mente pior. Se o mestre achar generoso, tire "investigacao" desses lados (a simulação de investigação cai para perto da meta).
+4. **Bom Fruto em combate:** só rende 1 PV e custa a ação de quem come. A cena "combate" é fraca; se preferir, deixe só "exploracao".
+5. **Heroísmo** também dá imunidade a amedrontado fora de combate (cripta assombrada). Foi marcado só como combate; se o mestre quiser, acrescente "exploracao" (os números de exploração sobem).

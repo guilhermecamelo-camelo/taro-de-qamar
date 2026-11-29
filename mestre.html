@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tarô de Qamar: folha do mestre</title>
+  <style>
+    /* Folha de uma página A4 para o mestre. A tabela e os efeitos próprios vêm de cartas.js. */
+    @page { size: A4; margin: 9mm 11mm; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 20px 16px 40px; background: #ece3cc; color: #1f1b16; font: 15px/1.4 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
+    main { max-width: 780px; margin: 0 auto; }
+    h1 { margin: 0; font-size: 1.7em; font-weight: 400; font-style: italic; }
+    .sub { margin: 2px 0 12px; color: #4a4339; }
+    h2 { margin: 14px 0 4px; padding-bottom: 2px; border-bottom: 1px solid #8f8a7c; font-size: 1em; letter-spacing: .06em; text-transform: uppercase; color: #7a2233; }
+    ul, ol { margin: 0; padding-left: 1.2em; }
+    li { margin: 1px 0; }
+    .duas { display: grid; grid-template-columns: 1fr 1fr; gap: 0 22px; }
+    table { width: 100%; border-collapse: collapse; }
+    th { text-align: left; font-weight: 600; border-bottom: 1px solid #8f8a7c; }
+    td, th { padding: 1px 6px 1px 0; vertical-align: top; }
+    tr:nth-child(even) td { background: rgba(31, 27, 22, .05); }
+    td:first-child { width: 2em; color: #4a4339; }
+    .proprio { font-style: italic; }
+    .efeitos p { margin: 0 0 6px; }
+    .rodape { margin-top: 10px; color: #4a4339; font-size: .9em; }
+    .erro { padding: 10px; border-left: 4px solid #b88a3c; background: rgba(184, 138, 60, .2); }
+    button { margin: 0 0 14px; padding: 8px 14px; border: 1px solid #7a2233; border-radius: 6px; background: #7a2233; color: #fff; font: inherit; cursor: pointer; }
+    @media (max-width: 600px) { .duas { grid-template-columns: 1fr; } }
+    @media print {
+      body { padding: 0; background: #fff; font-size: 8.2pt; line-height: 1.24; }
+      main { max-width: none; }
+      button { display: none; }
+      .duas { grid-template-columns: 1fr 1fr; }
+      h2 { margin-top: 7px; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <button type="button" onclick="print()">Imprimir ou salvar em PDF</button>
+  <h1>Tarô de Qamar</h1>
+  <p class="sub">Item mágico homebrew, para aprovação do mestre. D&amp;D 5e (2014). Portador: Qamar, Ladino 3, Trapaceiro Arcano.</p>
+
+  <div class="duas">
+    <section>
+      <h2>Como funciona</h2>
+      <ul>
+        <li>O baralho tem 3 cargas, que voltam no descanso longo.</li>
+        <li>Usar o Tarô custa uma ação e 1 carga.</li>
+        <li>Saem 3 Arcanos Maiores distintos. O primeiro e o terceiro saem na posição normal, e o do meio sai invertido.</li>
+        <li>Uma vez por tiragem, antes de escolher, Qamar pode trocar uma das três cartas por outra, sorteada. A orientação daquela posição não muda.</li>
+        <li>Qamar escolhe uma carta e ativa o efeito daquela orientação. As outras duas não fazem nada.</li>
+        <li>Leitura livre: três cartas sem gastar carga e sem efeito mecânico, só para a cena.</li>
+      </ul>
+    </section>
+    <section>
+      <h2>Regras dos efeitos</h2>
+      <ul>
+        <li>Cada efeito é uma magia do Livro do Jogador (truque ou 1º círculo) ou um dos efeitos próprios desta folha.</li>
+        <li>CD 13 e ataque mágico +5, os números de conjuração de Qamar (Inteligência).</li>
+        <li>Sem componentes.</li>
+        <li>Concentração pela regra normal: uma por vez, e ela compete com as magias do próprio Qamar.</li>
+        <li>Magias que no livro pedem ação bônus, 1 minuto ou ritual saem com a ação do Tarô.</li>
+      </ul>
+    </section>
+  </div>
+
+  <h2>Para decidir antes da sessão</h2>
+  <ol>
+    <li>O baralho dá a Qamar magias de fora de ilusão e encantamento. A restrição do Trapaceiro Arcano vale para as magias conhecidas (p. 93), e o livro prevê magia conjurada por item (p. 201).</li>
+    <li>"Sem componentes" dispensa materiais com custo, como a pérola de 100 po de <em>Identificação</em>.</li>
+    <li>Oito lados são truques. Sugestão: o truque escolhido pode ser repetido sem carga até o fim da cena.</li>
+    <li><em>Presságio</em>: um 20 guardado conta como acerto crítico?</li>
+    <li>A tiragem é um gesto que todos na cena percebem?</li>
+    <li>Raridade e sintonização. Não foram conferidas, porque dependem do Guia do Mestre.</li>
+  </ol>
+
+  <h2>Os 22 Arcanos</h2>
+  <div id="tabela"></div>
+
+  <h2>Efeitos próprios, texto completo</h2>
+  <div class="duas efeitos" id="proprios"></div>
+
+  <p class="rodape">As páginas são do Livro do Jogador em português. O texto de cada magia, como aparece para o jogador, está na aba Consulta do app: taro-de-qamar.vercel.app</p>
+</main>
+
+<script src="cartas.js"></script>
+<script src="logic.js"></script>
+<script>
+  (function () {
+    "use strict";
+    var cartas = window.CARTAS, tab = document.getElementById("tabela"), prop = document.getElementById("proprios");
+    if (!Array.isArray(cartas)) { tab.innerHTML = '<p class="erro">Erro ao carregar cartas.js</p>'; return; }
+    var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+    var nomeProprio = function (l) { var m = /\*([^*]+)\*/.exec(l.efeito || ""); return m ? m[1] : "efeito próprio"; };
+    var cel = function (l) {
+      if (!l || !window.Tarot.ladoDefinido(l)) return "ainda não definido";
+      return l.tipo === "magia" ? esc(l.magia) + " (p. " + esc(l.pagina) + ")" : '<span class="proprio">' + esc(nomeProprio(l)) + "</span> (próprio)";
+    };
+    var linhas = "", blocos = "";
+    cartas.forEach(function (c) {
+      linhas += "<tr><td>" + esc(c.numero) + "</td><td>" + esc(c.nome) + "</td><td>" + cel(c.normal) + "</td><td>" + cel(c.invertida) + "</td></tr>";
+      [["normal", c.normal], ["invertida", c.invertida]].forEach(function (p) {
+        var l = p[1];
+        if (l && l.tipo === "proprio" && window.Tarot.ladoDefinido(l)) {
+          blocos += "<p><strong>" + esc(c.nome) + ", " + p[0] + ".</strong> " + window.Tarot.destacar(esc(l.efeito)) +
+            " <em>Alcance:</em> " + esc(l.alcance) + ". <em>Duração:</em> " + esc(l.duracao) + ".</p>";
+        }
+      });
+    });
+    tab.innerHTML = "<table><thead><tr><th></th><th>Arcano</th><th>Normal</th><th>Invertida</th></tr></thead><tbody>" + linhas + "</tbody></table>";
+    prop.innerHTML = blocos || "<p>Nenhum.</p>";
+  })();
+</script>
+</body>
+</html>

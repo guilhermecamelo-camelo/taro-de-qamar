@@ -48,7 +48,8 @@ Livro de regras de referência: `Livro do Jogador D&D 5E.pdf` (Downloads do usu�
 2. **CD e ataque = os de Qamar** (hoje CD 13, +5). Textos escrevem "CD de magia de Qamar (13)" para escalar com o nível.
 3. **Sem componentes**; **concentração segue a regra normal** (se a magia exige concentração, conta como a concentração de Qamar).
 4. **Não repetir as magias que Qamar já conhece** (lista na seção 1).
-5. **Dupla utilidade** (revisão de 2026-11-28, substitui o antigo "normal age / invertida lê"): **cada efeito precisa servir em pelo menos duas das quatro cenas** — combate, investigação, social, exploração. A orientação não define a cena: a invertida é outra faceta do arcano, não um papel fixo. Cada arcano tem, entre os dois lados, pelo menos um efeito útil em combate. Cada lado definido declara suas cenas no campo `cenas`. *Decisão do usuário, após teste de estresse (ver docs/efeitos-rascunho.md).*
+5. **Dupla utilidade** (revisão de 2026-11-28; ajustada em 2026-11-29): é uma **meta do baralho**, não uma exigência por efeito. A maior parte dos efeitos serve em 2 ou mais das quatro cenas (combate, investigação, social, exploração); cada lado definido declara 1 ou mais cenas no campo `cenas`, e a orientação não define a cena. Cada arcano mantém, entre os dois lados, pelo menos um lado de combate.
+   *Decisão de 2026-11-29:* o baralho tem 40 magias do Livro do Jogador e 4 efeitos próprios (Véu da Lua, Olhar da Lua, Presságio, Pavor do Fim), com prioridade para ilusão e encantamento por coerência com o Trapaceiro Arcano (ver docs/efeitos-rascunho.md).
 6. Efeitos próprios ficam no tamanho de uma magia de 1º círculo, usando só condições e mecânicas do Livro do Jogador (vantagem/desvantagem, condições padrão, testes de resistência com a CD de Qamar). Duração e alcance seguem os padrões de magias de 1º círculo.
 7. Invertida não é a versão "ruim": é manifestação alternativa do arquétipo.
 8. **Fonte das magias**: qualquer lista de classe do Livro do Jogador (o item conjura a magia, como o Deck of Wonder faz com *Augury*, que é de clérigo), respeitando o teto de 1º círculo. Evitar repetir a mesma magia em duas manifestações; repetir só se nenhuma outra encaixar. *Decisão do builder.*
@@ -83,7 +84,7 @@ Arquivo único `cartas.js`, carregado por `<script>` comum (funciona também abr
     alcance: "...",
     duracao: "...",
     concentracao: false,
-    cenas: ["combate", "social"], // 2+ entre "combate" | "investigacao" | "social" | "exploracao"
+    cenas: ["combate", "social"], // 1+ entre "combate" | "investigacao" | "social" | "exploracao"
     efeito: "Texto completo do efeito, como aparece na tela."
   },
   invertida: { /* mesma forma */ }

@@ -31,7 +31,7 @@ Cada carta tem `numero`, `nome` e dois lados, `normal` e `invertida`. Cada lado 
 | `alcance` | Alcance da magia ou do efeito. |
 | `duracao` | Duração da magia ou do efeito. |
 | `concentracao` | `true` ou `false` (sem aspas). |
-| `cenas` | Em quais cenas o efeito serve: lista com 2 ou mais valores distintos entre `"combate"`, `"investigacao"`, `"social"` e `"exploracao"`. Obrigatório para status diferente de `"indefinido"`. Aparece na carta como "Combate · Social". |
+| `cenas` | Em quais cenas o efeito serve: lista com 1 ou mais valores distintos entre `"combate"`, `"investigacao"`, `"social"` e `"exploracao"`. Obrigatório para status diferente de `"indefinido"`. Aparece na carta como "Combate · Social". |
 | `efeito` | Texto completo do efeito, como aparece na tela. |
 
 Status:
@@ -64,7 +64,7 @@ Os testes cobrem a lógica (sorteio, cargas, estado salvo) e validam o formato d
 - A tiragem sorteia 3 Arcanos distintos, com orientação fixa por posição: normal, invertida, normal.
 - Qamar escolhe 1 das 3 (podendo antes trapacear, ver abaixo). As outras 2 não têm efeito. Depois todas voltam ao baralho.
 - Trapacear o Destino: uma vez por tiragem mágica, antes de escolher, Qamar troca uma das três cartas por outra que não está na mesa (mesma posição e orientação). Não gasta carga, pede confirmação e fica salvo (recarregar não libera outra troca). Não existe na leitura livre. Vale também para carta sem efeito definido.
-- Dupla utilidade: cada efeito serve em pelo menos duas das quatro cenas (combate, investigação, social, exploração), declaradas no campo `cenas` e mostradas na carta.
+- Dupla utilidade é meta do baralho (a maioria dos efeitos serve em 2 ou mais das quatro cenas: combate, investigação, social, exploração). Cada lado declara 1 ou mais no campo `cenas`, mostradas na carta, e cada arcano tem um lado de combate.
 - Sem carga, não há tiragem mágica.
 - Leitura livre: mesmas 3 cartas e mesma sequência de orientação, sem gastar carga e sem efeito mecânico. As posições são Passado, Presente e Futuro.
 - O app pede confirmação antes de gastar a carga ("Gastar 1 carga?") e antes de recuperar as cargas.
@@ -78,3 +78,7 @@ As 44 manifestações (22 cartas × normal e invertida) estão sendo preenchidas
 ---
 
 Projeto homebrew, sem afiliação com a Wizards of the Coast. Dungeons & Dragons é marca da Wizards of the Coast.
+
+## Folha do mestre
+
+Uma página A4 com as regras do item, os 22 Arcanos e os efeitos próprios, para o mestre aprovar antes da sessão: https://taro-de-qamar.vercel.app/mestre.html (botão para imprimir ou salvar em PDF). A tabela é lida de `cartas.js`.

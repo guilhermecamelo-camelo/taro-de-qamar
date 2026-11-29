@@ -153,10 +153,13 @@ test("validarCartas", () => {
 
   const sc = baralho(); delete sc[6].invertida.cenas;
   assert.ok(T.validarCartas(sc).some((m) => m.includes("6") && m.includes("invertida") && m.includes("cenas")));
-  for (const cenas of [["social"], ["combat", "social"], ["social", "social"], "social"]) {
+  for (const cenas of [[], ["combat", "social"], ["social", "social"], "social"]) {
     const b = baralho(); b[8].normal.cenas = cenas;
     assert.ok(T.validarCartas(b).some((m) => m.includes("8") && m.includes("normal")), JSON.stringify(cenas));
   }
+  // uma cena só é válida
+  const uma = baralho(); uma[8].normal.cenas = ["combate"];
+  assert.deepEqual(T.validarCartas(uma), []);
   // carta com lado(s) definido(s) mas nenhum com combate
   const sc2 = baralho(); sc2[5].normal.cenas = ["social", "exploracao"]; sc2[5].invertida.cenas = ["investigacao", "social"];
   assert.ok(T.validarCartas(sc2).some((m) => m.includes("5") && m.includes("combate")));

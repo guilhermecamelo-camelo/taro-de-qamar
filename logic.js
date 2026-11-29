@@ -86,8 +86,8 @@
         if (!texto(l.simbolo)) erros.push(`${p}: falta o símbolo.`);
         if (!STATUS.includes(l.status)) { erros.push(`${p}: status inválido (${JSON.stringify(l.status)}).`); continue; }
         if (l.status === "indefinido") continue;
-        if (!Array.isArray(l.cenas) || l.cenas.length < 2 || new Set(l.cenas).size !== l.cenas.length || !l.cenas.every((c) => CENAS.includes(c))) {
-          erros.push(`${p}: cenas deve ter 2 ou mais valores distintos entre ${CENAS.join(", ")}.`);
+        if (!Array.isArray(l.cenas) || l.cenas.length < 1 || new Set(l.cenas).size !== l.cenas.length || !l.cenas.every((c) => CENAS.includes(c))) {
+          erros.push(`${p}: cenas deve ter 1 ou mais valores distintos e válidos entre ${CENAS.join(", ")}.`);
         }
         if (l.tipo !== "magia" && l.tipo !== "proprio") erros.push(`${p}: tipo deve ser "magia" ou "proprio".`);
         if (!texto(l.efeito)) erros.push(`${p}: falta o efeito.`);
