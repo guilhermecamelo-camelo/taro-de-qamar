@@ -25,14 +25,21 @@
     .efeitos p { margin: 0 0 6px; }
     .termos { display: grid; grid-template-columns: 1fr 1fr; gap: 0 22px; list-style: none; padding: 0; }
     .nota { margin: 4px 0 0; }
+    .decisoes summary { cursor: pointer; }
+    .decisoes summary:hover { color: #7a2233; }
+    .decisoes details > div { margin: 4px 0 8px; padding: 8px 10px; border-left: 3px solid #7a2233; background: rgba(31, 27, 22, .06); }
+    .decisoes details p { margin: 0 0 4px; }
+    .decisoes details ul { columns: 2; column-gap: 22px; margin-bottom: 6px; }
     .rodape { margin-top: 10px; color: #4a4339; font-size: .9em; }
     .erro { padding: 10px; border-left: 4px solid #b88a3c; background: rgba(184, 138, 60, .2); }
     button { margin: 0 0 14px; padding: 8px 14px; border: 1px solid #7a2233; border-radius: 6px; background: #7a2233; color: #fff; font: inherit; cursor: pointer; }
-    @media (max-width: 600px) { .duas { grid-template-columns: 1fr; } }
+    @media (max-width: 600px) { .duas, .termos { grid-template-columns: 1fr; } .decisoes details ul { columns: 1; } }
     @media print {
       body { padding: 0; background: #fff; font-size: 7.6pt; line-height: 1.24; }
       main { max-width: none; }
-      button { display: none; }
+      button, .so-tela, .decisoes details > div { display: none; }
+      .decisoes summary { list-style: none; }
+      .decisoes summary::-webkit-details-marker { display: none; }
       .duas { grid-template-columns: 1fr 1fr; }
       h2 { margin-top: 7px; }
     }
@@ -82,13 +89,14 @@
   </div>
 
   <h2>Decisões do mestre antes da sessão</h2>
-  <ol>
-    <li>O baralho dá a Qamar magias de escolas diferentes de ilusão e encantamento. A restrição de escola do Trapaceiro Arcano vale para as magias conhecidas (p. 93). O livro permite magia conjurada por item (p. 201). Decida se aceita.</li>
-    <li>Sem componentes, Qamar não paga materiais com custo. Exemplo: a pérola de 100 po de <em>Identificação</em>. Decida se aceita.</li>
-    <li>9 lados são truques. Sugestão: depois de escolher um truque, Qamar repete o truque sem gastar carga até o fim da cena.</li>
-    <li><em>Presságio</em> guarda 1 resultado de d20. Decida se um 20 guardado é acerto crítico.</li>
-    <li>Decida se todas as criaturas na cena percebem a tiragem.</li>
-    <li>Decida a raridade do item. Decida se o item exige sintonização. Ninguém conferiu estes 2 pontos, porque as regras estão no Guia do Mestre.</li>
+  <p class="nota so-tela">Toque em uma decisão para ver as cartas, um exemplo e um contraexemplo.</p>
+  <ol class="decisoes">
+    <li><details><summary>O baralho dá a Qamar magias de escolas diferentes de ilusão e encantamento. A restrição de escola do Trapaceiro Arcano vale para as magias conhecidas (p. 93). O livro permite magia conjurada por item (p. 201). Decida se aceita.</summary><div id="d1"></div></details></li>
+    <li><details><summary>Sem componentes, Qamar não paga materiais com custo. Exemplo: a pérola de 100 po de <em>Identificação</em>. Decida se aceita.</summary><div id="d2"></div></details></li>
+    <li><details><summary><span id="n-truques">9</span> lados são truques. Sugestão: depois de escolher um truque, Qamar repete o truque sem gastar carga até o fim da cena.</summary><div id="d3"></div></details></li>
+    <li><details><summary><em>Presságio</em> guarda 1 resultado de d20. Decida se um 20 guardado é acerto crítico.</summary><div id="d4"></div></details></li>
+    <li><details><summary>Decida se todas as criaturas na cena percebem a tiragem.</summary><div id="d5"></div></details></li>
+    <li><details><summary>Decida a raridade do item. Decida se o item exige sintonização. Ninguém conferiu estes 2 pontos, porque as regras estão no Guia do Mestre.</summary><div id="d6"></div></details></li>
   </ol>
 
   <h2>As 22 cartas</h2>
@@ -124,6 +132,71 @@
         }
       });
     });
+    // ---------- decisões: cartas, exemplo e contraexemplo ----------
+    // Escola e círculo de cada magia do baralho (Livro do Jogador). Atualize ao trocar uma magia em cartas.js.
+    var MAGIAS = {"Salto":["1º","Transmutação"],"Alarme":["1º","Abjuração"],"Mãos Flamejantes":["1º","Evocação"],"Detectar Magia":["1º","Adivinhação"],"Bênção":["1º","Encantamento"],"Compreender Idiomas":["1º","Adivinhação"],"Constrição":["1º","Conjuração"],"Bom Fruto":["1º","Transmutação"],"Comando":["1º","Encantamento"],"Purificar Alimentos":["1º","Transmutação"],"Identificação":["1º","Adivinhação"],"Resistência":["Truque","Abjuração"],"Enfeitiçar Pessoa":["1º","Encantamento"],"Perdição":["1º","Encantamento"],"Marca do Caçador":["1º","Adivinhação"],"Passos Longos":["1º","Transmutação"],"Amizade Animal":["1º","Encantamento"],"Taumaturgia":["Truque","Transmutação"],"Fogo das Fadas":["1º","Evocação"],"Névoa Obscurecente":["1º","Conjuração"],"Amizade":["Truque","Encantamento"],"Duelo Compelido":["1º","Encantamento"],"Escrita Ilusória":["1º","Ilusão"],"Área Escorregadia":["1º","Conjuração"],"Prestidigitação":["Truque","Transmutação"],"Detectar o Bem e Mal":["1º","Adivinhação"],"Detectar Veneno e Doença":["1º","Adivinhação"],"Santuário":["1º","Abjuração"],"Bruxaria":["1º","Encantamento"],"Proteção contra o Bem e Mal":["1º","Abjuração"],"Sussurros Dissonantes":["1º","Encantamento"],"Consertar":["Truque","Transmutação"],"Orientação":["Truque","Adivinhação"],"Curar Ferimentos":["1º","Evocação"],"Zombaria Viciosa":["Truque","Encantamento"],"Globos de Luz":["Truque","Evocação"],"Onda Trovejante":["1º","Evocação"],"Mensagem":["Truque","Transmutação"],"Falar com Animais":["1º","Adivinhação"],"Heroísmo":["1º","Encantamento"]};
+    // Materiais com custo que "sem componentes" dispensa (conferidos no livro).
+    var MATERIAIS = {
+      "Identificação": "pérola de 100 po ou mais (p. 248)",
+      "Escrita Ilusória": "tinta de 10 po, que a magia consome (p. 241)",
+      "Proteção contra o Bem e Mal": "água benta ou pó de prata e ferro, que a magia consome (p. 270)"
+    };
+    var lados = [];
+    cartas.forEach(function (c) {
+      [["normal", c.normal], ["invertido", c.invertida]].forEach(function (par) {
+        if (par[1] && window.Tarot.ladoDefinido(par[1])) lados.push({ carta: c.nome, lado: par[0], l: par[1] });
+      });
+    });
+    var magia = function (x) { return x.l.tipo === "magia"; };
+    var nomeDe = function (x) { return magia(x) ? x.l.magia : nomeProprio(x.l); };
+    var onde = function (x) { return esc(x.carta) + ", lado " + x.lado; };
+    var item = function (x, extra) { return "<li>" + onde(x) + ": <em>" + esc(nomeDe(x)) + "</em>" + (extra ? " (" + esc(extra) + ")" : "") + "</li>"; };
+    var lista = function (xs, extra) { return xs.length ? "<ul>" + xs.map(function (x) { return item(x, extra ? extra(x) : ""); }).join("") + "</ul>" : "<p>Nenhum lado.</p>"; };
+    var acha = function (nome) { return lados.filter(function (x) { return nomeDe(x) === nome; })[0]; };
+    var par = function (rotulo, texto) { return "<p><strong>" + rotulo + "</strong> " + texto + "</p>"; };
+    var poe = function (id, html) { document.getElementById(id).innerHTML = html; };
+    var escola = function (x) { return (MAGIAS[x.l.magia] || [])[1] || "escola não registrada"; };
+    var daCasa = function (x) { var e = escola(x); return e === "Ilusão" || e === "Encantamento"; };
+
+    var fora = lados.filter(function (x) { return magia(x) && !daCasa(x); });
+    var dentro = lados.filter(function (x) { return magia(x) && daCasa(x); });
+    poe("d1",
+      par("Cartas:", fora.length + " lados dão magias de outras escolas. " + dentro.length + " lados dão magias de ilusão ou encantamento. " + (lados.length - fora.length - dentro.length) + " lados são efeitos próprios.") +
+      par("Exemplo:", "estes lados dão magias que um Trapaceiro Arcano não aprende pela regra de escola.") + lista(fora, escola) +
+      par("Contraexemplo:", "estes lados dão magias de ilusão ou encantamento. A decisão não muda estes lados.") + lista(dentro, escola));
+
+    var comMaterial = lados.filter(function (x) { return magia(x) && MATERIAIS[x.l.magia]; });
+    poe("d2",
+      par("Cartas:", comMaterial.length + " lados têm material com custo no livro.") + lista(comMaterial, function (x) { return MATERIAIS[x.l.magia]; }) +
+      par("Exemplo:", "com a regra do livro, Qamar precisa da pérola para conjurar <em>Identificação</em>. Com o Tarô, Qamar conjura sem a pérola.") +
+      (acha("Comando") ? par("Contraexemplo:", "<em>Comando</em> (" + onde(acha("Comando")) + ") não tem material com custo. A decisão não muda o custo de <em>Comando</em>.") : ""));
+
+    var truques = lados.filter(function (x) { return magia(x) && (MAGIAS[x.l.magia] || [])[0] === "Truque"; });
+    document.getElementById("n-truques").textContent = truques.length;
+    poe("d3",
+      par("Cartas:", "estes " + truques.length + " lados são truques.") + lista(truques) +
+      (acha("Orientação") ? par("Exemplo:", "Qamar escolhe <em>Orientação</em> e gasta 1 carga. Com a sugestão, Qamar repete <em>Orientação</em> sem gastar carga até o fim da cena. Sem a sugestão, cada uso custa 1 tiragem e 1 carga.") : "") +
+      (acha("Comando") ? par("Contraexemplo:", "<em>Comando</em> é magia de 1º círculo. Cada uso de <em>Comando</em> custa 1 tiragem e 1 carga. A sugestão não muda este custo.") : ""));
+
+    var pres = acha("Presságio");
+    poe("d4", pres ?
+      par("Carta:", onde(pres) + ".") +
+      par("Exemplo:", "Qamar guarda um 20. Depois, Qamar troca a jogada de ataque dele pelo 20. Se você aceitar o crítico, o ataque é acerto crítico. Se você não aceitar, o ataque só acerta.") +
+      par("Contraexemplo:", "Qamar guarda um 12. A decisão não muda este resultado.")
+      : "<p>O baralho não tem este efeito.</p>");
+
+    var enf = acha("Enfeitiçar Pessoa"), fogo = acha("Mãos Flamejantes");
+    poe("d5",
+      par("Cartas:", "a decisão vale para todos os " + lados.length + " lados.") +
+      (enf ? par("Exemplo:", "<em>Enfeitiçar Pessoa</em> (" + onde(enf) + ") numa cena social. Se todos percebem a tiragem, as criaturas na cena sabem que Qamar usou magia. Se ninguém percebe, só o alvo sabe, ao fim do efeito.") : "") +
+      (fogo ? par("Contraexemplo:", "<em>Mãos Flamejantes</em> (" + onde(fogo) + "). O cone de fogo é visível. A decisão não muda esta cena.") : ""));
+
+    poe("d6",
+      par("Cartas:", "a decisão vale para o item inteiro.") +
+      par("Exemplo:", "com sintonização, só Qamar usa o baralho.") +
+      par("Contraexemplo:", "sem sintonização, outro personagem com o baralho faz a tiragem.") +
+      par("Atenção:", "a regra de sintonização está no Guia do Mestre. Ninguém conferiu esta regra."));
+
     tab.innerHTML = "<table><thead><tr><th>Nº</th><th>Carta</th><th>Lado normal</th><th>Lado invertido</th></tr></thead><tbody>" + linhas + "</tbody></table>";
     prop.innerHTML = blocos || "<p>Nenhum.</p>";
   })();
