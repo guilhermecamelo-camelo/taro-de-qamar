@@ -233,12 +233,50 @@
   .cartas.resolvida .carta.escolhida .ori { margin-top: 16px; font-size: .9rem; }
   .cartas.resolvida .carta.escolhida .nome { min-height: 0; font-size: 1.6rem; }
   .cartas.resolvida .carta.escolhida .cenas { font-size: .95rem; }
-  .cartas.resolvida .carta.escolhida::after {
-    content: "role para ler o efeito";
+  /* Sem efeito definido não há verso para ler: nada de dica. */
+  .cartas.resolvida.tem-verso .carta.escolhida::after {
+    content: "toque na carta para ler o efeito";
     margin-top: 10px;
     font-size: .85rem;
     font-style: italic;
     color: var(--prata);
+  }
+  .cartas.resolvida.tem-verso .carta.escolhida.virada::after { content: "toque para voltar"; }
+
+  /* Um toque gira a carta no eixo Y; o verso traz o efeito (rolável se não couber). */
+  .cartas.resolvida.tem-verso .escolhida .arte { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .cartas.resolvida.tem-verso .escolhida .carta-3d {
+    transform: rotate(0deg) rotateY(0deg);
+    transition: transform var(--t-virar) cubic-bezier(.35, 0, .25, 1);
+  }
+  .cartas.resolvida.tem-verso .escolhida.invertida .carta-3d { transform: rotate(180deg) rotateY(0deg); }
+  .cartas.resolvida.tem-verso .escolhida.virada .carta-3d { transform: rotate(0deg) rotateY(180deg); }
+  .cartas.resolvida.tem-verso .escolhida.invertida.virada .carta-3d { transform: rotate(180deg) rotateY(180deg); }
+  .verso-efeito {
+    height: 100%;
+    margin: 0;
+    padding: 18px 16px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: 0;
+    text-align: left;
+  }
+  /* A carta invertida está de ponta-cabeça: o texto do verso desvira para ser lido. */
+  .invertida .verso-efeito { transform: rotate(180deg); }
+  .verso-efeito h2 { font-size: 1.15rem; }
+  .verso-efeito .fonte { font-size: 1rem; }
+  .verso-efeito .texto { font-size: 1rem; line-height: 1.45; }
+  .verso-efeito dl { gap: 2px 14px; font-size: .9rem; }
+  /* O painel de baixo fica só para leitor de tela; quem enxerga lê no verso da carta. */
+  .cartas.tem-verso ~ #efeito {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   .descartadas { display: block; margin: 14px 0 0; font-size: .9rem; color: var(--prata); text-align: center; }
 }
@@ -248,4 +286,5 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .cartas.resolvida.escolhendo .carta.escolhida .arte { animation: none; }
+  .cartas.resolvida.tem-verso .escolhida .carta-3d { transition: none; }
 }

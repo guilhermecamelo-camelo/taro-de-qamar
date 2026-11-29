@@ -9,6 +9,7 @@
   const ERRO_CARTAS = "<strong>Erro ao carregar cartas.js</strong><p>O arquivo tem um erro de digitação ou não foi encontrado. As tiragens estão desligadas até ele ser corrigido.</p>";
   const POSICOES = ["Passado", "Presente", "Futuro"];
   const SEM_EFEITO = "Efeito ainda não definido";
+  const CELULAR = matchMedia("(max-width: 559px)");
   const ROTULO_CENA = { combate: "Combate", investigacao: "Investigação", social: "Social", exploracao: "Exploração" };
 
   // ---------- persistência (falha em silêncio: o app segue só em memória) ----------
@@ -108,9 +109,17 @@
         if (estado.magica.trocou === null) rodape += `<button type="button" class="btn-trapacear" data-acao="trapacear" data-i="${i}" aria-label="Trapacear ${nome}">Trapacear</button>`;
       }
     }
+    // Carta virtual (celular): o verso da escolhida traz o efeito; um toque gira a carta (acoes.virar).
+    const virtual = modo !== "livre" && def && i === estado.magica.escolha;
+    const costas = virtual
+      ? `<div class="face verso" aria-hidden="true"><div class="efeito verso-efeito">
+          <header>${selo(l.status)}<h2>${esc(c.nome)} <span>${ori}</span></h2></header>
+          ${htmlDadosEfeito(l)}<p class="custo">Custo: uma ação · Homebrew, sujeito à aprovação do mestre</p></div></div>`
+      : `<div class="face verso">${verso()}</div>`;
+    const girar = virtual && CELULAR.matches ? ` data-acao="virar" role="button" tabindex="0" aria-pressed="false" aria-label="Virar a carta para ler o efeito"` : "";
     return `<li class="${cls}" style="--i:${i}"${trocando ? " inert" : ""}>` +
       (modo === "livre" ? `<p class="posicao">${POSICOES[i]}</p>` : "") +
-      `<div class="arte"><div class="carta-3d"><div class="face verso">${verso()}</div>` +
+      `<div class="arte"${girar}><div class="carta-3d">${costas}` +
       `<div class="face frente">${window.svgCarta(c, ori)}</div></div></div>` +
       `<p class="ori">${ori === "invertida" ? "INVERTIDA" : "NORMAL"}</p>` +
       (modo !== "livre" && estado.magica.trocou === i ? `<p class="trocada">trocada</p>` : "") +
@@ -162,7 +171,8 @@
       return;
     }
     // .escolhendo: só neste render a escolhida/esmaecidas animam (ver style.css)
-    let html = `${ol((ev === "escolha" ? " escolhendo" : "") + (m.escolha !== null ? " resolvida" : ""))}${m.cartas.map((s, i) => htmlCarta(s, i, "magica", ev === "troca:" + i)).join("")}</ol>`;
+    let html = `${ol((ev === "escolha" ? " escolhendo" : "") + (m.escolha !== null ? " resolvida" : "") +
+      (m.escolha !== null && T.ladoDefinido(lado(carta(m.cartas[m.escolha].numero), m.cartas[m.escolha].orientacao)) ? " tem-verso" : ""))}${m.cartas.map((s, i) => htmlCarta(s, i, "magica", ev === "troca:" + i)).join("")}</ol>`;
     if (m.escolha !== null) {
       html += htmlEfeito(m.cartas[m.escolha], ev === "escolha");
       // No celular as outras duas saem da mesa (ver .resolvida em animacoes.css); ficam citadas aqui.
@@ -251,7 +261,7 @@
         const ef = $("efeito");
         if (ef) ef.focus({ preventScroll: true });
         // No celular a carta escolhida ocupa a tela ("carta virtual"); o efeito fica logo abaixo, rolando.
-        const alvo = matchMedia("(max-width: 559px)").matches ? $("mesa").querySelector(".carta.escolhida") : ef;
+        const alvo = CELULAR.matches ?$("mesa").querySelector(".carta.escolhida") : ef;
         if (alvo) alvo.scrollIntoView({ block: alvo === ef ? "nearest" : "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
         return true;
       }
@@ -264,6 +274,14 @@
       const raw = ler(); // outra aba pode ter mudado o estado durante o diálogo
       if (raw !== null) estado = T.carregarEstado(raw);
       if (atualizar(T.trocar(estado, i))) evento = "troca:" + i; // T.trocar re-checa as condições
+    },
+    // Só visual (não é salvo): gira a carta escolhida para mostrar o efeito no verso. Sem render.
+    virar(el) {
+      const virada = el.closest(".carta").classList.toggle("virada");
+      el.setAttribute("aria-pressed", virada);
+      el.setAttribute("aria-label", virada ? "Virar a carta de volta" : "Virar a carta para ler o efeito");
+      if (virada) navigator.vibrate?.(10);
+      return true;
     },
     encerrar() {
       atualizar({ ...estado, magica: null });
@@ -284,6 +302,10 @@
     },
   };
 
+  // A carta virtual é um div com role="button": Enter e Espaço valem como toque.
+  document.addEventListener("keydown", (ev) => {
+    if ((ev.key === "Enter" || ev.key === " ") && ev.target.matches('[data-acao="virar"]')) { ev.preventDefault(); ev.target.click(); }
+  });
   document.addEventListener("click", async (ev) => {
     const el = ev.target.closest("[data-acao]");
     if (!el || el.disabled || !acoes[el.dataset.acao]) return;
