@@ -41,7 +41,7 @@ Todas em `status: "rascunho"`. Páginas impressas do Livro do Jogador em portugu
 | 13 A Morte | Normal | Detectar o Bem e Mal | 237 | Investigação, Exploração | Sente quem está entre a vida e a morte. |
 | 13 A Morte | Invertida | Efeito próprio (*Pavor do Fim*) | — | Combate, Social, Investigação | O medo do fim. *Causar Medo* não está no Livro do Jogador; o efeito segue o mesmo tamanho. |
 | 14 A Temperança | Normal | Detectar Veneno e Doença | 238 | Investigação, Social, Exploração | Lê o que há no cálice antes de beber. |
-| 14 A Temperança | Invertida | Palavra Curativa | 264 | Combate, Investigação | Corrige o desequilíbrio à distância. |
+| 14 A Temperança | Invertida | Santuário | 278 | Combate, Social | Contém o excesso: ninguém ergue a mão contra o protegido. |
 | 15 O Diabo | Normal | Bruxaria | 223 | Combate, Social, Investigação | Maldição que prende o alvo. |
 | 15 O Diabo | Invertida | Proteção contra o Bem e Mal | 270 | Combate, Exploração | Quebra as correntes: nada de feitiço nem possessão. |
 | 16 A Torre | Normal | Sussurros Dissonantes | 281 | Combate | A ruptura súbita: a falsa certeza vira dor e fuga. |
@@ -50,7 +50,7 @@ Todas em `status: "rascunho"`. Páginas impressas do Livro do Jogador em portugu
 | 17 A Estrela | Invertida | Curar Ferimentos | 234 | Combate, Investigação | Reergue quem perdeu a esperança. |
 | 18 A Lua | Normal | Efeito próprio (*Véu da Lua*) | — | Combate, Social, Exploração | Rascunho do usuário: percepção distorcida, sem *Imagem Silenciosa*. |
 | 18 A Lua | Invertida | Efeito próprio (*Olhar da Lua*) | — | Investigação, Social, Exploração | Rascunho do usuário: vê através de ilusões, disfarces e mentiras. |
-| 19 O Sol | Normal | Riso Histérico de Tasha | 277 | Combate, Social | Alegria transbordante. |
+| 19 O Sol | Normal | Raio Guiador | 272 | Combate | O raio de luz que expõe o alvo. |
 | 19 O Sol | Invertida | Globos de Luz | 247 | Exploração, Combate | Luz fraca, mas que se move e mostra o escuro. |
 | 20 O Julgamento | Normal | Onda Trovejante | 264 | Combate, Exploração | A trombeta do chamado. |
 | 20 O Julgamento | Invertida | Mensagem | 256 | Social, Exploração | O chamado sussurrado, que só um ouve. |
@@ -119,10 +119,19 @@ Cinco efeitos próprios saem; entram magias de encantamento de 1º círculo do L
 
 Correções de texto da mesma data, conferidas no livro: Comando com as ordens do livro (Aproxime-se, Largue, Fuja, Deite-se, Parado); Enfeitiçar Pessoa e Amizade Animal com a vantagem social da condição Enfeitiçado (p. 290); Fogo das Fadas só revela invisível que falha no teste; barreiras das três magias de detecção com as medidas do livro (pp. 237-238); Alarme com alcance mental de 1,5 km; Prestidigitação com a bugiganga até o fim do próximo turno; Salto sem prometer altura (Força 8, p. 182); Olhar da Lua sem a frase do "algo errado"; Pavor do Fim com o texto da condição Amedrontado (p. 289); Presságio rolado à vista do mestre.
 
+## Margem de segurança (2026-11-29)
+
+Duas trocas para manter o baralho dentro do nível 3, conferidas no livro:
+
+- O Sol normal: Riso Histérico de Tasha → Raio Guiador (p. 272). Sai a magia mais forte da lista.
+- A Temperança invertida: Palavra Curativa → Santuário (p. 278; ação bônus no livro). Fica uma cura só no baralho (Curar Ferimentos, na Estrela).
+
+Teste de estresse depois dessas trocas (300.000 tiragens por cena; com troca de 1 carta / 2+ úteis): Combate 99% / 70%; Investigação 91% / 38%; Social 87% / 30%; Exploração 99% / 71%.
+
 ## Para o mestre olhar com atenção
 
 1. **4 efeitos próprios** (Véu da Lua, Olhar da Lua, Presságio, Pavor do Fim). O resto é magia do livro, com prioridade para ilusão e encantamento.
-2. **Riso Histérico de Tasha (O Sol)** continua sendo a magia mais forte da lista. Ficou porque nenhuma outra de dupla utilidade encaixava no Sol. Se pesar, troque por um efeito próprio mais fraco.
-3. **Cura como investigação (Palavra Curativa, Curar Ferimentos)** e **interrogatório como investigação (Bruxaria, Pavor do Fim)**. A cena conta porque o efeito ajuda a obter informação: uma testemunha caída volta a falar, ou o alvo mente pior. Se o mestre achar generoso, tire "investigacao" desses lados (a simulação de investigação cai para perto da meta).
+2. **Raio Guiador (O Sol)** causa 4d6 de dano radiante, perto do que Qamar já causa num ataque com Ataque Furtivo (1d8+3 mais 2d6). Entrou no lugar de Riso Histérico de Tasha, que podia tirar um chefe sozinho da luta.
+3. **Cura como investigação (Curar Ferimentos)** e **interrogatório como investigação (Bruxaria, Pavor do Fim)**. A cena conta porque o efeito ajuda a obter informação: uma testemunha caída volta a falar, ou o alvo mente pior. Se o mestre achar generoso, tire "investigacao" desses lados (a simulação de investigação cai para perto da meta).
 4. **Bom Fruto em combate:** só rende 1 PV e custa a ação de quem come. A cena "combate" é fraca; se preferir, deixe só "exploracao".
 5. **Heroísmo** também dá imunidade a amedrontado fora de combate (cripta assombrada). Foi marcado só como combate; se o mestre quiser, acrescente "exploracao" (os números de exploração sobem).
