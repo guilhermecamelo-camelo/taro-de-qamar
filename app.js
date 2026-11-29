@@ -23,6 +23,7 @@
   // e anima uma única vez; qualquer outro render (F5, storage, voltar) mostra o estado final.
   let evento = null;
   let tLimpa = 0;
+  let tIni = 0; // quando o último render iniciou uma animação (para o "pular" ignorar o fim do toque duplo)
 
   function atualizar(novo) {
     if (novo === estado) return false;
@@ -37,6 +38,7 @@
   const carta = (n) => (CARTAS && CARTAS.find((c) => c && c.numero === n)) || { numero: n, nome: "Carta " + n };
   const lado = (c, ori) => (c && typeof c[ori] === "object" ? c[ori] : null);
   const pendente = () => !!estado.magica && estado.magica.escolha === null;
+  const verso = () => (typeof window.svgVerso === "function" ? window.svgVerso() : ""); // versões misturadas
   const selo = (status) =>
     `<span class="selo selo-${ROTULO_STATUS[status] ? status : "outro"}">${esc(ROTULO_STATUS[status] || status)}</span>`;
 
@@ -57,13 +59,15 @@
     if (!el.firstChild) {
       el.innerHTML =
         `<span class="luas">${`<svg viewBox="0 0 24 24" class="lua" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg>`.repeat(T.MAX_CARGAS)}</span>` +
-        `<span class="cargas-num"></span><button type="button" class="link" data-acao="recuperar">Recuperar cargas</button>`;
+        `<span class="cargas-num" aria-live="polite"></span><button type="button" class="link" data-acao="recuperar">Recuperar cargas</button>`;
     }
     el.querySelectorAll(".lua").forEach((l, i) => {
       l.classList.toggle("cheia", i < estado.cargas);
       l.classList.toggle("nova", i >= estado.cargas);
     });
-    el.querySelector(".cargas-num").textContent = `${estado.cargas}/${T.MAX_CARGAS} cargas`;
+    const num = el.querySelector(".cargas-num");
+    const txt = `${estado.cargas}/${T.MAX_CARGAS} cargas`;
+    if (num.textContent !== txt) num.textContent = txt; // só quando muda: o aria-live não repete
   }
 
   function renderAcoes() {
@@ -90,6 +94,7 @@
     const l = lado(c, ori);
     const def = T.ladoDefinido(l);
     let cls = "carta " + ori + (trocando ? " trocando" : "");
+    const nome = esc(c.nome || "") + (ori === "invertida" ? " invertida" : "");
     let rodape = "";
     if (modo === "livre") {
       rodape = `<p class="simbolo">${esc((l && l.simbolo) || "")}</p>`;
@@ -99,13 +104,13 @@
       if (!def) rodape = `<p class="indef">${SEM_EFEITO}</p>`;
       else rodape = htmlCenas(l);
       if (esc_ === null) {
-        if (def) rodape += `<button type="button" class="btn-escolher" data-acao="escolher" data-i="${i}">Escolher</button>`;
-        if (estado.magica.trocou === null) rodape += `<button type="button" class="btn-trapacear" data-acao="trapacear" data-i="${i}">Trapacear</button>`;
+        if (def) rodape += `<button type="button" class="btn-escolher" data-acao="escolher" data-i="${i}" aria-label="Escolher ${nome}">Escolher</button>`;
+        if (estado.magica.trocou === null) rodape += `<button type="button" class="btn-trapacear" data-acao="trapacear" data-i="${i}" aria-label="Trapacear ${nome}">Trapacear</button>`;
       }
     }
-    return `<li class="${cls}" style="--i:${i}">` +
+    return `<li class="${cls}" style="--i:${i}"${trocando ? " inert" : ""}>` +
       (modo === "livre" ? `<p class="posicao">${POSICOES[i]}</p>` : "") +
-      `<div class="arte"><div class="carta-3d"><div class="face verso">${window.svgVerso()}</div>` +
+      `<div class="arte"><div class="carta-3d"><div class="face verso">${verso()}</div>` +
       `<div class="face frente">${window.svgCarta(c, ori)}</div></div></div>` +
       `<p class="ori">${ori === "invertida" ? "INVERTIDA" : "NORMAL"}</p>` +
       (modo !== "livre" && estado.magica.trocou === i ? `<p class="trocada">trocada</p>` : "") +
@@ -129,8 +134,8 @@
     const c = carta(sorteio.numero);
     const l = lado(c, sorteio.orientacao);
     // cartas.js pode ter mudado depois da escolha salva.
-    if (!T.ladoDefinido(l)) return `<article class="efeito" id="efeito"><p class="texto">${SEM_EFEITO}</p></article>`;
-    return `<article class="efeito${entrando ? " entrando" : ""}" id="efeito">
+    if (!T.ladoDefinido(l)) return `<article class="efeito" id="efeito" tabindex="-1"><p class="texto">${SEM_EFEITO}</p></article>`;
+    return `<article class="efeito${entrando ? " entrando" : ""}" id="efeito" tabindex="-1">
       <header>${selo(l.status)}<h2>${esc(c.nome)} <span>${sorteio.orientacao}</span></h2></header>
       ${htmlDadosEfeito(l)}
       <p class="custo">Custo: uma ação · Homebrew, sujeito à aprovação do mestre</p>
@@ -142,20 +147,22 @@
     // Sem cartas.js não há o que mostrar; a tiragem pendente fica salva até o arquivo voltar.
     if (!CARTAS) { mesa.innerHTML = ""; return; }
     const entrando = ev === "tiragem" ? " entrando" : "";
+    // inert: o conteúdo ainda invisível não recebe foco; sai junto com a classe (limparAnim)
+    const ol = (extra = "") => `<ol class="cartas${entrando}${extra}"${entrando ? " inert" : ""} tabindex="-1" aria-label="Cartas da tiragem">`;
     if (vista === "livre" && estado.livre) {
       mesa.innerHTML = `<div class="livre">
         <p class="faixa">Leitura livre — sem efeito mágico</p>
-        <ol class="cartas${entrando}">${estado.livre.cartas.map((s, i) => htmlCarta(s, i, "livre")).join("")}</ol></div>`;
+        ${ol()}${estado.livre.cartas.map((s, i) => htmlCarta(s, i, "livre")).join("")}</ol></div>`;
       return;
     }
     const m = estado.magica;
     if (!m) {
-      mesa.innerHTML = `<div class="baralho" aria-hidden="true"><span></span><span></span><span></span></div>
+      mesa.innerHTML = `<div class="baralho" aria-hidden="true"><span></span><span></span><span>${verso()}</span></div>
         <p class="vazio">${estado.cargas > 0 ? "Toque em Tirar cartas para a Tiragem dos Três." : ""}</p>`;
       return;
     }
     // .escolhendo: só neste render a escolhida/esmaecidas animam (ver style.css)
-    let html = `<ol class="cartas${entrando}${ev === "escolha" ? " escolhendo" : ""}">${m.cartas.map((s, i) => htmlCarta(s, i, "magica", ev === "troca:" + i)).join("")}</ol>`;
+    let html = `${ol(ev === "escolha" ? " escolhendo" : "")}${m.cartas.map((s, i) => htmlCarta(s, i, "magica", ev === "troca:" + i)).join("")}</ol>`;
     if (m.escolha !== null) {
       html += htmlEfeito(m.cartas[m.escolha], ev === "escolha");
     } else if (!m.cartas.some((s) => T.ladoDefinido(lado(carta(s.numero), s.orientacao)))) {
@@ -173,6 +180,14 @@
   function limparAnim() {
     clearTimeout(tLimpa);
     for (const el of $("mesa").querySelectorAll(".entrando, .trocando, .escolhendo")) el.classList.remove("entrando", "trocando", "escolhendo");
+    for (const el of $("mesa").querySelectorAll("[inert]")) el.removeAttribute("inert");
+  }
+
+  // Foco depois de uma ação: o render recriou os botões. Com inert (ritual em curso) vai ao #mesa.
+  function focarMesa() {
+    const mesa = $("mesa"), ol = mesa.querySelector(".cartas");
+    const alvo = ol ? (ol.hasAttribute("inert") ? mesa : ol) : $("acoes").querySelector("button:not(:disabled)");
+    if (alvo) alvo.focus({ preventScroll: true });
   }
 
   function render() {
@@ -183,6 +198,7 @@
     renderAcoes();
     renderMesa(ev);
     if (!ev) return;
+    tIni = Date.now();
     // Reserva do animationend, pela duração total do contrato de animacoes.css (escolha: brilho 150 + 700 ms).
     const D = tempo("--t-distribuir"), V = tempo("--t-virar");
     tLimpa = setTimeout(limparAnim, (ev === "tiragem" ? 4 * D + 3 * V : ev === "escolha" ? 850 : 3 * D + V) + 200);
@@ -194,7 +210,11 @@
       if (!e.target.classList.contains("carta-3d")) return;
       const li = e.target.closest(".carta");
       li.classList.remove("trocando");
-      if (!li.nextElementSibling) li.parentNode.classList.remove("entrando");
+      li.removeAttribute("inert");
+      if (!li.nextElementSibling) {
+        li.parentNode.classList.remove("entrando");
+        li.parentNode.removeAttribute("inert");
+      }
     });
     // Uma vibração curta quando cada carta começa a virar (o evento só dispara ao fim do atraso;
     // sem animação ou depois de pular, não dispara).
@@ -206,7 +226,7 @@
       if (!mesa.querySelector(".cartas.entrando, .carta.trocando")) return;
       e.stopPropagation();
       e.preventDefault();
-      limparAnim();
+      if (Date.now() - tIni >= 350) limparAnim(); // 2º toque do toque duplo no OK: engolido, não pula
     }, true);
   }
 
@@ -216,7 +236,8 @@
     async tirar() {
       if (!CARTAS || estado.cargas === 0 || pendente()) return; // trava antes do diálogo (duplo toque)
       if (!(await confirmar("Gastar 1 carga?", "Tirar"))) return true;
-      estado = T.carregarEstado(ler()); // outra aba pode ter mudado o estado durante o diálogo
+      const raw = ler(); // outra aba pode ter mudado o estado durante o diálogo; sem storage segue em memória
+      if (raw !== null) estado = T.carregarEstado(raw);
       if (estado.cargas === 0 || pendente()) return;
       if (atualizar(T.tirarMagica(estado))) evento = "tiragem"; // salvo antes de animar
     },
@@ -225,7 +246,7 @@
         evento = "escolha";
         render();
         const ef = $("efeito");
-        if (ef) ef.scrollIntoView({ block: "nearest" });
+        if (ef) { ef.focus({ preventScroll: true }); ef.scrollIntoView({ block: "nearest" }); }
         return true;
       }
     },
@@ -233,8 +254,9 @@
       const m = estado.magica;
       if (!m || m.escolha !== null || m.trocou !== null) return; // trava antes do diálogo (duplo toque)
       const i = Number(el.dataset.i);
-      if (!(await confirmar("Trapacear: trocar esta carta?", "Trocar"))) return true;
-      estado = T.carregarEstado(ler()); // outra aba pode ter mudado o estado durante o diálogo
+      if (!(await confirmar(`Trapacear: trocar ${carta(m.cartas[i].numero).nome}?`, "Trocar"))) return true;
+      const raw = ler(); // outra aba pode ter mudado o estado durante o diálogo
+      if (raw !== null) estado = T.carregarEstado(raw);
       if (atualizar(T.trocar(estado, i))) evento = "troca:" + i; // T.trocar re-checa as condições
     },
     encerrar() {
@@ -249,7 +271,8 @@
     async recuperar() {
       if (estado.cargas === T.MAX_CARGAS) return;
       if (!(await confirmar("Recuperar as 3 cargas? Use após um descanso longo.", "Recuperar"))) return true;
-      estado = T.carregarEstado(ler());
+      const raw = ler();
+      if (raw !== null) estado = T.carregarEstado(raw);
       if (estado.cargas === T.MAX_CARGAS) return;
       atualizar(T.recuperar(estado));
     },
@@ -258,7 +281,11 @@
   document.addEventListener("click", async (ev) => {
     const el = ev.target.closest("[data-acao]");
     if (!el || el.disabled || !acoes[el.dataset.acao]) return;
-    if (!(await acoes[el.dataset.acao](el))) render(); // o render vem depois do diálogo
+    const nome = el.dataset.acao;
+    if (!(await acoes[nome](el))) { // o render vem depois do diálogo
+      render();
+      if (nome !== "recuperar") focarMesa();
+    }
   });
 
   // ---------- consulta ----------
@@ -278,7 +305,9 @@
   function renderConsulta() {
     const filtros = $("filtros");
     const lista = $("lista");
+    const contar = (t) => { if ($("contagem").textContent !== t) $("contagem").textContent = t; }; // só quando muda
     if (!CARTAS) {
+      contar("");
       filtros.hidden = true;
       lista.innerHTML = ERRO_CARTAS;
       return;
@@ -288,6 +317,7 @@
     const itens = CARTAS.filter((c) =>
       c && norm(c.nome || "").includes(q) &&
       (!st || ["normal", "invertida"].some((o) => ((lado(c, o) || {}).status || "indefinido") === st)));
+    contar(itens.length === 0 ? "Nenhuma carta encontrada" : itens.length === 1 ? "1 carta" : `${itens.length} cartas`);
     lista.innerHTML = itens.length
       ? `<ol class="consulta">${itens.map((c) => `<li class="item">
           <header><div class="arte">${window.svgCarta(c, "normal")}</div>
@@ -300,16 +330,29 @@
   $("filtro-status").addEventListener("change", renderConsulta);
 
   // ---------- abas ----------
-  document.querySelector(".abas").addEventListener("click", (ev) => {
-    const aba = ev.target.closest('[role="tab"]');
-    if (!aba) return;
+  const abas = [...document.querySelectorAll('.abas [role="tab"]')];
+  function selecionar(aba) {
     limparAnim(); // senão o ritual recomeçaria quando a Tiragem voltasse a aparecer
-    for (const b of document.querySelectorAll('.abas [role="tab"]')) {
+    for (const b of abas) {
       const ativa = b === aba;
       b.setAttribute("aria-selected", String(ativa));
+      b.tabIndex = ativa ? 0 : -1;
       $(b.getAttribute("aria-controls")).hidden = !ativa;
     }
     if (aba.id === "aba-consulta") renderConsulta();
+  }
+  document.querySelector(".abas").addEventListener("click", (ev) => {
+    const aba = ev.target.closest('[role="tab"]');
+    if (aba) selecionar(aba);
+  });
+  document.querySelector(".abas").addEventListener("keydown", (ev) => {
+    const d = ev.key === "ArrowRight" ? 1 : ev.key === "ArrowLeft" ? -1 : 0;
+    const i = abas.indexOf(ev.target);
+    if (!d || i < 0) return;
+    ev.preventDefault();
+    const nova = abas[(i + d + abas.length) % abas.length];
+    selecionar(nova);
+    nova.focus();
   });
 
   // ---------- validação do conteúdo ----------

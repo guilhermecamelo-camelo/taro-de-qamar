@@ -18,6 +18,8 @@
     dlg.id = "dialogo";
     dlg.className = "dialogo";
     txt = document.createElement("p");
+    txt.id = "dialogo-texto";
+    dlg.setAttribute("aria-labelledby", "dialogo-texto");
     var acoes = document.createElement("div");
     acoes.className = "dialogo-acoes";
     var cancel = document.createElement("button");
@@ -36,7 +38,12 @@
     function cedo() { return Date.now() - abertoEm < 350; }
     cancel.addEventListener("click", function () { if (!cedo()) fechar(false); });
     okBtn.addEventListener("click", function () { if (!cedo()) fechar(true); });
-    dlg.addEventListener("click", function (e) { if (e.target === dlg && !cedo()) fechar(false); });
+    // e.target === dlg também vale para o padding: só o clique FORA da caixa (no ::backdrop) cancela
+    dlg.addEventListener("click", function (e) {
+      if (e.target !== dlg || cedo()) return;
+      var r = dlg.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) fechar(false);
+    });
     // Esc: cancel e close chegam aqui; fechar() é idempotente
     dlg.addEventListener("cancel", function (e) { e.preventDefault(); fechar(false); });
     dlg.addEventListener("close", function () { fechar(false); });

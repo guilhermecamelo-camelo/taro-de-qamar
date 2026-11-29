@@ -11,12 +11,16 @@
     0 10px 30px rgba(0, 0, 0, .5);
 }
 .dialogo[open] { animation: dialogo-entra .16s ease-out; }
-.dialogo::backdrop { background: color-mix(in srgb, var(--petroleo-fundo) 80%, transparent); }
-.dialogo p { margin: 0 0 18px; font-size: 1.1rem; line-height: 1.45; text-align: center; }
+.dialogo::backdrop {
+  background: rgba(13, 43, 48, .8); /* fallback sem color-mix */
+  background: color-mix(in srgb, var(--petroleo-fundo) 80%, transparent);
+}
+.dialogo :focus-visible { outline: 3px solid var(--tinta); outline-offset: 2px; }
+.dialogo p { margin: 0 0 18px; font-size: 1.1rem; line-height: 1.45; text-align: center; user-select: none; -webkit-user-select: none; }
 .dialogo-acoes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .dialogo .btn { min-height: 48px; }
 /* .btn-sec global é prata sobre transparente: some no papel */
-.dialogo .btn-sec { color: var(--tinta); border-color: var(--prata-velha); }
+.dialogo .btn-sec { color: var(--tinta); border-color: rgba(31, 27, 22, .65); } /* ≥3:1 sobre o papel */
 
 @keyframes dialogo-entra {
   from { opacity: 0; transform: translateY(8px); }
@@ -25,3 +29,4 @@
 @media (prefers-reduced-motion: reduce) {
   .dialogo[open] { animation: none; }
 }
+.dialogo .btn { user-select: none; -webkit-user-select: none; }

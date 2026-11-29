@@ -93,7 +93,7 @@ h1 {
   font-size: 1rem;
   cursor: pointer;
 }
-.abas [aria-selected="true"] { color: var(--prata-viva); border-bottom-color: var(--bordo); }
+.abas [aria-selected="true"] { color: var(--prata-viva); border-bottom-color: var(--prata-viva); }
 
 /* ---------- aviso de validação ---------- */
 .aviso {
@@ -151,7 +151,9 @@ h1 {
 .cartas:not(.escolhendo) .carta.escolhida,
 .cartas:not(.escolhendo) .carta.escolhida .arte::before,
 .cartas:not(.escolhendo) .carta.escolhida .frente::after,
-.cartas:not(.escolhendo) .carta.esmaecida { animation: none; }
+.cartas:not(.escolhendo) .carta.esmaecida,
+.cartas:not(.escolhendo) .carta.esmaecida .arte,
+.cartas:not(.escolhendo) .carta.esmaecida > :not(.arte) { animation: none; }
 
 .sv-papel { fill: var(--papel); }
 .sv-trama { stroke: var(--tinta); stroke-opacity: .05; stroke-width: .6; }
@@ -196,6 +198,9 @@ h1 {
 .efeito .cenas, .lado .cenas { margin: 0 0 8px; font-size: .95rem; color: #4a4339; }
 .trocada { position: absolute; top: 6px; left: 6px; margin: 0; padding: 0 6px; border-radius: 3px; background: var(--petroleo); border: 1px solid var(--prata); font-size: .7rem; line-height: 1.5; color: var(--prata-viva); }
 .indef { margin: 0; font-size: .8rem; line-height: 1.25; color: var(--prata); font-style: italic; }
+
+.contagem { margin: 0 0 10px; font-size: .9rem; color: var(--prata); }
+.contagem:empty { display: none; }
 
 .vazio { margin: 14px 0; color: var(--prata); text-align: center; }
 

@@ -14,12 +14,12 @@
   <header class="topo">
     <span class="marca-lua" aria-hidden="true"></span>
     <h1>Tarô de Qamar</h1>
-    <div class="cargas" id="cargas" aria-live="polite"></div>
+    <div class="cargas" id="cargas"></div>
   </header>
 
-  <nav class="abas" role="tablist">
-    <button type="button" role="tab" id="aba-tiragem" aria-controls="tiragem" aria-selected="true">Tiragem</button>
-    <button type="button" role="tab" id="aba-consulta" aria-controls="consulta" aria-selected="false">Consulta</button>
+  <nav class="abas" role="tablist" aria-label="Seções">
+    <button type="button" role="tab" id="aba-tiragem" aria-controls="tiragem" aria-selected="true" tabindex="0">Tiragem</button>
+    <button type="button" role="tab" id="aba-consulta" aria-controls="consulta" aria-selected="false" tabindex="-1">Consulta</button>
   </nav>
 
   <div id="aviso" class="aviso" role="alert" hidden></div>
@@ -27,7 +27,7 @@
   <main>
     <section id="tiragem" role="tabpanel" aria-labelledby="aba-tiragem">
       <div class="acoes" id="acoes"></div>
-      <div id="mesa"></div>
+      <div id="mesa" tabindex="-1"></div>
     </section>
 
     <section id="consulta" role="tabpanel" aria-labelledby="aba-consulta" hidden>
@@ -43,6 +43,7 @@
           </select>
         </label>
       </div>
+      <p id="contagem" class="contagem" aria-live="polite"></p>
       <div id="lista"></div>
     </section>
   </main>
