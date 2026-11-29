@@ -162,9 +162,12 @@
       return;
     }
     // .escolhendo: só neste render a escolhida/esmaecidas animam (ver style.css)
-    let html = `${ol(ev === "escolha" ? " escolhendo" : "")}${m.cartas.map((s, i) => htmlCarta(s, i, "magica", ev === "troca:" + i)).join("")}</ol>`;
+    let html = `${ol((ev === "escolha" ? " escolhendo" : "") + (m.escolha !== null ? " resolvida" : ""))}${m.cartas.map((s, i) => htmlCarta(s, i, "magica", ev === "troca:" + i)).join("")}</ol>`;
     if (m.escolha !== null) {
       html += htmlEfeito(m.cartas[m.escolha], ev === "escolha");
+      // No celular as outras duas saem da mesa (ver .resolvida em animacoes.css); ficam citadas aqui.
+      html += `<p class="descartadas">Não escolhidas: ${m.cartas.filter((_, i) => i !== m.escolha)
+        .map((s) => esc(carta(s.numero).nome) + (s.orientacao === "invertida" ? " (invertida)" : "")).join(" · ")}</p>`;
     } else if (!m.cartas.some((s) => T.ladoDefinido(lado(carta(s.numero), s.orientacao)))) {
       // Nenhuma das três tem efeito: sem isto a tiragem ficaria pendente para sempre.
       html += `<div class="nenhuma"><p>Nenhuma das três cartas tem efeito definido. A carga já foi gasta.</p>
@@ -246,7 +249,10 @@
         evento = "escolha";
         render();
         const ef = $("efeito");
-        if (ef) { ef.focus({ preventScroll: true }); ef.scrollIntoView({ block: "nearest" }); }
+        if (ef) ef.focus({ preventScroll: true });
+        // No celular a carta escolhida ocupa a tela ("carta virtual"); o efeito fica logo abaixo, rolando.
+        const alvo = matchMedia("(max-width: 559px)").matches ? $("mesa").querySelector(".carta.escolhida") : ef;
+        if (alvo) alvo.scrollIntoView({ block: alvo === ef ? "nearest" : "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
         return true;
       }
     },

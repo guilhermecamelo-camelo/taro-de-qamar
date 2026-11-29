@@ -55,8 +55,8 @@
    --------------------------------------------------------------------------- */
 
 :root {
-  --t-distribuir: 150ms;
-  --t-virar: 450ms;
+  --t-distribuir: 200ms;
+  --t-virar: 600ms;
 }
 
 /* ---------- cartão 3D ---------- */
@@ -211,4 +211,41 @@
     transition: none !important;
   }
   .cartas.entrando .carta, .carta.trocando { pointer-events: auto; }
+}
+
+/* ---------- carta virtual (celular) ----------
+   Depois da escolha, a carta escolhida ocupa a tela e o efeito fica abaixo, rolando.
+   app.js põe .resolvida no <ol> e rola até a carta. */
+.descartadas { display: none; }
+@media (max-width: 559px) {
+  .cartas.resolvida { grid-template-columns: minmax(0, 1fr); }
+  .cartas.resolvida .carta.esmaecida { display: none; }
+  .cartas.resolvida .carta.escolhida {
+    min-height: 100svh;
+    justify-content: center;
+    padding: 12px 0;
+    transform: none;
+    animation: none;
+  }
+  /* A carta cabe inteira na tela, com espaço para a orientação, o nome e as cenas. */
+  .cartas.resolvida .carta.escolhida .arte { width: min(100%, calc((100svh - 190px) * 2 / 3)); }
+  .cartas.resolvida.escolhendo .carta.escolhida .arte { animation: qamar-ampliar 450ms cubic-bezier(.2, .7, .2, 1) both; }
+  .cartas.resolvida .carta.escolhida .ori { margin-top: 16px; font-size: .9rem; }
+  .cartas.resolvida .carta.escolhida .nome { min-height: 0; font-size: 1.6rem; }
+  .cartas.resolvida .carta.escolhida .cenas { font-size: .95rem; }
+  .cartas.resolvida .carta.escolhida::after {
+    content: "role para ler o efeito";
+    margin-top: 10px;
+    font-size: .85rem;
+    font-style: italic;
+    color: var(--prata);
+  }
+  .descartadas { display: block; margin: 14px 0 0; font-size: .9rem; color: var(--prata); text-align: center; }
+}
+@keyframes qamar-ampliar {
+  from { transform: scale(.45); opacity: .5; }
+  to { transform: none; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cartas.resolvida.escolhendo .carta.escolhida .arte { animation: none; }
 }
