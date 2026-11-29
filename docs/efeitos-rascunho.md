@@ -50,14 +50,14 @@ Todas em `status: "rascunho"`. Páginas impressas do Livro do Jogador em portugu
 | 17 A Estrela | Invertida | Curar Ferimentos | 234 | Combate, Investigação | Reergue quem perdeu a esperança. |
 | 18 A Lua | Normal | Efeito próprio (*Véu da Lua*) | — | Combate, Social, Exploração | Rascunho do usuário: percepção distorcida, sem *Imagem Silenciosa*. |
 | 18 A Lua | Invertida | Efeito próprio (*Olhar da Lua*) | — | Investigação, Social, Exploração | Rascunho do usuário: vê através de ilusões, disfarces e mentiras. |
-| 19 O Sol | Normal | Raio Guiador | 272 | Combate | O raio de luz que expõe o alvo. |
+| 19 O Sol | Normal | Zombaria Viciosa | 288 | Combate | O riso que fere: a língua afiada do charlatão. |
 | 19 O Sol | Invertida | Globos de Luz | 247 | Exploração, Combate | Luz fraca, mas que se move e mostra o escuro. |
 | 20 O Julgamento | Normal | Onda Trovejante | 264 | Combate, Exploração | A trombeta do chamado. |
 | 20 O Julgamento | Invertida | Mensagem | 256 | Social, Exploração | O chamado sussurrado, que só um ouve. |
 | 21 O Mundo | Normal | Falar com Animais | 244 | Investigação, Exploração | O mundo inteiro conversa. |
 | 21 O Mundo | Invertida | Heroísmo | 248 | Combate | Incompletude que pede coragem para seguir. |
 
-**Contagem:** 40 magias (8 truques: Amizade, Consertar, Globos de Luz, Mensagem, Orientação, Prestidigitação, Resistência, Taumaturgia; 32 de 1º círculo) e 4 efeitos próprios (Véu da Lua, Olhar da Lua, Presságio, Pavor do Fim).
+**Contagem:** 40 magias (9 truques: Amizade, Consertar, Globos de Luz, Mensagem, Orientação, Prestidigitação, Resistência, Taumaturgia, Zombaria Viciosa; 31 de 1º círculo) e 4 efeitos próprios (Véu da Lua, Olhar da Lua, Presságio, Pavor do Fim).
 
 **Cenas por lado:** combate 15 normais e 12 invertidas; investigação 10 e 9; social 8 e 9; exploração 13 e 16.
 
@@ -123,7 +123,7 @@ Correções de texto da mesma data, conferidas no livro: Comando com as ordens d
 
 Duas trocas para manter o baralho dentro do nível 3, conferidas no livro:
 
-- O Sol normal: Riso Histérico de Tasha → Raio Guiador (p. 272). Sai a magia mais forte da lista.
+- O Sol normal: Riso Histérico de Tasha → Zombaria Viciosa (p. 288; truque de encantamento, escolha do usuário). Sai a magia mais forte da lista.
 - A Temperança invertida: Palavra Curativa → Santuário (p. 278; ação bônus no livro). Fica uma cura só no baralho (Curar Ferimentos, na Estrela).
 
 Teste de estresse depois dessas trocas (300.000 tiragens por cena; com troca de 1 carta / 2+ úteis): Combate 99% / 70%; Investigação 91% / 38%; Social 87% / 30%; Exploração 99% / 71%.
@@ -131,7 +131,7 @@ Teste de estresse depois dessas trocas (300.000 tiragens por cena; com troca de 
 ## Para o mestre olhar com atenção
 
 1. **4 efeitos próprios** (Véu da Lua, Olhar da Lua, Presságio, Pavor do Fim). O resto é magia do livro, com prioridade para ilusão e encantamento.
-2. **Raio Guiador (O Sol)** causa 4d6 de dano radiante, perto do que Qamar já causa num ataque com Ataque Furtivo (1d8+3 mais 2d6). Entrou no lugar de Riso Histérico de Tasha, que podia tirar um chefe sozinho da luta.
+2. **Zombaria Viciosa (O Sol)** é um truque: 1d4 de dano psíquico e desvantagem no próximo ataque do alvo. É fraca para gastar uma carga; com ela o baralho passa a ter 9 truques. Entrou no lugar de Riso Histérico de Tasha, que podia tirar um chefe sozinho da luta.
 3. **Cura como investigação (Curar Ferimentos)** e **interrogatório como investigação (Bruxaria, Pavor do Fim)**. A cena conta porque o efeito ajuda a obter informação: uma testemunha caída volta a falar, ou o alvo mente pior. Se o mestre achar generoso, tire "investigacao" desses lados (a simulação de investigação cai para perto da meta).
 4. **Bom Fruto em combate:** só rende 1 PV e custa a ação de quem come. A cena "combate" é fraca; se preferir, deixe só "exploracao".
 5. **Heroísmo** também dá imunidade a amedrontado fora de combate (cripta assombrada). Foi marcado só como combate; se o mestre quiser, acrescente "exploracao" (os números de exploração sobem).
