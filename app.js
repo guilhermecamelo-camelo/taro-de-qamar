@@ -114,9 +114,9 @@
     // Carta virtual (celular): o verso da escolhida traz o efeito; um toque gira a carta (acoes.virar).
     const virtual = modo !== "livre" && def && i === estado.magica.escolha;
     const costas = virtual
-      ? `<div class="face verso" aria-hidden="true"><div class="efeito verso-efeito">
+      ? `<div class="face verso" aria-hidden="true"><div class="efeito verso-efeito"><div class="verso-zoom">
           <header>${selo(l.status)}<h2>${esc(c.nome)} <span>${ori}</span></h2></header>
-          ${htmlDadosEfeito(l)}<p class="custo">Custo: uma ação · Homebrew, sujeito à aprovação do mestre</p></div></div>`
+          ${htmlDadosEfeito(l)}<p class="custo">Custo: uma ação · Homebrew, sujeito à aprovação do mestre</p></div></div></div>`
       : `<div class="face verso">${verso()}</div>`;
     const girar = virtual && CELULAR.matches ? ` data-acao="virar" role="button" tabindex="0" aria-pressed="false" aria-label="Virar a carta para ler o efeito"` : "";
     return `<li class="${cls}" style="--i:${i}"${trocando ? " inert" : ""}>` +
@@ -287,14 +287,45 @@
     },
     // Só visual (não é salvo): gira a carta escolhida para mostrar o efeito no verso. Sem render.
     virar(el) {
-      const li = el.closest(".carta");
-      const virada = li.classList.toggle("virada");
-      // .lendo faz a carta crescer até caber o texto (ver animacoes.css). Entra no meio do giro,
-      // quando a frente já sumiu; sai na hora ao voltar.
+      // Dois movimentos em sequência, nunca juntos: girar no tamanho de carta e, só depois, alongar
+      // a carta até caber o texto (a página rola). Na volta: encolher e, só depois, girar.
+      // O texto do verso é diagramado na largura da tela e reduzido por escala para caber na carta.
+      // Abrir = a carta cresce em largura e altura e o texto amplia junto (sem requebra de linha).
+      const li = el.closest(".carta"), zoom = li.querySelector(".verso-zoom");
+      const virada = !li.classList.contains("virada");
+      const parado = semMovimento();
       clearTimeout(tLendo);
-      if (!virada) li.classList.remove("lendo");
-      else if (semMovimento()) li.classList.add("lendo");
-      else tLendo = setTimeout(() => { if (li.classList.contains("virada")) li.classList.add("lendo"); }, tempo("--t-virar") / 2);
+      if (virada) {
+        const cheia = li.clientWidth, w = el.offsetWidth, h = el.offsetHeight;
+        el.dataset.w = w; el.dataset.h = h;
+        zoom.style.transition = "none"; // posição de partida, sem animar
+        zoom.style.width = cheia + "px";
+        zoom.style.transform = `scale(${w / cheia})`;
+        el.style.aspectRatio = "auto";
+        el.style.width = w + "px";
+        el.style.height = h + "px";
+        zoom.offsetHeight; // aplica a partida antes de transicionar
+        zoom.style.transition = "";
+        li.classList.add("virada");
+        tLendo = setTimeout(() => {
+          el.style.width = cheia + "px";
+          el.style.height = Math.max(h, zoom.offsetHeight) + "px";
+          zoom.style.transform = "scale(1)";
+        }, parado ? 0 : tempo("--t-virar"));
+      } else {
+        const w = Number(el.dataset.w), h = Number(el.dataset.h);
+        const aberta = !!w && (el.offsetWidth !== w || el.offsetHeight !== h);
+        if (aberta) {
+          el.style.width = w + "px";
+          el.style.height = h + "px";
+          zoom.style.transform = `scale(${w / li.clientWidth})`;
+          li.scrollIntoView({ block: "start", behavior: parado ? "auto" : "smooth" });
+        }
+        tLendo = setTimeout(() => {
+          li.classList.remove("virada");
+          el.style.width = el.style.height = el.style.aspectRatio = "";
+        }, aberta && !parado ? tempo("--t-alongar") : 0);
+      }
       el.setAttribute("aria-pressed", virada);
       el.setAttribute("aria-label", virada ? "Virar a carta de volta" : "Virar a carta para ler o efeito");
       if (virada) navigator.vibrate?.(10);
