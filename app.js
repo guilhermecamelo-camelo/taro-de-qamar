@@ -121,7 +121,7 @@
     const girar = virtual && CELULAR.matches ? ` data-acao="virar" role="button" tabindex="0" aria-pressed="false" aria-label="Virar a carta para ler o efeito"` : "";
     return `<li class="${cls}" style="--i:${i}"${trocando ? " inert" : ""}>` +
       (modo === "livre" ? `<p class="posicao">${POSICOES[i]}</p>` : "") +
-      `<div class="arte"${girar}><div class="carta-3d">${costas}` +
+      `<div class="arte"${girar}>${modo === "livre" ? "" : `<span class="magia" aria-hidden="true"></span>`}<div class="carta-3d">${costas}` +
       `<div class="face frente">${window.svgCarta(c, ori)}</div></div></div>` +
       `<p class="ori">${ori === "invertida" ? "INVERTIDA" : "NORMAL"}</p>` +
       (modo !== "livre" && estado.magica.trocou === i ? `<p class="trocada">trocada</p>` : "") +
@@ -153,13 +153,18 @@
     </article>`;
   }
 
+  // Monte de cartas que embaralha; a última leva o verso desenhado. Só visual.
+  function htmlEmbaralhar(tag = "li") {
+    return `<${tag} class="embaralhar" aria-hidden="true"><span></span><span></span><span></span><span></span><span>${verso()}</span></${tag}>`;
+  }
+
   function renderMesa(ev) {
     const mesa = $("mesa");
     // Sem cartas.js não há o que mostrar; a tiragem pendente fica salva até o arquivo voltar.
     if (!CARTAS) { mesa.innerHTML = ""; return; }
     const entrando = ev === "tiragem" ? " entrando" : "";
     // inert: o conteúdo ainda invisível não recebe foco; sai junto com a classe (limparAnim)
-    const ol = (extra = "") => `<ol class="cartas${entrando}${extra}"${entrando ? " inert" : ""} tabindex="-1" aria-label="Cartas da tiragem">`;
+    const ol = (extra = "") => `<ol class="cartas${entrando}${extra}"${entrando ? " inert" : ""} tabindex="-1" aria-label="Cartas da tiragem">${entrando ? htmlEmbaralhar() : ""}`;
     if (vista === "livre" && estado.livre) {
       mesa.innerHTML = `<div class="livre">
         <p class="faixa">Leitura livre — sem efeito mágico</p>
@@ -196,6 +201,7 @@
     clearTimeout(tLimpa);
     for (const el of $("mesa").querySelectorAll(".entrando, .trocando, .escolhendo")) el.classList.remove("entrando", "trocando", "escolhendo");
     for (const el of $("mesa").querySelectorAll("[inert]")) el.removeAttribute("inert");
+    for (const el of $("mesa").querySelectorAll(".embaralhar")) el.remove();
   }
 
   // Foco depois de uma ação: o render recriou os botões. Com inert (ritual em curso) vai ao #mesa.
@@ -215,8 +221,8 @@
     if (!ev) return;
     tIni = Date.now();
     // Reserva do animationend, pela duração total do contrato de animacoes.css (escolha: brilho 150 + 700 ms).
-    const D = tempo("--t-distribuir"), V = tempo("--t-virar");
-    tLimpa = setTimeout(limparAnim, (ev === "tiragem" ? 4 * D + 3 * V : ev === "escolha" ? 850 : 3 * D + V) + 200);
+    const D = tempo("--t-distribuir"), V = tempo("--t-virar"), E = tempo("--t-embaralhar");
+    tLimpa = setTimeout(limparAnim, (ev === "tiragem" ? E + 4 * D + 3 * V : ev === "escolha" ? 850 : 3 * D + V) + 200);
   }
 
   {
@@ -229,6 +235,7 @@
       if (!li.nextElementSibling) {
         li.parentNode.classList.remove("entrando");
         li.parentNode.removeAttribute("inert");
+        li.parentNode.querySelector(".embaralhar")?.remove();
       }
     });
     // Uma vibração curta quando cada carta começa a virar (o evento só dispara ao fim do atraso;
@@ -332,7 +339,8 @@
       `<p class="simbolo">${esc((l && l.simbolo) || "")}</p>${corpo}</section>`;
   }
 
-  function renderConsulta() {
+  let tConsulta;
+  function renderConsulta(animar) {
     const filtros = $("filtros");
     const lista = $("lista");
     const contar = (t) => { if ($("contagem").textContent !== t) $("contagem").textContent = t; }; // só quando muda
@@ -349,15 +357,26 @@
       (!st || ["normal", "invertida"].some((o) => ((lado(c, o) || {}).status || "indefinido") === st)));
     contar(itens.length === 0 ? "Nenhuma carta encontrada" : itens.length === 1 ? "1 carta" : `${itens.length} cartas`);
     lista.innerHTML = itens.length
-      ? `<ol class="consulta">${itens.map((c) => `<li class="item">
+      ? `<ol class="consulta${animar ? " chegando" : ""}">${animar ? htmlEmbaralhar() : ""}${itens.map((c, i) => `<li class="item" style="--i:${Math.min(i, 10)}">
           <header><div class="arte">${window.svgCarta(c, "normal")}</div>
             <h3><span class="num">${window.romanoCarta(c.numero)}</span> ${esc(c.nome || "")}</h3></header>
           <div class="lados">${htmlLadoConsulta(c, "normal")}${htmlLadoConsulta(c, "invertida")}</div></li>`).join("")}</ol>`
       : `<p class="vazio">Nenhuma carta encontrada</p>`;
+    clearTimeout(tConsulta);
+    if (animar) tConsulta = setTimeout(fimConsulta, tempo("--t-embaralhar") + 10 * 60 + 500);
   }
+  // Fim (ou pulo) da entrada da consulta: estado final direto.
+  function fimConsulta() {
+    clearTimeout(tConsulta);
+    const ol = $("lista").querySelector(".consulta.chegando");
+    if (!ol) return;
+    ol.classList.remove("chegando");
+    ol.querySelector(".embaralhar")?.remove();
+  }
+  $("lista").addEventListener("click", fimConsulta);
 
-  $("busca").addEventListener("input", renderConsulta);
-  $("filtro-status").addEventListener("change", renderConsulta);
+  $("busca").addEventListener("input", () => renderConsulta());
+  $("filtro-status").addEventListener("change", () => renderConsulta());
 
   // ---------- abas ----------
   const abas = [...document.querySelectorAll('.abas [role="tab"]')];
@@ -369,7 +388,7 @@
       b.tabIndex = ativa ? 0 : -1;
       $(b.getAttribute("aria-controls")).hidden = !ativa;
     }
-    if (aba.id === "aba-consulta") renderConsulta();
+    if (aba.id === "aba-consulta") renderConsulta(!semMovimento());
   }
   document.querySelector(".abas").addEventListener("click", (ev) => {
     const aba = ev.target.closest('[role="tab"]');

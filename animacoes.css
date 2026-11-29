@@ -57,6 +57,7 @@
 :root {
   --t-distribuir: 200ms;
   --t-virar: 600ms;
+  --t-embaralhar: 1100ms; /* o baralho embaralha antes de as cartas saírem */
 }
 
 /* ---------- cartão 3D ---------- */
@@ -88,8 +89,8 @@
 
 /* ---------- distribuir e virar ---------- */
 .cartas.entrando .carta {
-  --inicio-voo: calc(var(--i, 0) * var(--t-distribuir));
-  --inicio-virar: calc(4 * var(--t-distribuir) + var(--i, 0) * var(--t-virar));
+  --inicio-voo: calc(var(--t-embaralhar) + var(--i, 0) * var(--t-distribuir));
+  --inicio-virar: calc(var(--t-embaralhar) + 4 * var(--t-distribuir) + var(--i, 0) * var(--t-virar));
 }
 .carta.trocando {
   --inicio-voo: 0ms;
@@ -110,7 +111,7 @@
 
 /* O baralho fica acima da carta do meio: cada carta parte de lá (--gap-cartas = gap de .cartas, em style.css). */
 @keyframes qamar-chegar {
-  from { opacity: 0; transform: translate(calc((1 - var(--i, 1)) * (100% + var(--gap-cartas, 8px))), -45%) rotate(-7deg) scale(.86); }
+  from { opacity: 0; transform: translate(calc((1 - var(--i, 1)) * (100% + var(--gap-cartas, 8px))), -8%) rotate(-7deg) scale(.9); }
   50% { opacity: 1; }
   to { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
 }
@@ -189,7 +190,7 @@
 /* ---------- blocos fora das cartas: só no fim do ritual (4·D + 3·V) ----------
    visibility entra junto: o botão de .nenhuma não recebe foco enquanto invisível. */
 .cartas.entrando ~ .vazio, .cartas.entrando ~ .nenhuma {
-  animation: qamar-aparecer calc(.4 * var(--t-virar)) ease-out calc(4 * var(--t-distribuir) + 3 * var(--t-virar)) both;
+  animation: qamar-aparecer calc(.4 * var(--t-virar)) ease-out calc(var(--t-embaralhar) + 4 * var(--t-distribuir) + 3 * var(--t-virar)) both;
 }
 @keyframes qamar-aparecer {
   from { opacity: 0; visibility: hidden; }
@@ -289,4 +290,134 @@
 @media (prefers-reduced-motion: reduce) {
   .cartas.resolvida.escolhendo .carta.escolhida .arte { animation: none; }
   .cartas.resolvida.tem-verso .escolhida .carta-3d { transition: none; }
+}
+
+/* ---------- embaralhar ----------
+   Um monte de 5 cartas de verso, sobre a posição da carta do meio. Embaralha por
+   --t-embaralhar; depois as cartas saem dele (qamar-chegar) e o monte some.
+   app.js põe <li class="embaralhar"> como primeiro filho do <ol> e o remove no fim ou ao pular. */
+.cartas, .consulta { position: relative; }
+.embaralhar {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 50%;
+  width: calc((100% - 2 * var(--gap-cartas, 8px)) / 3);
+  aspect-ratio: 2 / 3;
+  margin-left: calc((100% - 2 * var(--gap-cartas, 8px)) / -6);
+  list-style: none;
+  pointer-events: none;
+  transform: translateY(-8%);
+  animation: emb-sumir calc(var(--t-embaralhar) + 4 * var(--t-distribuir)) linear both;
+}
+.livre .embaralhar { top: 31px; } /* abaixo dos rótulos Passado, Presente, Futuro */
+.embaralhar span {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border: 1px solid var(--prata-velha);
+  border-radius: 5% / 3.34%;
+  background: linear-gradient(160deg, var(--bordo), var(--bordo-escuro));
+  box-shadow: inset 0 0 0 3px var(--bordo-escuro), inset 0 0 0 4px rgba(196, 191, 177, .45), 0 2px 6px rgba(0, 0, 0, .5);
+  animation: emb-esq var(--t-embaralhar) cubic-bezier(.45, 0, .3, 1) both;
+}
+.embaralhar span svg { display: block; width: 100%; height: 100%; }
+.embaralhar span:nth-child(even) { animation-name: emb-dir; }
+.embaralhar span:nth-child(2) { animation-delay: 40ms; }
+.embaralhar span:nth-child(3) { animation-delay: 80ms; }
+.embaralhar span:nth-child(4) { animation-delay: 120ms; }
+.embaralhar span:nth-child(5) { animation-delay: 0ms; }
+/* Dois cortes: metade do monte vai para cada lado e volta, intercalando. */
+@keyframes emb-esq {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  22% { transform: translate(-62%, -4%) rotate(-9deg); }
+  44% { transform: translate(0, 2%) rotate(0deg); }
+  66% { transform: translate(-54%, -3%) rotate(-7deg); }
+  88% { transform: translate(0, 0) rotate(0deg); }
+}
+@keyframes emb-dir {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  22% { transform: translate(62%, -4%) rotate(9deg); }
+  44% { transform: translate(0, -2%) rotate(0deg); }
+  66% { transform: translate(54%, -3%) rotate(7deg); }
+  88% { transform: translate(0, 0) rotate(0deg); }
+}
+@keyframes emb-sumir {
+  0%, 82% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* Consulta: o monte fica no alto da lista e os itens são distribuídos um a um. */
+.consulta .embaralhar {
+  top: 6px;
+  width: 84px;
+  margin-left: -42px;
+  transform: none;
+  animation-duration: calc(var(--t-embaralhar) + 400ms);
+}
+.consulta.chegando .item {
+  animation: item-chegar 380ms cubic-bezier(.2, .7, .2, 1) calc(var(--t-embaralhar) + var(--i, 0) * 60ms) both;
+}
+@keyframes item-chegar {
+  from { opacity: 0; transform: translateY(-28px) scale(.94) rotate(-1.5deg); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- magia nas cartas da tiragem ----------
+   <span class="magia"> dentro de .arte (app.js, só na tiragem mágica): uma aura que
+   pulsa atrás da carta e centelhas que sobem. Só opacity e transform. */
+.magia { position: absolute; inset: 0; pointer-events: none; }
+.magia::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -4px; /* px, não %: a caixa não pode passar da margem da página (12px), nem na carta em tela cheia */
+  border-radius: 10%;
+  background: linear-gradient(160deg, #aee9f5, #8fd0e8 45%, #c9a7e8);
+  filter: blur(13px);
+  opacity: .6;
+  animation: magia-aura 3.2s ease-in-out infinite;
+}
+.magia::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  inset: -6px;
+  background:
+    radial-gradient(circle at 6% 80%, #fff 0 1.6px, transparent 2.6px),
+    radial-gradient(circle at 95% 66%, #d8f6fb 0 1.8px, transparent 2.9px),
+    radial-gradient(circle at 3% 36%, #fff 0 1.3px, transparent 2.2px),
+    radial-gradient(circle at 97% 24%, #efe3ff 0 1.6px, transparent 2.6px),
+    radial-gradient(circle at 36% 98%, #d8f6fb 0 1.5px, transparent 2.4px),
+    radial-gradient(circle at 72% 2%, #fff 0 1.5px, transparent 2.4px),
+    radial-gradient(circle at 18% 4%, #efe3ff 0 1.2px, transparent 2px),
+    radial-gradient(circle at 84% 97%, #fff 0 1.3px, transparent 2.2px);
+  opacity: 0;
+  animation: magia-centelhas 2.6s ease-in-out infinite;
+}
+.carta:nth-child(odd) .magia::before { animation-delay: -1.1s; }
+.carta:nth-child(odd) .magia::after { animation-delay: -1.3s; }
+@keyframes magia-aura {
+  0%, 100% { opacity: .4; transform: scale(.97); }
+  50% { opacity: .85; transform: scale(1.025); }
+}
+@keyframes magia-centelhas {
+  0% { opacity: 0; transform: translateY(6%) scale(.96); }
+  35% { opacity: .95; }
+  100% { opacity: 0; transform: translateY(-9%) scale(1.015); }
+}
+/* A magia só aparece depois que a carta vira. */
+:is(.cartas.entrando .carta, .carta.trocando) .magia {
+  animation: qamar-surgir calc(.5 * var(--t-virar)) ease-out calc(var(--inicio-virar) + var(--t-virar)) both;
+}
+/* A escolhida concentra a magia; as outras duas a perdem. */
+.carta.escolhida .magia::before { inset: -5px; opacity: .8; animation-duration: 2.2s; }
+.carta.escolhida .magia::after { animation-duration: 1.9s; }
+.carta.esmaecida .magia { display: none; }
+.carta.virada .magia::after { display: none; } /* não cobre o texto do verso */
+
+@media (prefers-reduced-motion: reduce) {
+  .embaralhar { display: none; }
+  .consulta.chegando .item { animation: none; }
+  .magia::after { display: none; }
 }
