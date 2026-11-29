@@ -19,7 +19,7 @@
     table { width: 100%; border-collapse: collapse; }
     th { text-align: left; font-weight: 600; border-bottom: 1px solid #8f8a7c; }
     td, th { padding: 1px 6px 1px 0; vertical-align: top; }
-    tr:nth-child(even) td { background: rgba(31, 27, 22, .05); }
+    .linha:nth-child(4n+3) td { background: rgba(31, 27, 22, .05); }
     td:first-child { width: 2em; color: #4a4339; }
     .proprio { font-style: italic; }
     .efeitos p { margin: 0 0 6px; }
@@ -30,14 +30,40 @@
     .decisoes details > div { margin: 4px 0 8px; padding: 8px 10px; border-left: 3px solid #7a2233; background: rgba(31, 27, 22, .06); }
     .decisoes details p { margin: 0 0 4px; }
     .decisoes details ul { columns: 2; column-gap: 22px; margin-bottom: 6px; }
+    .linha { cursor: pointer; }
+    .linha:hover td { background: rgba(122, 34, 51, .12); }
+    .linha:focus-visible { outline: 2px solid #7a2233; outline-offset: -2px; }
+    /* A carta surge por cima da folha. Só na tela: o PDF não tem este recurso. */
+    #carta { width: min(92vw, 520px); max-height: 92vh; margin: auto; padding: 18px 18px 14px; border: 0; border-radius: 10px; background: #ece3cc; color: #1f1b16; overflow-y: auto; box-shadow: 0 12px 40px rgba(0, 0, 0, .55), inset 0 0 0 1px #d6c9a8, inset 0 0 0 5px #ece3cc, inset 0 0 0 6px #8f8a7c; }
+    #carta::backdrop { background: rgba(13, 43, 48, .82); }
+    #carta[open] { animation: surge-fundo 220ms ease-out both; }
+    #carta[open] .arte-grande { animation: surge-carta 420ms cubic-bezier(.2, .7, .2, 1.15) both; }
+    #carta .arte-grande { width: min(56%, 210px); margin: 0 auto 12px; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .45)); }
+    #carta svg { display: block; width: 100%; height: auto; }
+    #carta h2 { margin: 0 0 10px; padding: 0; border: 0; font-size: 1.35em; font-weight: 400; font-style: italic; letter-spacing: 0; text-transform: none; text-align: center; color: #1f1b16; }
+    #carta h3 { margin: 10px 0 2px; font-size: 1.02em; }
+    #carta p { margin: 0 0 4px; }
+    #carta .dados { color: #4a4339; font-size: .92em; }
+    #carta button { display: block; margin: 14px auto 0; }
+    @keyframes surge-fundo { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes surge-carta { from { opacity: 0; transform: translateY(40px) scale(.55) rotate(-6deg); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) { #carta[open], #carta[open] .arte-grande { animation: none; } }
+    .sv-papel { fill: #ece3cc; }
+    .sv-trama { stroke: #1f1b16; stroke-opacity: .05; stroke-width: .6; }
+    .sv-moldura { fill: none; stroke: #8f8a7c; }
+    .sv-moldura path { fill: #8f8a7c; }
+    .sv-moldura path:first-of-type { fill: none; }
+    .sv-num { font-family: inherit; font-size: 15px; letter-spacing: 1px; fill: #1f1b16; }
+    .sv-glifo { fill: none; stroke: #123a40; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+    .sv-glifo .f { fill: #123a40; }
     .rodape { margin-top: 10px; color: #4a4339; font-size: .9em; }
     .erro { padding: 10px; border-left: 4px solid #b88a3c; background: rgba(184, 138, 60, .2); }
     button { margin: 0 0 14px; padding: 8px 14px; border: 1px solid #7a2233; border-radius: 6px; background: #7a2233; color: #fff; font: inherit; cursor: pointer; }
     @media (max-width: 600px) { .duas, .termos { grid-template-columns: 1fr; } .decisoes details ul { columns: 1; } }
     @media print {
-      body { padding: 0; background: #fff; font-size: 7.6pt; line-height: 1.24; }
+      body { padding: 0; background: #fff; font-size: 7.4pt; line-height: 1.24; }
       main { max-width: none; }
-      button, .so-tela, .decisoes details > div { display: none; }
+      button, .so-tela, .decisoes details > div, #carta { display: none; }
       .decisoes summary { list-style: none; }
       .decisoes summary::-webkit-details-marker { display: none; }
       .duas { grid-template-columns: 1fr 1fr; }
@@ -72,6 +98,7 @@
         <li>Qamar escolhe 1 carta. O efeito do lado visível começa.</li>
         <li>As outras 2 cartas não têm efeito.</li>
         <li>Todas as criaturas na cena percebem a tiragem.</li>
+        <li>Só Qamar usa o baralho. Com outro personagem, o baralho não tem efeito.</li>
       </ol>
       <p class="nota"><strong>Leitura livre:</strong> Qamar tira 3 cartas sem gastar carga. A leitura livre não tem efeito mecânico. Use a leitura livre para interpretar a cena.</p>
     </section>
@@ -96,10 +123,11 @@
     <li><details><summary>Sem componentes, Qamar não paga materiais com custo. Exemplo: a pérola de 100 po de <em>Identificação</em>. Decida se aceita.</summary><div id="d2"></div></details></li>
     <li><details><summary><span id="n-truques">9</span> lados são truques. Sugestão: depois de escolher um truque, Qamar repete o truque sem gastar carga até o fim da cena.</summary><div id="d3"></div></details></li>
     <li><details><summary><em>Presságio</em> guarda 1 resultado de d20. Decida se um 20 guardado é acerto crítico.</summary><div id="d4"></div></details></li>
-    <li><details><summary>Decida a raridade do item. Decida se o item exige sintonização. Ninguém conferiu estes 2 pontos, porque as regras estão no Guia do Mestre.</summary><div id="d5"></div></details></li>
+    <li><details><summary>Decida a raridade do item. Ninguém conferiu este ponto, porque a regra está no Guia do Mestre.</summary><div id="d5"></div></details></li>
   </ol>
 
   <h2>As 22 cartas</h2>
+  <p class="nota so-tela">Toque em uma carta. A carta surge com a arte e o texto completo dos 2 lados.</p>
   <div id="tabela"></div>
 
   <h2>Efeitos próprios: texto completo</h2>
@@ -107,9 +135,11 @@
 
   <p class="rodape">Os números de página são do Livro do Jogador em português. O texto completo de cada magia está na aba Consulta do app: taro-de-qamar.vercel.app</p>
 </main>
+<dialog id="carta" aria-labelledby="carta-nome"></dialog>
 
 <script src="cartas.js"></script>
 <script src="logic.js"></script>
+<script src="arte.js"></script>
 <script>
   (function () {
     "use strict";
@@ -121,9 +151,18 @@
       if (!l || !window.Tarot.ladoDefinido(l)) return "sem efeito definido";
       return l.tipo === "magia" ? esc(l.magia) + " (p. " + esc(l.pagina) + ")" : '<span class="proprio">' + esc(nomeProprio(l)) + "</span> (próprio)";
     };
+    var CENAS = { combate: "Combate", investigacao: "Investigação", social: "Social", exploracao: "Exploração" };
+    var ladoCompleto = function (titulo, l) {
+      if (!l || !window.Tarot.ladoDefinido(l)) return "<div><h3>" + titulo + "</h3><p>Sem efeito definido.</p></div>";
+      var fonte = l.tipo === "magia" ? "<em>" + esc(l.magia) + "</em> (p. " + esc(l.pagina) + ")" : "<em>" + esc(nomeProprio(l)) + "</em> (efeito próprio)";
+      var cenas = (l.cenas || []).map(function (x) { return CENAS[x] || x; }).join(", ");
+      return "<div><h3>" + titulo + ": " + fonte + "</h3>" +
+        '<p class="dados">Alcance: ' + esc(l.alcance) + ". Duração: " + esc(l.duracao) + ". Concentração: " + (l.concentracao ? "sim" : "não") + ". Cenas: " + esc(cenas) + ".</p>" +
+        "<p>" + window.Tarot.destacar(esc(l.efeito)) + "</p></div>";
+    };
     var linhas = "", blocos = "";
     cartas.forEach(function (c) {
-      linhas += "<tr><td>" + esc(c.numero) + "</td><td>" + esc(c.nome) + "</td><td>" + cel(c.normal) + "</td><td>" + cel(c.invertida) + "</td></tr>";
+      linhas += '<tr class="linha" tabindex="0" role="button" aria-haspopup="dialog" data-i="' + cartas.indexOf(c) + '"><td>' + esc(c.numero) + "</td><td>" + esc(c.nome) + "</td><td>" + cel(c.normal) + "</td><td>" + cel(c.invertida) + "</td></tr>";
       [["normal", c.normal], ["invertida", c.invertida]].forEach(function (p) {
         var l = p[1];
         if (l && l.tipo === "proprio" && window.Tarot.ladoDefinido(l)) {
@@ -187,11 +226,32 @@
 
     poe("d5",
       par("Cartas:", "a decisão vale para o item inteiro.") +
-      par("Exemplo:", "com sintonização, só Qamar usa o baralho.") +
-      par("Contraexemplo:", "sem sintonização, outro personagem com o baralho faz a tiragem.") +
-      par("Atenção:", "a regra de sintonização está no Guia do Mestre. Ninguém conferiu esta regra."));
+      par("Exemplo:", "a raridade define o valor do item e o nível em que um personagem costuma receber o item.") +
+      par("Contraexemplo:", "a raridade não muda as cargas, os efeitos nem a CD. Nesta sessão, só Qamar usa o baralho."));
 
     tab.innerHTML = "<table><thead><tr><th>Nº</th><th>Carta</th><th>Lado normal</th><th>Lado invertido</th></tr></thead><tbody>" + linhas + "</tbody></table>";
+    var dlg = document.getElementById("carta");
+    var surge = function (tr) {
+      var c = cartas[Number(tr.getAttribute("data-i"))];
+      if (!c) return;
+      dlg.innerHTML = '<h2 id="carta-nome">' + esc(c.numero) + " · " + esc(c.nome) + "</h2>" +
+        '<div class="arte-grande">' + (typeof window.svgCarta === "function" ? window.svgCarta(c, "normal") : "") + "</div>" +
+        ladoCompleto("Lado normal", c.normal) + ladoCompleto("Lado invertido", c.invertida) +
+        '<button type="button" data-fechar>Fechar</button>';
+      if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", "");
+      dlg.scrollTop = 0;
+    };
+    var fecha = function () { if (typeof dlg.close === "function") dlg.close(); else dlg.removeAttribute("open"); };
+    tab.addEventListener("click", function (e) { var tr = e.target.closest(".linha"); if (tr) surge(tr); });
+    tab.addEventListener("keydown", function (e) {
+      if ((e.key === "Enter" || e.key === " ") && e.target.classList.contains("linha")) { e.preventDefault(); surge(e.target); }
+    });
+    // Fecha no botão ou num toque fora da carta (o padding da carta não conta como fora).
+    dlg.addEventListener("click", function (e) {
+      if (e.target.closest("[data-fechar]")) return fecha();
+      var r = dlg.getBoundingClientRect();
+      if (e.target === dlg && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) fecha();
+    });
     prop.innerHTML = blocos || "<p>Nenhum.</p>";
   })();
 </script>
