@@ -5,7 +5,7 @@ Todas em `status: "rascunho"`. Páginas impressas do Livro do Jogador em portugu
 **Critérios**
 - **Dupla utilidade (meta, não exigência):** a maior parte dos lados serve em 2 ou mais das 4 cenas (combate, investigação, social, exploração). Cada lado declara 1 ou mais em `cenas`; a orientação não define a cena. Cada arcano tem ao menos um lado útil em combate.
 - **Trapacear o Destino:** Qamar escolhe 1 de 3 e ainda pode trocar 1 carta por tiragem. Com o item mais confiável, ficaram de fora *Sono*, *Leque Cromático* e *Convocar Familiar*, e saíram *Raio Guiador* e *Infligir Ferimentos*.
-- Teto em truque e 1º círculo, com a CD 13 e o ataque +5 de Qamar. Nenhuma magia repetida, nenhuma das 6 que ele conhece, nenhuma de reação, sem *Falar com Plantas*.
+- Teto em truque e 1º círculo, com a CD 12 e o ataque +4 de Qamar. Nenhuma magia repetida, nenhuma das 6 que ele conhece, nenhuma de reação, sem *Falar com Plantas*.
 - Ação bônus, ritual ou 1 minuto saem com a ação do Tarô, e o texto diz isso.
 - Desde 2026-11-29, 40 magias do livro e 4 efeitos próprios (Véu da Lua, Olhar da Lua, Presságio, Pavor do Fim), com prioridade para ilusão e encantamento (coerência com o Trapaceiro Arcano). Cinco lados de encantamento de 1º círculo servem só em combate (Bênção, Perdição, Duelo Compelido, Sussurros Dissonantes, Heroísmo).
 - Fora de combate, o texto de cada efeito diz em uma frase como ele ajuda.

@@ -522,7 +522,7 @@ window.CARTAS = [
       duracao: "Instantânea",
       concentracao: false,
       cenas: ["combate", "investigacao"],
-      efeito: "Conjura *Curar Ferimentos*: uma criatura tocada recupera 1d8 + 3 pontos de vida (3 é o modificador de Inteligência de Qamar). Não afeta mortos-vivos nem constructos. Fora de combate: reergue uma testemunha moribunda para que conte o que viu.",
+      efeito: "Conjura *Curar Ferimentos*: uma criatura tocada recupera 1d8 + 2 pontos de vida (2 é o modificador de Inteligência de Qamar). Não afeta mortos-vivos nem constructos. Fora de combate: reergue uma testemunha moribunda para que conte o que viu.",
     },
   },
   {
@@ -630,7 +630,7 @@ window.CARTAS = [
       duracao: "Concentração, até 1 minuto",
       concentracao: true,
       cenas: ["combate"],
-      efeito: "Conjura *Heroísmo*: uma criatura voluntária tocada é imbuída de bravura. Até a magia acabar, fica imune a amedrontada e ganha 3 pontos de vida temporários no início de cada turno dela (3 é o modificador de Inteligência de Qamar). Quando a magia acaba, o alvo perde os pontos de vida temporários que ela deu.",
+      efeito: "Conjura *Heroísmo*: uma criatura voluntária tocada é imbuída de bravura. Até a magia acabar, fica imune a amedrontada e ganha 2 pontos de vida temporários no início de cada turno dela (2 é o modificador de Inteligência de Qamar). Quando a magia acaba, o alvo perde os pontos de vida temporários que ela deu.",
     },
   },
 ];
