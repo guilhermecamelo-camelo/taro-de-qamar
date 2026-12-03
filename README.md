@@ -70,7 +70,7 @@ Os testes cobrem a lógica (sorteio, cargas, estado salvo) e validam o formato d
 - Sem carga, não há tiragem mágica.
 - Leitura livre: mesmas 3 cartas e mesma sequência de orientação, sem gastar carga e sem efeito mecânico. As posições são Passado, Presente e Futuro.
 - O app abre com o baralho fechado. Para a tiragem mágica, segure o baralho até o anel de luar fechar (~0,7 s): esse gesto é a confirmação da carga. Soltar antes cancela sem gastar nada. Pelo teclado (Enter ou Espaço no baralho), o app pede confirmação ("Gastar 1 carga?"). Recuperar as cargas também pede confirmação.
-- "Ver tiragem anterior" mostra a última tiragem; "Fechar o baralho" volta ao baralho. Uma tiragem pendente (sem carta escolhida) abre direto na mesa.
+- "Ver tiragem anterior" mostra a última tiragem; "Fechar o baralho" volta ao baralho. O app sempre abre no baralho fechado. Com uma tiragem pendente (sem carta escolhida), o baralho mostra "Ver tiragem em aberto" e não deixa tirar de novo antes da escolha.
 - A tiragem tem um ritual de virada (~2 s): as cartas saem de verso e são viradas uma a uma. Um toque pula.
 - Efeitos são magias do Livro do Jogador (até 1º círculo) ou efeitos próprios do mesmo tamanho. Sem componentes. CD e ataque seguem os de Qamar.
 
