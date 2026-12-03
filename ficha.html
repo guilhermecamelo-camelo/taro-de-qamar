@@ -99,6 +99,26 @@ ul.lista li{margin:5px 0}
 .tippy-box[data-theme~=qamar][data-placement^=top]>.tippy-arrow::before{border-top-color:var(--bordo)}
 .tippy-box[data-theme~=qamar][data-placement^=bottom]>.tippy-arrow::before{border-bottom-color:var(--bordo)}
 .toque{font-size:14px;color:var(--mut);margin:6px 0 0}
+/* tema noturno/diurno: data-theme no :root, lembrado por aparelho */
+.topo>div{flex:1}
+.tema{flex:none;align-self:flex-start;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 12px;border:1px solid var(--fio);border-radius:22px;background:var(--sup);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.tema-ico{width:16px;height:16px;border-radius:50%;background:var(--ink);box-shadow:none}
+.tema[data-modo=diurno] .tema-ico{width:12px;height:12px;margin:2px;box-shadow:0 0 0 3px var(--sup),0 0 0 4.5px var(--ink)}
+.tema[data-modo=noturno] .tema-ico{background:none;box-shadow:inset -5px -1px 0 0 var(--ink)}
+@media(max-width:420px){#tema-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.tema{padding:6px 13px}}
+/* mini baralho: abre o Tarô, voando até o baralho do app (View Transitions entre páginas) */
+.abre-taro{display:flex;align-items:center;gap:16px;margin-top:6px;padding:8px 14px 8px 8px;border:1px solid var(--acento);border-radius:12px;text-decoration:none;color:var(--ink);background:color-mix(in srgb,var(--bordo) 12%,transparent);max-width:360px}
+.abre-taro:active{transform:scale(.98)}
+.mini-baralho{position:relative;flex:none;width:52px;aspect-ratio:2/3;margin:6px 6px 6px 4px}
+.mini-baralho>span{position:absolute;inset:0;border-radius:4px;overflow:hidden;background:#551522;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.mini-baralho>span:nth-child(1){transform:translate(-4px,3px) rotate(-6deg)}
+.mini-baralho>span:nth-child(2){transform:translate(3px,1px) rotate(4deg)}
+.mini-baralho svg{display:block;width:100%;height:100%}
+.abre-txt b{display:block;font-size:18px}
+.abre-txt small{display:block;color:var(--mut);font-size:14px;line-height:1.3}
+@view-transition{navigation:auto}
+::view-transition-group(baralho){animation-duration:480ms;animation-timing-function:cubic-bezier(.2,.7,.2,1)}
+@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}
 section[id]{scroll-margin-top:calc(64px + env(safe-area-inset-top,0px))}
 </style>
 </head>
@@ -109,6 +129,7 @@ section[id]{scroll-margin-top:calc(64px + env(safe-area-inset-top,0px))}
     <h1>Qamar</h1>
     <p class="sub">O Cartomante das Lâminas · Humano variante · Ladino 3, Trapaceiro Arcano · Charlatão · D&amp;D 5e (2014)</p>
   </div>
+  <button type="button" class="tema" id="tema" aria-label="Mudar tema"><span class="tema-ico" aria-hidden="true"></span><span id="tema-txt">Diurno</span></button>
 </div>
 
 <nav class="atalhos" aria-label="Atalhos da seção"><div class="w" id="atalhos"></div></nav>
@@ -172,7 +193,7 @@ section[id]{scroll-margin-top:calc(64px + env(safe-area-inset-top,0px))}
       <div class="bloco ataque"><h3>Florete <span class="stat">+5 · 1d8+3</span></h3><p><span class="tag">perfurante</span><span class="tag">corpo a corpo</span><span class="tag">acuidade</span><span class="tag">furtivo</span></p><p>Para quando o inimigo já está em cima de você. Depois, Desengajar com a ação bônus.</p></div>
       <div class="bloco ataque"><h3>Carta Ígnea (Fire Bolt) <span class="stat">+4 · 1d10</span></h3><p><span class="tag">fogo</span><span class="tag">36 m</span><span class="tag">truque, ilimitado</span></p><p>A carta pega fogo no ar. Não soma Ataque Furtivo. Use quando acabarem as cartas ou o alvo estiver longe.</p></div>
       <div class="bloco ataque"><h3>Arco curto <span class="stat">+5 · 1d6+3</span></h3><p><span class="tag">perfurante</span><span class="tag">24/96 m</span><span class="tag">20 flechas</span><span class="tag">furtivo</span></p><p>Para alvos além de 18 m.</p></div>
-      <div class="bloco ataque largo"><h3>Tarô de Qamar (tiragem) <span class="stat">ação · 1 carga</span></h3><p><span class="tag">3 cargas por descanso longo</span><span class="tag">CD 12 · +4</span><span class="tag">todos veem</span><span class="tag">sem componentes</span></p><p>Troca o ataque do turno por uma tiragem: saem 3 cartas e você escolhe 1. Uma vez por tiragem, Trapacear o Destino troca uma delas. Use na 1ª rodada, contra inimigos agrupados, para salvar alguém ou quando não houver Ataque Furtivo. A ação bônus continua livre.</p><p><b>Melhores para você:</b> O Eremita (Fogo das Fadas: vantagem, logo furtivo garantido), O Diabo (Bruxaria) e A Carruagem (Marca do Caçador), que somam 1d6 em cada carta que acertar. Metade das cartas pede concentração: só uma por vez.</p><a class="b cheio" href="https://taro-de-qamar.vercel.app/">Abrir o Tarô</a></div>
+      <div class="bloco ataque largo"><h3>Tarô de Qamar (tiragem) <span class="stat">ação · 1 carga</span></h3><p><span class="tag">3 cargas por descanso longo</span><span class="tag">CD 12 · +4</span><span class="tag">todos veem</span><span class="tag">sem componentes</span></p><p>Troca o ataque do turno por uma tiragem: saem 3 cartas e você escolhe 1. Uma vez por tiragem, Trapacear o Destino troca uma delas. Use na 1ª rodada, contra inimigos agrupados, para salvar alguém ou quando não houver Ataque Furtivo. A ação bônus continua livre.</p><p><b>Melhores para você:</b> O Eremita (Fogo das Fadas: vantagem, logo furtivo garantido), O Diabo (Bruxaria) e A Carruagem (Marca do Caçador), que somam 1d6 em cada carta que acertar. Metade das cartas pede concentração: só uma por vez.</p><a class="abre-taro" href="https://taro-de-qamar.vercel.app/?de=ficha" data-rel="index.html?de=ficha"><span class="mini-baralho" aria-hidden="true"><span></span><span></span><span><svg viewBox="0 0 120 180"><defs><linearGradient id="vg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7a2233"/><stop offset="1" stop-color="#551522"/></linearGradient></defs><rect width="120" height="180" rx="8" fill="url(#vg)"/><g fill="none" stroke="#c4bfb1" stroke-opacity=".7"><rect x="6" y="6" width="108" height="168" rx="5" stroke-width="2"/><rect x="11" y="11" width="98" height="158" rx="3" stroke-width=".8"/></g><path d="M7.2 -12.5A14.4 14.4 0 1 0 7.2 12.5A12.5 12.5 0 1 1 7.2 -12.5Z" transform="translate(60 90) scale(1.6)" fill="#e6e2d6"/></svg></span></span><span class="abre-txt"><b>Abrir o Tarô</b><small class="cargas-taro">Segure o baralho no app para tirar</small></span></a></div>
     </div>
   </section>
   <section id="erros">
@@ -286,7 +307,7 @@ section[id]{scroll-margin-top:calc(64px + env(safe-area-inset-top,0px))}
     <div class="bloco">
       <p>22 Arcanos Maiores. 3 cargas, que voltam no descanso longo. Uma tiragem custa uma ação e uma carga: saem 3 cartas e você escolhe uma. Uma vez por tiragem pode Trapacear o Destino e trocar uma carta. Os efeitos usam a CD 12 e o ataque +4 de Qamar.</p>
       <p class="leg">Item homebrew: cada efeito vale depois que o mestre aprovar na folha do mestre.</p>
-      <a class="b cheio" href="https://taro-de-qamar.vercel.app/">Abrir o Tarô</a><a class="b" href="https://taro-de-qamar.vercel.app/mestre.html">Folha do mestre</a>
+      <a class="abre-taro" href="https://taro-de-qamar.vercel.app/?de=ficha" data-rel="index.html?de=ficha"><span class="mini-baralho" aria-hidden="true"><span></span><span></span><span><svg viewBox="0 0 120 180"><defs><linearGradient id="vg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7a2233"/><stop offset="1" stop-color="#551522"/></linearGradient></defs><rect width="120" height="180" rx="8" fill="url(#vg2)"/><g fill="none" stroke="#c4bfb1" stroke-opacity=".7"><rect x="6" y="6" width="108" height="168" rx="5" stroke-width="2"/><rect x="11" y="11" width="98" height="158" rx="3" stroke-width=".8"/></g><path d="M7.2 -12.5A14.4 14.4 0 1 0 7.2 12.5A12.5 12.5 0 1 1 7.2 -12.5Z" transform="translate(60 90) scale(1.6)" fill="#e6e2d6"/></svg></span></span><span class="abre-txt"><b>Abrir o Tarô</b><small class="cargas-taro">Segure o baralho no app para tirar</small></span></a><a class="b" href="https://taro-de-qamar.vercel.app/mestre.html">Folha do mestre</a>
     </div>
   </section>
 </div>
@@ -397,6 +418,21 @@ if(window.tippy){
   document.getElementById("dicaT").textContent=titulo(b);document.getElementById("dicaP").textContent=b.dataset.dica;dica.hidden=false});
  document.getElementById("dicaX").onclick=fecha;
 }
+// Tema: noturno/diurno, lembrado neste aparelho. Sem escolha salva, segue o sistema.
+const raiz=document.documentElement,bTema=document.getElementById("tema");
+const escuro=()=>raiz.dataset.theme?raiz.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;
+function pintaTema(){const n=escuro();bTema.dataset.modo=n?"noturno":"diurno";document.getElementById("tema-txt").textContent=n?"Noturno":"Diurno";bTema.setAttribute("aria-label",n?"Tema noturno. Mudar para diurno":"Tema diurno. Mudar para noturno")}
+try{const t=localStorage.getItem("qamar-tema");if(t==="dark"||t==="light")raiz.dataset.theme=t}catch(e){}
+bTema.onclick=()=>{const t=escuro()?"light":"dark";raiz.dataset.theme=t;try{localStorage.setItem("qamar-tema",t)}catch(e){}pintaTema()};
+pintaTema();
+// Mini baralho do Tarô: na Vercel (mesma pasta) abre relativo, com o voo do baralho; no artefato, o link absoluto.
+const local=/ficha\.html$/.test(location.pathname)||location.hostname==="taro-de-qamar.vercel.app";
+let cargas=null;try{const e=JSON.parse(localStorage.getItem("taro-de-qamar:estado")||"null");if(e&&Number.isInteger(e.cargas))cargas=Math.max(0,Math.min(3,e.cargas))}catch(e){}
+document.querySelectorAll(".abre-taro").forEach(a=>{
+ if(local)a.href=a.dataset.rel;
+ if(cargas!==null)a.querySelector(".cargas-taro").textContent=cargas?`${"●".repeat(cargas)}${"○".repeat(3-cargas)}  ${cargas}/3 cargas`:"Cargas esgotadas: recuperam no descanso longo";
+ a.addEventListener("click",()=>{document.querySelectorAll(".mini-baralho").forEach(m=>m.style.viewTransitionName="");a.querySelector(".mini-baralho").style.viewTransitionName="baralho"});
+});
 let s="resumo";try{const v=localStorage.getItem("qamar-secao");if(v&&ATALHOS[v])s=v}catch(e){}
 abrir(s);
 }

@@ -69,7 +69,8 @@ Os testes cobrem a lógica (sorteio, cargas, estado salvo) e validam o formato d
 - Dupla utilidade é meta do baralho (a maioria dos efeitos serve em 2 ou mais das quatro cenas: combate, investigação, social, exploração). Cada lado declara 1 ou mais no campo `cenas`, mostradas na carta, e cada arcano tem um lado de combate.
 - Sem carga, não há tiragem mágica.
 - Leitura livre: mesmas 3 cartas e mesma sequência de orientação, sem gastar carga e sem efeito mecânico. As posições são Passado, Presente e Futuro.
-- O app pede confirmação antes de gastar a carga ("Gastar 1 carga?") e antes de recuperar as cargas.
+- O app abre com o baralho fechado. Para a tiragem mágica, segure o baralho até o anel de luar fechar (~0,7 s): esse gesto é a confirmação da carga. Soltar antes cancela sem gastar nada. Pelo teclado (Enter ou Espaço no baralho), o app pede confirmação ("Gastar 1 carga?"). Recuperar as cargas também pede confirmação.
+- "Ver tiragem anterior" mostra a última tiragem; "Fechar o baralho" volta ao baralho. Uma tiragem pendente (sem carta escolhida) abre direto na mesa.
 - A tiragem tem um ritual de virada (~2 s): as cartas saem de verso e são viradas uma a uma. Um toque pula.
 - Efeitos são magias do Livro do Jogador (até 1º círculo) ou efeitos próprios do mesmo tamanho. Sem componentes. CD e ataque seguem os de Qamar.
 
@@ -80,6 +81,10 @@ As 44 manifestações (22 cartas × normal e invertida) estão sendo preenchidas
 ---
 
 Projeto homebrew, sem afiliação com a Wizards of the Coast. Dungeons & Dragons é marca da Wizards of the Coast.
+
+## Ficha de Qamar
+
+https://taro-de-qamar.vercel.app/ficha.html: a ficha de consulta do personagem (5 seções, qualquer parte em 2 toques, tema noturno/diurno). O mini baralho em Combate › Ataques e em Recursos › Tarô abre o app com o baralho fechado; nos navegadores com View Transitions (Chrome, Edge, Safari 18.2+) o baralho voa da ficha para a mesa. "← Ficha" volta.
 
 ## Folha do mestre
 
