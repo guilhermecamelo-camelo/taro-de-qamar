@@ -18,8 +18,15 @@
 
   let estado = T.carregarEstado(ler());
   // ponytail: outra aba mudou as cargas → recarrega, para duas abas não gastarem a mesma carga
-  window.addEventListener("storage", (e) => { if (e.key === KEY) { estado = T.carregarEstado(e.newValue); render(); } });
-  let vista = "magica"; // "magica" | "livre"; só de interface, não é salva
+  window.addEventListener("storage", (e) => {
+    if (e.key !== KEY) return;
+    estado = T.carregarEstado(e.newValue);
+    if (pendente()) vista = "magica"; else if (vista === "magica" && !estado.magica) vista = "baralho";
+    render();
+  });
+  // "baralho" (fechado, esperando o gesto) | "magica" (tiragem na mesa) | "livre"; só de interface, não é salva.
+  // Abre sempre no baralho fechado; tiragem pendente (sem escolha) abre direto nela.
+  let vista = "baralho";
   // O que a ação acabou de fazer: "tiragem" | "troca:<i>" | "escolha". O próximo render consome
   // e anima uma única vez; qualquer outro render (F5, storage, voltar) mostra o estado final.
   let evento = null;
@@ -39,6 +46,7 @@
   const carta = (n) => (CARTAS && CARTAS.find((c) => c && c.numero === n)) || { numero: n, nome: "Carta " + n };
   const lado = (c, ori) => (c && typeof c[ori] === "object" ? c[ori] : null);
   const pendente = () => !!estado.magica && estado.magica.escolha === null;
+  if (pendente()) vista = "magica";
   const verso = () => (typeof window.svgVerso === "function" ? window.svgVerso() : ""); // versões misturadas
   const selo = (status) =>
     `<span class="selo selo-${ROTULO_STATUS[status] ? status : "outro"}">${esc(ROTULO_STATUS[status] || status)}</span>`;
@@ -73,20 +81,23 @@
 
   function renderAcoes() {
     const bloqueado = !CARTAS;
+    const livre = `<button type="button" class="btn btn-sec" data-acao="livre"${bloqueado ? " disabled" : ""}>Leitura livre</button>`;
     let html;
     if (vista === "livre") {
       html =
         `<button type="button" class="btn btn-livre" data-acao="livre"${bloqueado ? " disabled" : ""}>Nova leitura livre</button>` +
-        `<button type="button" class="btn btn-sec" data-acao="voltar">Voltar à tiragem</button>`;
+        `<button type="button" class="btn btn-sec" data-acao="voltar">${pendente() ? "Voltar à tiragem" : "Voltar ao baralho"}</button>`;
+    } else if (vista === "baralho") {
+      const anterior = estado.magica
+        ? `<button type="button" class="btn btn-sec" data-acao="anterior">Ver tiragem anterior</button>` : "";
+      html = anterior + livre;
+    } else if (pendente()) {
+      html = livre; // com cartas na mesa, a única saída é escolher (ou encerrar, se nenhuma tem efeito)
     } else {
-      const rotulo = estado.magica && !pendente() ? "Nova tiragem" : "Tirar cartas";
-      const off = bloqueado || estado.cargas === 0 || pendente();
-      html =
-        `<button type="button" class="btn btn-magica" data-acao="tirar"${off ? " disabled" : ""}>${rotulo}</button>` +
-        `<button type="button" class="btn btn-sec" data-acao="livre"${bloqueado ? " disabled" : ""}>Leitura livre</button>`;
-      if (estado.cargas === 0 && !bloqueado) html += `<p class="esgotadas">Cargas esgotadas — recuperam no descanso longo</p>`;
+      html = `<button type="button" class="btn btn-magica" data-acao="fechar">Fechar o baralho</button>` + livre;
     }
     $("acoes").innerHTML = html;
+    $("acoes").classList.toggle("uma", !html.includes("</button><button"));
   }
 
   function htmlCarta(sorteio, i, modo, trocando) {
@@ -105,7 +116,7 @@
       if (!def) rodape = `<p class="indef">${SEM_EFEITO}</p>`;
       else rodape = htmlCenas(l);
       // No celular a carta escolhida ocupa a tela: o botão de nova tiragem se repete embaixo dela.
-      if (i === esc_ && estado.cargas > 0) rodape += `<button type="button" class="btn btn-magica nova-baixo" data-acao="tirar">Nova tiragem</button>`;
+      if (i === esc_ && estado.cargas > 0) rodape += `<button type="button" class="btn btn-magica nova-baixo" data-acao="fechar">Nova tiragem</button>`;
       if (esc_ === null) {
         if (def) rodape += `<button type="button" class="btn-escolher" data-acao="escolher" data-i="${i}" aria-label="Escolher ${nome}">Escolher</button>`;
         if (estado.magica.trocou === null) rodape += `<button type="button" class="btn-trapacear" data-acao="trapacear" data-i="${i}" aria-label="Trapacear ${nome}">Trapacear</button>`;
@@ -172,9 +183,16 @@
       return;
     }
     const m = estado.magica;
-    if (!m) {
-      mesa.innerHTML = `<div class="baralho" aria-hidden="true"><span></span><span></span><span>${verso()}</span></div>
-        <p class="vazio">${estado.cargas > 0 ? "Toque em Tirar cartas para a Tiragem dos Três." : ""}</p>`;
+    if (!m || vista === "baralho") {
+      // Baralho fechado: segurar o baralho é o gesto que gasta a carga (ver "segurar" abaixo).
+      const sem = estado.cargas === 0;
+      mesa.innerHTML = `<div class="mesa-baralho">
+        <button type="button" class="baralho${sem ? " apagado" : ""}" id="baralho" aria-describedby="baralho-dica"${sem ? ' aria-disabled="true"' : ""}>
+          <i class="anel" aria-hidden="true"></i><span></span><span></span><span>${verso()}</span>
+        </button>
+        <p class="${sem ? "esgotadas" : "vazio dica-baralho"}" id="baralho-dica">${sem
+          ? "Cargas esgotadas — recuperam no descanso longo"
+          : "Segure o baralho para a Tiragem dos Três<small>gasta 1 carga</small>"}</p></div>`;
       return;
     }
     // .escolhendo: só neste render a escolhida/esmaecidas animam (ver style.css)
@@ -218,6 +236,7 @@
     renderCargas();
     renderAcoes();
     renderMesa(ev);
+    $("tiragem").classList.toggle("fechado", !!$("mesa").querySelector(".mesa-baralho")); // secundários abaixo do baralho
     if (!ev) return;
     tIni = Date.now();
     // Reserva do animationend, pela duração total do contrato de animacoes.css (escolha: brilho 150 + 700 ms).
@@ -252,18 +271,83 @@
     }, true);
   }
 
+  // ---------- segurar o baralho ----------
+  // pointerdown começa o anel de luar (--t-segurar); soltar antes cancela sem gastar nada.
+  // Completo: clarão no baralho, e só então a carga é gasta e o ritual de sempre começa.
+  {
+    const mesa = $("mesa");
+    let seg = null;
+    const zumbir = (p) => navigator.vibrate?.(p);
+    function cancelar() {
+      if (!seg) return;
+      seg.ts.forEach(clearTimeout);
+      const { b, ini } = seg;
+      seg = null;
+      b.classList.remove("segurando");
+      b.classList.add("cancelando");
+      if (Date.now() - ini < 250) { // toque rápido: lembra o gesto
+        const d = $("baralho-dica");
+        if (d) { d.classList.remove("lembrar"); void d.offsetWidth; d.classList.add("lembrar"); }
+      }
+    }
+    async function disparar(b) {
+      b.classList.remove("segurando");
+      b.classList.add("disparou");
+      zumbir([25, 40, 60]);
+      await new Promise((r) => setTimeout(r, semMovimento() ? 0 : tempo("--t-clarao")));
+      if (!(await acoes.tirar(b, true))) { render(); focarMesa(); }
+    }
+    mesa.addEventListener("pointerdown", (e) => {
+      const b = e.target.closest(".baralho");
+      if (!b || seg || e.button > 0 || b.classList.contains("apagado") || b.classList.contains("disparou")) return;
+      if (!CARTAS || estado.cargas === 0 || pendente()) return;
+      b.setPointerCapture?.(e.pointerId);
+      b.classList.remove("cancelando");
+      b.classList.add("segurando");
+      const t = tempo("--t-segurar") || 700;
+      zumbir(8);
+      seg = { b, ini: Date.now(), ts: [
+        setTimeout(() => zumbir(8), t / 3),
+        setTimeout(() => zumbir(12), (2 * t) / 3),
+        setTimeout(() => { seg = null; disparar(b); }, t),
+      ] };
+    });
+    for (const tipo of ["pointerup", "pointercancel", "lostpointercapture"]) mesa.addEventListener(tipo, cancelar);
+    mesa.addEventListener("contextmenu", (e) => { if (e.target.closest(".baralho")) e.preventDefault(); }); // toque longo sem menu
+    // Teclado e leitor de tela (clique sem ponteiro, detail 0): o caminho de sempre, com confirmação.
+    mesa.addEventListener("click", async (e) => {
+      const b = e.target.closest(".baralho");
+      if (!b || e.detail !== 0 || b.classList.contains("apagado")) return;
+      if (!(await acoes.tirar(b))) { render(); focarMesa(); }
+    });
+  }
+
+  // Veio da ficha (?de=ficha): "← Ficha" volta pelo histórico, preservando a rolagem da ficha.
+  {
+    const v = document.querySelector(".voltar-ficha");
+    if (v && new URLSearchParams(location.search).get("de") === "ficha") {
+      v.hidden = false;
+      v.addEventListener("click", (e) => {
+        if (/ficha\.html/.test(document.referrer) && history.length > 1) { e.preventDefault(); history.back(); }
+      });
+    }
+  }
+
   // ---------- ações ----------
   // Retorno verdadeiro = nada a renderizar (ou a ação já renderizou).
   let tLendo;
   const acoes = {
-    async tirar() {
+    // O gesto de segurar o baralho já é a confirmação; teclado e leitor de tela passam pelo diálogo.
+    async tirar(el, segurou) {
       if (!CARTAS || estado.cargas === 0 || pendente()) return; // trava antes do diálogo (duplo toque)
-      if (!(await confirmar("Gastar 1 carga?", "Tirar"))) return true;
+      if (!segurou && !(await confirmar("Gastar 1 carga?", "Tirar"))) return true;
       const raw = ler(); // outra aba pode ter mudado o estado durante o diálogo; sem storage segue em memória
       if (raw !== null) estado = T.carregarEstado(raw);
       if (estado.cargas === 0 || pendente()) return;
-      if (atualizar(T.tirarMagica(estado))) evento = "tiragem"; // salvo antes de animar
+      if (atualizar(T.tirarMagica(estado))) { evento = "tiragem"; vista = "magica"; } // salvo antes de animar
     },
+    anterior() { if (estado.magica) vista = "magica"; },
+    fechar() { if (!pendente()) vista = "baralho"; },
     escolher(el) {
       if (atualizar(T.escolher(estado, Number(el.dataset.i)))) {
         evento = "escolha";
@@ -339,7 +423,7 @@
       if (atualizar(T.lerLivre(estado))) evento = "tiragem";
       vista = "livre";
     },
-    voltar() { vista = "magica"; },
+    voltar() { vista = pendente() ? "magica" : "baralho"; },
     async recuperar() {
       if (estado.cargas === T.MAX_CARGAS) return;
       if (!(await confirmar("Recuperar as 3 cargas? Use após um descanso longo.", "Recuperar"))) return true;

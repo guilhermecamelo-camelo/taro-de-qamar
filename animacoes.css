@@ -59,6 +59,8 @@
   --t-virar: 600ms;
   --t-embaralhar: 1100ms; /* o baralho embaralha antes de as cartas saírem */
   --t-alongar: 320ms; /* a carta virada se alonga para caber o texto */
+  --t-segurar: 700ms; /* segurar o baralho até o anel de luar fechar (é a confirmação da carga) */
+  --t-clarao: 320ms;  /* clarão do baralho entre o gesto completo e o embaralhar */
 }
 
 /* ---------- cartão 3D ---------- */
@@ -431,4 +433,78 @@
   .embaralhar { display: none; }
   .consulta.chegando .item { animation: none; }
   .magia::after { display: none; }
+}
+
+/* ---------- segurar o baralho ----------
+   app.js: .baralho.segurando (pointerdown) → .disparou (após --t-segurar) ou .cancelando (soltou antes).
+   O anel é um contorno em conic-gradient; @property deixa --carga transicionar. */
+@property --carga {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+.baralho .anel {
+  position: absolute;
+  inset: -9px;
+  z-index: 1;
+  padding: 3px;
+  border-radius: 12px;
+  background: conic-gradient(from 0deg, var(--prata-viva) var(--carga), rgba(196, 191, 177, .12) 0);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  filter: drop-shadow(0 0 6px var(--lua-brilho, rgba(230, 226, 214, .55)));
+  opacity: 0;
+  pointer-events: none;
+  transition: --carga 220ms ease-out, opacity 260ms ease-out;
+}
+.baralho.segurando .anel {
+  --carga: 100%;
+  opacity: 1;
+  transition: --carga var(--t-segurar) cubic-bezier(.4, 0, .9, .6), opacity 120ms ease-out;
+}
+.baralho.segurando { animation: qamar-tremor var(--t-segurar) linear both; }
+.baralho.segurando::before { animation: none; opacity: 1; transform: scale(1.12); transition: transform var(--t-segurar) ease-in; }
+.baralho.disparou { animation: qamar-clarao var(--t-clarao) ease-out both; pointer-events: none; }
+.baralho.disparou .anel { --carga: 100%; opacity: 0; transition: opacity var(--t-clarao) ease-out; }
+.dica-baralho.lembrar { animation: qamar-lembrar 520ms ease-out; }
+/* Sobe e treme cada vez mais forte: a tensão cresce até o anel fechar. */
+@keyframes qamar-tremor {
+  0%   { transform: translateY(0); }
+  15%  { transform: translate(0, -4px); }
+  30%  { transform: translate(-.5px, -4px) rotate(-.3deg); }
+  40%  { transform: translate(.6px, -4.5px) rotate(.3deg); }
+  50%  { transform: translate(-.9px, -4.5px) rotate(-.6deg); }
+  58%  { transform: translate(1px, -5px) rotate(.6deg); }
+  66%  { transform: translate(-1.4px, -5px) rotate(-.9deg); }
+  73%  { transform: translate(1.6px, -5.5px) rotate(1deg); }
+  80%  { transform: translate(-2px, -5.5px) rotate(-1.2deg); }
+  86%  { transform: translate(2px, -6px) rotate(1.3deg); }
+  92%  { transform: translate(-2.4px, -6px) rotate(-1.5deg); }
+  100% { transform: translate(0, -6px) rotate(0); }
+}
+@keyframes qamar-clarao {
+  0%   { transform: translateY(-6px) scale(1); filter: brightness(1); }
+  35%  { transform: translateY(-8px) scale(1.07); filter: brightness(1.8) drop-shadow(0 0 22px rgba(230, 226, 214, .9)); }
+  100% { transform: translateY(-4px) scale(.94); filter: brightness(1.1); opacity: .2; }
+}
+@keyframes qamar-lembrar {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-5px); }
+  45% { transform: translateX(4px); }
+  70% { transform: translateX(-2px); }
+}
+
+/* ---------- da ficha para o Tarô ----------
+   View Transitions entre páginas (mesma origem): o mini baralho da ficha e o .baralho daqui
+   têm o mesmo view-transition-name e o navegador anima um no outro. Sem suporte: navega normal. */
+@view-transition { navigation: auto; }
+.baralho { view-transition-name: baralho; }
+::view-transition-group(baralho) { animation-duration: 480ms; animation-timing-function: cubic-bezier(.2, .7, .2, 1); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 320ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+  .baralho.segurando, .baralho.disparou, .dica-baralho.lembrar { animation: none; }
+  .baralho .anel, .baralho.segurando .anel { transition: none; }
 }

@@ -103,14 +103,37 @@ body::after {
   letter-spacing: .02em;
 }
 
-/* ---------- mesa vazia: baralho ---------- */
+/* ---------- mesa: baralho fechado (é o botão da tiragem) ---------- */
+.mesa-baralho { display: flex; flex-direction: column; align-items: center; padding: 34px 0 8px; }
 .baralho {
   position: relative;
-  width: 28%;
-  max-width: 120px;
+  display: block;
+  width: 44%;
+  max-width: 200px;
   aspect-ratio: 2 / 3;
-  margin: 28px auto 24px;
+  margin: 0 auto 26px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: none;          /* segurar não rola a página */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none; /* toque longo sem menu do sistema */
+  -webkit-tap-highlight-color: transparent;
   animation: respira 4s ease-in-out infinite;
+}
+.baralho:focus-visible { outline-offset: 10px; }
+/* aura lenta: o baralho está "vivo" */
+.baralho::before {
+  content: "";
+  position: absolute;
+  inset: -22%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(230, 226, 214, .16), rgba(122, 34, 51, .14) 55%, transparent);
+  animation: aura 5s ease-in-out infinite alternate;
+  pointer-events: none;
 }
 .baralho span {
   position: absolute;
@@ -122,15 +145,24 @@ body::after {
   box-shadow: inset 0 0 0 4px var(--bordo-escuro), inset 0 0 0 5px rgba(196, 191, 177, .45), 0 3px 8px rgba(0, 0, 0, .5);
 }
 .baralho span svg { display: block; width: 100%; height: 100%; } /* verso igual ao das cartas */
-.baralho span:nth-child(1) { transform: translate(-6px, 4px) rotate(-6deg); }
-.baralho span:nth-child(2) { transform: translate(5px, 2px) rotate(4deg); }
-.baralho span:nth-child(3) { transform: rotate(-1deg); }
+.baralho span:nth-child(2) { transform: translate(-6px, 4px) rotate(-6deg); }
+.baralho span:nth-child(3) { transform: translate(5px, 2px) rotate(4deg); }
+.baralho span:nth-child(4) { transform: rotate(-1deg); }
+.baralho.apagado { cursor: default; filter: grayscale(.7) brightness(.6); animation: none; }
+.baralho.apagado::before { display: none; }
+.dica-baralho { display: flex; flex-direction: column; gap: 2px; margin: 0; font-style: italic; letter-spacing: .02em; }
+.dica-baralho small { font-style: normal; font-size: .85rem; color: var(--prata-velha); letter-spacing: .04em; }
+.mesa-baralho .esgotadas { margin: 0; }
+@keyframes aura {
+  from { opacity: .55; transform: scale(.96); }
+  to   { opacity: 1;   transform: scale(1.04); }
+}
 @keyframes respira {
   0%, 100% { transform: translateY(0); }
   50%      { transform: translateY(2px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  body::after, .baralho { animation: none !important; }
+  body::after, .baralho, .baralho::before { animation: none !important; }
   .lua, .lua circle { transition: none !important; }
 }
