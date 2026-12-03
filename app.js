@@ -21,11 +21,11 @@
   window.addEventListener("storage", (e) => {
     if (e.key !== KEY) return;
     estado = T.carregarEstado(e.newValue);
-    if (pendente()) vista = "magica"; else if (vista === "magica" && !estado.magica) vista = "baralho";
+    if (vista === "magica" && !estado.magica) vista = "baralho";
     render();
   });
   // "baralho" (fechado, esperando o gesto) | "magica" (tiragem na mesa) | "livre"; só de interface, não é salva.
-  // Abre sempre no baralho fechado; tiragem pendente (sem escolha) abre direto nela.
+  // Abre sempre no baralho fechado, inclusive com tiragem pendente (o baralho oferece "Ver tiragem em aberto").
   let vista = "baralho";
   // O que a ação acabou de fazer: "tiragem" | "troca:<i>" | "escolha". O próximo render consome
   // e anima uma única vez; qualquer outro render (F5, storage, voltar) mostra o estado final.
@@ -46,7 +46,6 @@
   const carta = (n) => (CARTAS && CARTAS.find((c) => c && c.numero === n)) || { numero: n, nome: "Carta " + n };
   const lado = (c, ori) => (c && typeof c[ori] === "object" ? c[ori] : null);
   const pendente = () => !!estado.magica && estado.magica.escolha === null;
-  if (pendente()) vista = "magica";
   const verso = () => (typeof window.svgVerso === "function" ? window.svgVerso() : ""); // versões misturadas
   const selo = (status) =>
     `<span class="selo selo-${ROTULO_STATUS[status] ? status : "outro"}">${esc(ROTULO_STATUS[status] || status)}</span>`;
@@ -88,8 +87,9 @@
         `<button type="button" class="btn btn-livre" data-acao="livre"${bloqueado ? " disabled" : ""}>Nova leitura livre</button>` +
         `<button type="button" class="btn btn-sec" data-acao="voltar">${pendente() ? "Voltar à tiragem" : "Voltar ao baralho"}</button>`;
     } else if (vista === "baralho") {
-      const anterior = estado.magica
-        ? `<button type="button" class="btn btn-sec" data-acao="anterior">Ver tiragem anterior</button>` : "";
+      const anterior = pendente()
+        ? `<button type="button" class="btn btn-magica" data-acao="anterior">Ver tiragem em aberto</button>`
+        : estado.magica ? `<button type="button" class="btn btn-sec" data-acao="anterior">Ver tiragem anterior</button>` : "";
       html = anterior + livre;
     } else if (pendente()) {
       html = livre; // com cartas na mesa, a única saída é escolher (ou encerrar, se nenhuma tem efeito)
@@ -186,12 +186,14 @@
     if (!m || vista === "baralho") {
       // Baralho fechado: segurar o baralho é o gesto que gasta a carga (ver "segurar" abaixo).
       const sem = estado.cargas === 0;
+      const aberta = !!m && m.escolha === null; // tiragem pendente: escolher antes de tirar de novo
       mesa.innerHTML = `<div class="mesa-baralho">
         <button type="button" class="baralho${sem ? " apagado" : ""}" id="baralho" aria-describedby="baralho-dica"${sem ? ' aria-disabled="true"' : ""}>
           <i class="anel" aria-hidden="true"></i><span></span><span></span><span>${verso()}</span>
         </button>
-        <p class="${sem ? "esgotadas" : "vazio dica-baralho"}" id="baralho-dica">${sem
-          ? "Cargas esgotadas — recuperam no descanso longo"
+        <p class="${sem && !aberta ? "esgotadas" : "vazio dica-baralho"}" id="baralho-dica">${aberta
+          ? "Há uma tiragem em aberto<small>escolha uma das três cartas antes de tirar de novo</small>"
+          : sem ? "Cargas esgotadas — recuperam no descanso longo"
           : "Segure o baralho para a Tiragem dos Três<small>gasta 1 carga</small>"}</p></div>`;
       return;
     }
@@ -317,10 +319,23 @@
     // Teclado e leitor de tela (clique sem ponteiro, detail 0): o caminho de sempre, com confirmação.
     mesa.addEventListener("click", async (e) => {
       const b = e.target.closest(".baralho");
-      if (!b || e.detail !== 0 || b.classList.contains("apagado")) return;
+      if (!b) return;
+      if (pendente()) { vista = "magica"; render(); focarMesa(); return; } // tocar o baralho leva à tiragem em aberto
+      if (e.detail !== 0 || b.classList.contains("apagado")) return;
       if (!(await acoes.tirar(b))) { render(); focarMesa(); }
     });
   }
+
+  // Página restaurada da memória do navegador (voltar/avançar, aba reaberta): volta ao baralho fechado.
+  window.addEventListener("pageshow", (e) => {
+    if (!e.persisted) return;
+    limparAnim();
+    vista = "baralho";
+    const raw = ler();
+    if (raw !== null) estado = T.carregarEstado(raw);
+    render();
+    window.scrollTo(0, 0);
+  });
 
   // Veio da ficha (?de=ficha): "← Ficha" volta pelo histórico, preservando a rolagem da ficha.
   {
