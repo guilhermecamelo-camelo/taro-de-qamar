@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#0d2b30">
+<title>Ficha de Qamar</title>
+<style>
+/* VOICE everyday: ficha de consulta para a mesa, clara como uma carta de referência
+   IDEA um baralho de tarô: cada atributo é um arcano, cada seção é uma carta que se consulta
+   PICTURE seis cartas de atributo em papel com numeral romano e modificador grande
+   COLOUR noite petróleo (mesmo do app do Tarô), papel, prata, bordô como acento
+   TYPE serifa do sistema (Iowan/Palatino), itálico nos títulos
+   LAYOUT barra de 5 seções fixa embaixo; atalhos da seção fixos no topo; qualquer parte em 2 toques */
+:root{color-scheme:light dark;
+--bg:light-dark(#efe7d3,#0d2b30);
+--sup:light-dark(#f8f3e6,#123a40);
+--ink:light-dark(#1f1b16,#e6e2d6);
+--mut:light-dark(#4a4339,#c4bfb1);
+--fio:light-dark(#b9ad90,#3d6168);
+--papel:#ece3cc;--tinta:#1f1b16;--prata:#8f8a7c;--bordo:#7a2233;
+--acento:light-dark(#7a2233,#e08a9b);
+--pet:light-dark(#16434a,#9fc7cc);
+--serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua","Noto Serif",Georgia,serif}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--serif);overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+.w{max-width:1040px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+a{color:var(--acento)}
+:focus-visible{outline:3px solid var(--acento);outline-offset:2px}
+h1{margin:0;font-size:clamp(34px,7vw,48px);line-height:1.05;font-weight:400;font-style:italic}
+h2{margin:26px 0 10px;font-size:24px;line-height:1.2;font-weight:400;font-style:italic;color:var(--pet)}
+h3{margin:0 0 4px;font-size:18px}
+p{margin:0 0 10px}
+.topo{display:flex;gap:14px;align-items:center;padding-top:calc(18px + env(safe-area-inset-top,0px));padding-bottom:4px}
+.lua{flex:none;width:40px;height:40px;border-radius:50%;box-shadow:inset -12px -2px 0 0 var(--ink);transform:rotate(-20deg)}
+.sub{color:var(--mut);font-size:15px;margin:2px 0 0}
+.atalhos{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--fio);padding-top:env(safe-area-inset-top,0px)}
+.atalhos .w{display:flex;gap:6px;overflow-x:auto;padding-block:8px;scrollbar-width:none}
+.atalhos a{flex:none;display:flex;align-items:center;text-decoration:none;color:var(--ink);border:1px solid var(--fio);background:var(--sup);border-radius:20px;padding:6px 14px;min-height:40px;font-size:15px;white-space:nowrap}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:9;background:var(--papel);color:var(--tinta);box-shadow:0 -4px 18px rgba(0,0,0,.3);padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+.nav div{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.nav button{border:0;background:none;color:#4a4339;font:inherit;font-size:13px;line-height:1.2;padding:8px 2px 10px;min-height:60px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;border-top:3px solid transparent}
+.nav button span{font-size:19px;line-height:1;letter-spacing:1px}
+.nav button[aria-current=true]{color:var(--bordo);border-top-color:var(--bordo);font-style:italic}
+.cartas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0 4px}
+@media(min-width:760px){.cartas{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.carta{aspect-ratio:2/3;max-height:200px;border-radius:10px;background:var(--papel);color:var(--tinta);padding:10px 6px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;box-shadow:inset 0 0 0 1px #d6c9a8,inset 0 0 0 5px var(--papel),inset 0 0 0 6px var(--prata),0 4px 12px rgba(0,0,0,.25)}
+.carta.forte{box-shadow:inset 0 0 0 1px #d6c9a8,inset 0 0 0 5px var(--papel),inset 0 0 0 6px var(--bordo),0 4px 12px rgba(0,0,0,.25)}
+.carta .num{font-size:13px;letter-spacing:2px;color:#4a4339}
+.carta .mod{font-size:clamp(30px,8vw,40px);line-height:1}
+.carta .val{font-size:13px;color:#4a4339}
+.carta .nome{font-size:15px;font-style:italic;color:var(--bordo)}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:10px;margin:16px 0 0}
+.n{border-left:3px solid var(--acento);padding:2px 10px}
+.n b{display:block;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
+.n small{display:block;color:var(--mut);font-size:14px;line-height:1.3}
+.duas{display:grid;gap:0 28px}
+@media(min-width:820px){.duas{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.bloco{background:var(--sup);border:1px solid var(--fio);border-radius:10px;padding:14px 16px;margin-bottom:12px}
+.passos{list-style:none;padding:0;margin:0;counter-reset:p}
+.passos li{position:relative;padding:10px 0 10px 46px;border-bottom:1px solid var(--fio)}
+.passos li:last-child{border:0}
+.passos li::before{counter-increment:p;content:counter(p);position:absolute;left:0;top:10px;width:32px;height:32px;border-radius:50%;background:var(--acento);color:var(--bg);display:grid;place-items:center;font-size:16px}
+.tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:20px;border:1px solid var(--fio);color:var(--mut);margin:0 4px 4px 0;white-space:nowrap}
+.ataque h3{display:flex;justify-content:space-between;gap:4px 10px;flex-wrap:wrap}
+.ataque .stat{font-variant-numeric:tabular-nums;color:var(--acento);font-weight:400;white-space:nowrap}
+.tab{width:100%;border-collapse:collapse;font-size:16px}
+.tab td{padding:9px 2px;border-bottom:1px solid var(--fio)}
+.tab td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tab .at{color:var(--mut);font-size:14px}
+.p{color:var(--acento)}
+.tab tr.pro td:first-child{font-weight:600}
+.colunas{display:grid;gap:0 28px}
+@media(min-width:620px){.colunas{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.leg{font-size:14px;color:var(--mut)}
+.meta{font-size:14px;color:var(--mut);margin-bottom:6px}
+ul.lista{padding-left:1.2em;margin:0}
+ul.lista li{margin:5px 0}
+.mud s{color:var(--mut)}
+.hist p{max-width:68ch}
+.citacao{font-style:italic;color:var(--mut);border-left:3px solid var(--acento);padding-left:12px}
+.b{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--acento);color:var(--acento);text-decoration:none;margin:4px 8px 0 0}
+.b.cheio{background:var(--bordo);border-color:var(--bordo);color:#fff}
+section[id]{scroll-margin-top:calc(64px + env(safe-area-inset-top,0px))}
+</style>
+</head>
+<body>
+<div class="w topo">
+  <span class="lua" aria-hidden="true"></span>
+  <div>
+    <h1>Qamar</h1>
+    <p class="sub">O Cartomante das Lâminas · Humano variante · Ladino 3, Trapaceiro Arcano · Charlatão · D&amp;D 5e (2014)</p>
+  </div>
+</div>
+
+<nav class="atalhos" aria-label="Atalhos da seção"><div class="w" id="atalhos"></div></nav>
+
+<main class="w">
+
+<div data-sec="resumo">
+  <section id="atributos">
+    <div class="cartas">
+      <div class="carta"><span class="num">I</span><span class="mod">−1</span><span class="val">8</span><span class="nome">Força</span></div>
+      <div class="carta forte"><span class="num">II</span><span class="mod">+3</span><span class="val">16 · salva +5</span><span class="nome">Destreza</span></div>
+      <div class="carta"><span class="num">III</span><span class="mod">+1</span><span class="val">12</span><span class="nome">Constituição</span></div>
+      <div class="carta forte"><span class="num">IV</span><span class="mod">+2</span><span class="val">14 · salva +4</span><span class="nome">Inteligência</span></div>
+      <div class="carta"><span class="num">V</span><span class="mod">+0</span><span class="val">10</span><span class="nome">Sabedoria</span></div>
+      <div class="carta forte"><span class="num">VI</span><span class="mod">+2</span><span class="val">14</span><span class="nome">Carisma</span></div>
+    </div>
+  </section>
+  <section id="numeros">
+    <div class="nums">
+      <div class="n"><b>21</b><small>Pontos de vida · 3d8 de dados de vida</small></div>
+      <div class="n"><b>14</b><small>CA · 19 com Shield</small></div>
+      <div class="n"><b>+3</b><small>Iniciativa</small></div>
+      <div class="n"><b>9 m</b><small>Deslocamento</small></div>
+      <div class="n"><b>+2</b><small>Proficiência</small></div>
+      <div class="n"><b>12 · +4</b><small>CD e ataque de magia</small></div>
+      <div class="n"><b>12 · 14</b><small>Percepção e Intuição passivas</small></div>
+      <div class="n"><b>2</b><small>Espaços de 1º círculo</small></div>
+    </div>
+  </section>
+  <section id="rapido">
+    <h2>Em uma linha</h2>
+    <div class="bloco">
+      <p style="margin:0">Ataque de longe com as cartas de lâmina (+5, 1d4+5). Some 2d6 de Ataque Furtivo uma vez por turno quando tiver vantagem ou um aliado ao lado do alvo. Use a ação bônus para se esconder ou se afastar. Se um ataque for acertar você, Shield.</p>
+    </div>
+  </section>
+</div>
+
+<div data-sec="combate" hidden>
+  <section id="turno">
+    <h2>Seu turno, em ordem</h2>
+    <div class="bloco"><ol class="passos">
+      <li><b>Posição.</b> Fique a até 6 m de um inimigo que já tenha um aliado seu do lado. Assim o Ataque Furtivo vem sem precisar de vantagem.</li>
+      <li><b>Ação: lance uma carta.</b> +5 para acertar, 1d4+5 de dano. Com a condição do furtivo, some 2d6.</li>
+      <li><b>Ação bônus (Ação Ardilosa).</b> Esconder atrás de cobertura (Furtividade +5) para ter vantagem no próximo ataque. Se alguém encostou em você, Desengajar e se afastar.</li>
+      <li><b>Reação, no turno dos outros.</b> Se um ataque for acertar você, conjure Shield: CA 19 até o seu próximo turno. Gasta um espaço.</li>
+    </ol></div>
+  </section>
+  <section id="furtivo">
+    <h2>Tenho Ataque Furtivo?</h2>
+    <div class="bloco"><ul class="lista">
+      <li><b>+2d6, uma vez por turno</b>, não por ataque.</li>
+      <li>A arma é de acuidade ou à distância: cartas, florete e arco servem. Carta Ígnea (magia) não serve.</li>
+      <li>E uma destas: você tem <b>vantagem</b>, ou um <b>aliado está a 1,5 m do alvo</b> e você não tem desvantagem.</li>
+    </ul></div>
+  </section>
+  <section id="ataques">
+    <h2>Ataques</h2>
+    <div class="duas">
+      <div class="bloco ataque"><h3>Carta de lâmina <span class="stat">+5 · 1d4+5</span></h3><p><span class="tag">perfurante</span><span class="tag">6/18 m</span><span class="tag">10 cartas</span><span class="tag">furtivo</span></p><p>Seu ataque principal. Dardo com +2 de Thrown Weapon Fighting. Precisa de uma mão livre; recolha as cartas depois da luta.</p></div>
+      <div class="bloco ataque"><h3>Florete <span class="stat">+5 · 1d8+3</span></h3><p><span class="tag">perfurante</span><span class="tag">corpo a corpo</span><span class="tag">acuidade</span><span class="tag">furtivo</span></p><p>Para quando o inimigo já está em cima de você. Depois, Desengajar com a ação bônus.</p></div>
+      <div class="bloco ataque"><h3>Carta Ígnea (Fire Bolt) <span class="stat">+4 · 1d10</span></h3><p><span class="tag">fogo</span><span class="tag">36 m</span><span class="tag">truque, ilimitado</span></p><p>A carta pega fogo no ar. Não soma Ataque Furtivo. Use quando acabarem as cartas ou o alvo estiver longe.</p></div>
+      <div class="bloco ataque"><h3>Arco curto <span class="stat">+5 · 1d6+3</span></h3><p><span class="tag">perfurante</span><span class="tag">24/96 m</span><span class="tag">20 flechas</span><span class="tag">furtivo</span></p><p>Para alvos além de 18 m.</p></div>
+    </div>
+  </section>
+  <section id="erros">
+    <h2>Erros comuns de quem começa de ladino</h2>
+    <div class="bloco"><ul class="lista">
+      <li>Você é frágil: 21 PV e CA 14. Não termine o turno colado no inimigo.</li>
+      <li>Toda rodada, pergunte ao mestre: “tem algum aliado do lado desse alvo?”</li>
+      <li>Esconder exige cobertura ou escuridão. Atrás de nada, não vale.</li>
+      <li>Silent Image pede concentração: se levar dano, salvaguarda de Constituição (+1), CD 10 ou metade do dano.</li>
+      <li>A reação é uma por rodada. Usou Shield, não tem outra até seu turno.</li>
+      <li>Guarde um espaço de magia para o Shield.</li>
+    </ul></div>
+  </section>
+</div>
+
+<div data-sec="pericias" hidden>
+  <section id="lista-pericias">
+    <h2>Perícias</h2>
+    <p class="leg"><span class="p">●</span> proficiente · <span class="p">●●</span> especialização (dobro do bônus)</p>
+    <div class="colunas">
+      <table class="tab"><tbody>
+        <tr class="pro"><td>Prestidigitação <span class="at">DES</span> <span class="p">●●</span></td><td>+7</td></tr>
+        <tr class="pro"><td>Furtividade <span class="at">DES</span> <span class="p">●</span></td><td>+5</td></tr>
+        <tr class="pro"><td>Intuição <span class="at">SAB</span> <span class="p">●●</span></td><td>+4</td></tr>
+        <tr class="pro"><td>Enganação <span class="at">CAR</span> <span class="p">●</span></td><td>+4</td></tr>
+        <tr class="pro"><td>Persuasão <span class="at">CAR</span> <span class="p">●</span></td><td>+4</td></tr>
+        <tr class="pro"><td>Investigação <span class="at">INT</span> <span class="p">●</span></td><td>+4</td></tr>
+        <tr class="pro"><td>Percepção <span class="at">SAB</span> <span class="p">●</span></td><td>+2</td></tr>
+        <tr><td>Acrobacia <span class="at">DES</span></td><td>+3</td></tr>
+        <tr><td>Arcanismo <span class="at">INT</span></td><td>+2</td></tr>
+      </tbody></table>
+      <table class="tab"><tbody>
+        <tr><td>Atuação <span class="at">CAR</span></td><td>+2</td></tr>
+        <tr><td>História <span class="at">INT</span></td><td>+2</td></tr>
+        <tr><td>Intimidação <span class="at">CAR</span></td><td>+2</td></tr>
+        <tr><td>Natureza <span class="at">INT</span></td><td>+2</td></tr>
+        <tr><td>Religião <span class="at">INT</span></td><td>+2</td></tr>
+        <tr><td>Lidar com Animais <span class="at">SAB</span></td><td>+0</td></tr>
+        <tr><td>Medicina <span class="at">SAB</span></td><td>+0</td></tr>
+        <tr><td>Sobrevivência <span class="at">SAB</span></td><td>+0</td></tr>
+        <tr><td>Atletismo <span class="at">FOR</span></td><td>−1</td></tr>
+      </tbody></table>
+    </div>
+  </section>
+  <section id="salvas">
+    <h2>Salvaguardas</h2>
+    <div class="colunas">
+      <table class="tab"><tbody>
+        <tr class="pro"><td>Destreza <span class="p">●</span></td><td>+5</td></tr>
+        <tr class="pro"><td>Inteligência <span class="p">●</span></td><td>+4</td></tr>
+        <tr><td>Carisma</td><td>+2</td></tr>
+      </tbody></table>
+      <table class="tab"><tbody>
+        <tr><td>Constituição</td><td>+1</td></tr>
+        <tr><td>Sabedoria</td><td>+0</td></tr>
+        <tr><td>Força</td><td>−1</td></tr>
+      </tbody></table>
+    </div>
+  </section>
+  <section id="ferramentas">
+    <h2>Ferramentas e idiomas</h2>
+    <div class="bloco"><ul class="lista">
+      <li><b>Ferramentas de ladrão +5:</b> abrir fechaduras, desarmar armadilhas.</li>
+      <li><b>Kit de disfarce e kit de falsificação:</b> proficiente.</li>
+      <li><b>Idiomas:</b> Comum, Gíria de Ladrão e mais um à escolha. Sugestão: o idioma de onde vem a palavra “Qamar”.</li>
+      <li><b>Passivas:</b> Percepção 12, Intuição 14, Investigação 14.</li>
+    </ul></div>
+  </section>
+</div>
+
+<div data-sec="magias" hidden>
+  <section id="magias">
+    <h2>Magias</h2>
+    <p>Inteligência. CD 12, ataque mágico +4. Dois espaços de 1º círculo, que voltam só no descanso longo. Truques são ilimitados.</p>
+    <div class="duas">
+      <div class="bloco"><h3>Mage Hand (Mãos Mágicas Malabaristas)</h3><div class="meta">Truque · 9 m · 1 min · ação</div><p>Mão espectral invisível. Abre portas, puxa alavancas, carrega até 5 kg. Rouba ou planta objetos em quem carrega (Prestidigitação contra Percepção) e usa ferramentas de ladrão de longe. Controlar a mão custa ação bônus.</p></div>
+      <div class="bloco"><h3>Minor Illusion</h3><div class="meta">Truque · 9 m · 1 min · ação</div><p>Um som ou uma imagem parada num cubo de 1,5 m: um caixote para se esconder atrás, uma voz no corredor. Quem examinar faz Investigação contra CD 12.</p></div>
+      <div class="bloco"><h3>Fire Bolt (Carta Ígnea)</h3><div class="meta">Truque · 36 m · ação</div><p>Ataque mágico +4, 1d10 de fogo. Acende objetos inflamáveis que ninguém esteja segurando.</p></div>
+      <div class="bloco"><h3>Shield</h3><div class="meta">1º círculo · reação · gasta 1 espaço</div><p>Quando um ataque for acertar você: +5 na CA (fica 19) até o início do seu próximo turno. Também anula Magic Missile.</p></div>
+      <div class="bloco"><h3>Disguise Self</h3><div class="meta">1º círculo · 1 hora · ação · gasta 1 espaço</div><p>Muda roupa, rosto e corpo (até 30 cm de diferença na altura). Combina com Identidade Falsa. Quem desconfiar faz Investigação contra CD 12.</p></div>
+      <div class="bloco"><h3>Silent Image</h3><div class="meta">1º círculo · 18 m · concentração, até 10 min · ação · gasta 1 espaço</div><p>Imagem sem som num cubo de 4,5 m: uma parede falsa, um guarda, um monstro. Mover custa uma ação. Quem examinar faz Investigação contra CD 12.</p></div>
+    </div>
+  </section>
+  <section id="recursos">
+    <h2>Recursos de classe e antecedente</h2>
+    <div class="bloco"><ul class="lista">
+      <li><b>Ataque Furtivo 2d6.</b> Uma vez por turno. Veja Combate.</li>
+      <li><b>Ação Ardilosa.</b> Ação bônus para Disparar, Desengajar ou Esconder.</li>
+      <li><b>Mãos Mágicas Malabaristas.</b> A Mage Hand fica invisível e ganha os usos de ladrão descritos na magia.</li>
+      <li><b>Especialização.</b> Prestidigitação e Intuição.</li>
+      <li><b>Gíria de Ladrão.</b> Sinais e jargão para falar com outros ladinos.</li>
+      <li><b>Identidade Falsa (Charlatão).</b> Uma segunda identidade com documentos e conhecidos. Você falsifica documentos que já viu.</li>
+      <li><b>Thrown Weapon Fighting</b> (talento Fighting Initiate). +2 no dano de armas arremessadas; saca a arma junto com o ataque.</li>
+      <li><b>Descanso curto:</b> gaste dados de vida (d8+1 cada, 3 no total). <b>Longo:</b> PV cheios, 2 espaços, recupera 1 dado de vida.</li>
+    </ul></div>
+  </section>
+  <section id="equipamento">
+    <h2>Equipamento</h2>
+    <div class="bloco"><ul class="lista">
+      <li>Florete e armadura de couro</li>
+      <li>Arco curto e aljava com 20 flechas</li>
+      <li>10 cartas de lâmina (dardos): separadas do Tarô, bordas reforçadas, na manga</li>
+      <li>Ferramentas de ladrão, kit de disfarce, kit de falsificação</li>
+      <li>Roupas finas</li>
+      <li>Pacote de assaltante: mochila, 1.000 esferas de metal, 3 m de barbante, sino, 5 velas, pé de cabra, martelo, 10 pítons, lanterna furta-fogo, 2 frascos de óleo, 5 dias de ração, estojo de pederneira, odre, 15 m de corda de cânhamo</li>
+      <li>Dinheiro: 0 po (as 15 po da bolsa pagaram o kit de falsificação)</li>
+    </ul></div>
+  </section>
+  <section id="taro">
+    <h2>Tarô de Qamar (item mágico)</h2>
+    <div class="bloco">
+      <p>22 Arcanos Maiores. 3 cargas, que voltam no descanso longo. Uma tiragem custa uma ação e uma carga: saem 3 cartas e você escolhe uma. Uma vez por tiragem pode Trapacear o Destino e trocar uma carta. Os efeitos usam a CD 12 e o ataque +4 de Qamar.</p>
+      <p class="leg">Item homebrew: cada efeito vale depois que o mestre aprovar na folha do mestre.</p>
+      <a class="b cheio" href="https://taro-de-qamar.vercel.app/">Abrir o Tarô</a><a class="b" href="https://taro-de-qamar.vercel.app/mestre.html">Folha do mestre</a>
+    </div>
+  </section>
+</div>
+
+<div data-sec="qamar" hidden class="hist">
+  <section id="interpretar">
+    <h2>Interpretando Qamar</h2>
+    <div class="duas">
+      <div class="bloco"><ul class="lista">
+        <li>Responda pergunta com pergunta. Ele quer saber do outro, nunca fala de si.</li>
+        <li>Cada vez que perguntarem do nome, do baralho ou do passado, conte uma versão diferente. Com convicção.</li>
+        <li>Peça uma bebida em toda taverna, sempre com uma desculpa nova.</li>
+        <li>Na primeira cena, ofereça uma leitura de tarô a alguém do grupo. É seu gancho para entrar na aventura.</li>
+        <li>Ele mata sem drama, mas não sem motivo. Deixe o grupo perceber isso.</li>
+      </ul></div>
+      <div class="bloco">
+        <p class="citacao">“O baralho nunca mente. Talvez.”</p>
+        <p class="citacao">“Chega de mim. Me fala de você: o que te tira o sono?”</p>
+        <p class="citacao">“Quem me deu essas cartas? Depende do dia em que você pergunta.”</p>
+        <p class="citacao" style="margin:0">“Eu não acredito em destino. Mas as cartas acreditam.”</p>
+      </div>
+    </div>
+  </section>
+  <section id="identidade">
+    <h2>Identidade</h2>
+    <p><b>Nome adotado:</b> Qamar, “Lua” em árabe. Não é o nome de nascimento, que ele nunca revela.</p>
+    <p><b>Origem do nome:</b> uma história diferente para cada pessoa. Uma homenagem; alguém importante o chamou assim; escolheu depois de uma leitura de tarô. Conta cada versão com a mesma convicção e nunca confirma qual é verdadeira.</p>
+    <p class="citacao">“Qamar é o nome que ele oferece. O resto é uma história, e histórias mudam conforme quem está ouvindo.”</p>
+  </section>
+  <section id="personalidade">
+    <h2>Personalidade</h2>
+    <p><b>Traço:</b> faz perguntas sobre os outros e evita falar de si. Conta o passado em fragmentos difíceis de conectar.</p>
+    <p><b>Ideal:</b> não acredita em destino; prefere viver a próxima aventura sem planejar o futuro.</p>
+    <p><b>Vínculo:</b> o baralho e lembranças incertas de um amor que talvez ainda exista apenas na memória.</p>
+    <p><b>Fraqueza:</b> bebe demais; usa charme, humor e histórias para manter os outros à distância.</p>
+  </section>
+  <section id="historia">
+    <h2>O baralho nunca mente, talvez</h2>
+    <p>Ninguém sabe ao certo de onde veio. Há indícios de que tenha nascido em uma família aristocrática, embora ele jamais fale sobre isso. Em algum momento da infância, passou a viver com uma comunidade itinerante, onde permaneceu por um período. Foi ali que aprendeu a observar as pessoas e a interpretar cartas, acompanhando alguém que dominava essa arte. O baralho que carrega também tem origem incerta: dependendo da ocasião, conta que o recebeu de seu mestre, de alguém por quem se apaixonou ou de outra pessoa cuja história nunca termina de explicar. Suas versões mudam, mas ele sempre as conta com convicção.</p>
+    <p>Em algum momento, apaixonou-se e deixou a vida itinerante. O que aconteceu com esse amor permanece indefinido. Talvez tenha sido correspondido, talvez não; talvez tenha sido uma grande história ou apenas uma lembrança que o tempo tornou maior. Ele nunca procurou esclarecer o que restou daquela relação. Desde então, passou a vagar pelo mundo, sem destino ou compromisso duradouro. A bebida tornou-se uma presença constante. Bebe muito, frequentemente com a justificativa de que isso o ajuda a relaxar ou a enxergar melhor as coisas. É difícil saber se acredita nisso ou se apenas encontrou uma maneira de conviver com aquilo que prefere não recordar.</p>
+    <p>Seu comportamento é marcado pelo charme, pela teatralidade e pelo humor. Gosta de conversar, contar histórias e, sobretudo, ouvir. Quando conhece alguém, suas perguntas rapidamente conduzem a conversa para a vida do outro: suas origens, seus desejos, seus medos e suas contradições. Sobre si mesmo, oferece apenas o nome. Seu passado aparece em fragmentos, episódios isolados e histórias difíceis de conectar. Menciona duelos, viagens, encontros, golpes e mortes como quem comenta acontecimentos corriqueiros. Já tirou muitas vidas, por razões variadas, e não hesitaria em fazê-lo novamente se julgasse necessário. Ainda assim, não mata sem motivo. Por vezes, deixa escapar maneiras, conhecimentos e gestos que parecem pertencer a uma educação aristocrática, mas nunca oferece explicações.</p>
+    <p>As cartas são seu ofício, seu instrumento de sobrevivência e, talvez, algo mais. Ele não acredita em destino e encara o futuro com indiferença: interessa-lhe mais a próxima cidade, a próxima bebida ou a próxima pessoa que cruzará seu caminho. Sua curiosidade pela natureza humana é genuína; observa padrões, interpreta gestos e percebe contradições com uma habilidade incomum. Também sabe usar tudo isso em benefício próprio, quando necessário. Em suas leituras, mistura intuição, observação, truques e uma teatralidade cuidadosamente construída. Algumas previsões são explicáveis; outras, nem tanto. Nem ele parece saber onde termina sua habilidade e começa algo inexplicável. Se decide acompanhar alguém em uma aventura, geralmente é porque algo despertou sua curiosidade, especialmente quando as cartas parecem indicar alguma coisa que ele não consegue compreender.</p>
+  </section>
+  <section id="lacunas">
+    <h2>Lacunas para o mestre</h2>
+    <p>Ficam em aberto a família aristocrática, quem ensinou a leitura, quem entregou o baralho, o destino do amor, os detalhes das mortes e a natureza real das previsões. As versões contraditórias são deliberadas.</p>
+  </section>
+  <section id="revisao">
+    <h2>Revisão do mestre</h2>
+    <div class="bloco"><ul class="lista mud">
+      <li><b>Atributos.</b> Compra de 27 pontos (8/15/12/14/10/13) com +1 em DES e CAR. CAR <s>8</s> 14, INT <s>16</s> 14, CON <s>14</s> 12. Por isso PV <s>24</s> 21, CD <s>13</s> 12 e ataque mágico <s>+5</s> +4.</li>
+      <li><b>Especialização.</b> Saiu de Furtividade (fica +5) e foi para Intuição (+4).</li>
+      <li><b>Perícia do humano variante.</b> <s>Acrobacia</s> Persuasão (+4).</li>
+      <li><b>Equipamento.</b> As 2 adagas viraram as 10 cartas de lâmina. As 15 po pagaram o kit de falsificação.</li>
+      <li><b>Cartas de lâmina.</b> Dardos com dano físico (perfurante), 1d4+5, 6/18 m. A magia fica só na descrição.</li>
+      <li><b>Fire Bolt</b> vira Carta Ígnea: mesma regra, outra aparência.</li>
+      <li><b>Incluídos:</b> idiomas, Gíria de Ladrão e o Tarô de Qamar como item mágico.</li>
+    </ul></div>
+  </section>
+</div>
+</main>
+
+<nav class="nav" aria-label="Seções"><div id="nav">
+  <button type="button" data-s="resumo"><span>I</span>Resumo</button>
+  <button type="button" data-s="combate"><span>II</span>Combate</button>
+  <button type="button" data-s="pericias"><span>III</span>Perícias</button>
+  <button type="button" data-s="magias"><span>IV</span>Recursos</button>
+  <button type="button" data-s="qamar"><span>V</span>Qamar</button>
+</div></nav>
+
+<script>
+{
+const ATALHOS={
+ resumo:[["atributos","Atributos"],["numeros","Números"],["rapido","Em uma linha"]],
+ combate:[["turno","Seu turno"],["furtivo","Furtivo"],["ataques","Ataques"],["erros","Erros comuns"]],
+ pericias:[["lista-pericias","Perícias"],["salvas","Salvaguardas"],["ferramentas","Ferramentas e idiomas"]],
+ magias:[["magias","Magias"],["recursos","Recursos"],["equipamento","Equipamento"],["taro","Tarô"]],
+ qamar:[["interpretar","Interpretar"],["identidade","Identidade"],["personalidade","Personalidade"],["historia","História"],["lacunas","Lacunas"],["revisao","Revisão"]]};
+const nav=[...document.querySelectorAll("#nav button")];
+const at=document.getElementById("atalhos");
+const suave=()=>matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth";
+function abrir(s){
+ nav.forEach(b=>b.setAttribute("aria-current",b.dataset.s===s));
+ document.querySelectorAll("[data-sec]").forEach(d=>d.hidden=d.dataset.sec!==s);
+ at.innerHTML=ATALHOS[s].map(a=>`<a href="#${a[0]}" data-alvo="${a[0]}">${a[1]}</a>`).join("");
+ window.scrollTo(0,0);
+ try{localStorage.setItem("qamar-secao",s)}catch(e){}}
+document.getElementById("nav").onclick=e=>{const b=e.target.closest("button");if(b)abrir(b.dataset.s)};
+at.onclick=e=>{const a=e.target.closest("a");if(!a)return;e.preventDefault();document.getElementById(a.dataset.alvo).scrollIntoView({behavior:suave()})};
+let s="resumo";try{const v=localStorage.getItem("qamar-secao");if(v&&ATALHOS[v])s=v}catch(e){}
+abrir(s);
+}
+</script>
+</body>
+</html>
