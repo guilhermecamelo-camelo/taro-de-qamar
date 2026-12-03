@@ -66,6 +66,7 @@ p{margin:0 0 10px}
 .passos li::before{counter-increment:p;content:counter(p);position:absolute;left:0;top:10px;width:32px;height:32px;border-radius:50%;background:var(--acento);color:var(--bg);display:grid;place-items:center;font-size:16px}
 .tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:20px;border:1px solid var(--fio);color:var(--mut);margin:0 4px 4px 0;white-space:nowrap}
 .ataque h3{display:flex;justify-content:space-between;gap:4px 10px;flex-wrap:wrap}
+.largo{grid-column:1/-1}
 .ataque .stat{font-variant-numeric:tabular-nums;color:var(--acento);font-weight:400;white-space:nowrap}
 .tab{width:100%;border-collapse:collapse;font-size:16px}
 .tab td{padding:9px 2px;border-bottom:1px solid var(--fio)}
@@ -151,7 +152,7 @@ section[id]{scroll-margin-top:calc(64px + env(safe-area-inset-top,0px))}
     <h2>Seu turno, em ordem</h2>
     <div class="bloco"><ol class="passos">
       <li><b>Posição.</b> Fique a até 6 m de um inimigo que já tenha um aliado seu do lado. Assim o Ataque Furtivo vem sem precisar de vantagem.</li>
-      <li><b>Ação: lance uma carta.</b> +5 para acertar, 1d4+5 de dano. Com a condição do furtivo, some 2d6.</li>
+      <li><b>Ação: lance uma carta</b> (+5, 1d4+5; com a condição do furtivo, some 2d6) <b>ou faça uma tiragem do Tarô</b>, se a situação pedir. Veja Ataques.</li>
       <li><b>Ação bônus (Ação Ardilosa).</b> Esconder atrás de cobertura (Furtividade +5) para ter vantagem no próximo ataque. Se alguém encostou em você, Desengajar e se afastar.</li>
       <li><b>Reação, no turno dos outros.</b> Se um ataque for acertar você, conjure Shield: CA 19 até o seu próximo turno. Gasta um espaço.</li>
     </ol></div>
@@ -171,6 +172,7 @@ section[id]{scroll-margin-top:calc(64px + env(safe-area-inset-top,0px))}
       <div class="bloco ataque"><h3>Florete <span class="stat">+5 · 1d8+3</span></h3><p><span class="tag">perfurante</span><span class="tag">corpo a corpo</span><span class="tag">acuidade</span><span class="tag">furtivo</span></p><p>Para quando o inimigo já está em cima de você. Depois, Desengajar com a ação bônus.</p></div>
       <div class="bloco ataque"><h3>Carta Ígnea (Fire Bolt) <span class="stat">+4 · 1d10</span></h3><p><span class="tag">fogo</span><span class="tag">36 m</span><span class="tag">truque, ilimitado</span></p><p>A carta pega fogo no ar. Não soma Ataque Furtivo. Use quando acabarem as cartas ou o alvo estiver longe.</p></div>
       <div class="bloco ataque"><h3>Arco curto <span class="stat">+5 · 1d6+3</span></h3><p><span class="tag">perfurante</span><span class="tag">24/96 m</span><span class="tag">20 flechas</span><span class="tag">furtivo</span></p><p>Para alvos além de 18 m.</p></div>
+      <div class="bloco ataque largo"><h3>Tarô de Qamar (tiragem) <span class="stat">ação · 1 carga</span></h3><p><span class="tag">3 cargas por descanso longo</span><span class="tag">CD 12 · +4</span><span class="tag">todos veem</span><span class="tag">sem componentes</span></p><p>Troca o ataque do turno por uma tiragem: saem 3 cartas e você escolhe 1. Uma vez por tiragem, Trapacear o Destino troca uma delas. Use na 1ª rodada, contra inimigos agrupados, para salvar alguém ou quando não houver Ataque Furtivo. A ação bônus continua livre.</p><p><b>Melhores para você:</b> O Eremita (Fogo das Fadas: vantagem, logo furtivo garantido), O Diabo (Bruxaria) e A Carruagem (Marca do Caçador), que somam 1d6 em cada carta que acertar. Metade das cartas pede concentração: só uma por vez.</p><a class="b cheio" href="https://taro-de-qamar.vercel.app/">Abrir o Tarô</a></div>
     </div>
   </section>
   <section id="erros">
