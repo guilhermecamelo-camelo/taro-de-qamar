@@ -91,6 +91,12 @@ ul.lista li{margin:5px 0}
 .dica b{display:block;font-style:italic;color:var(--acento)}
 .dica p{margin:0;font-size:16px}
 .dica button{position:absolute;top:4px;right:4px;width:40px;height:40px;border:0;background:none;color:var(--ink);font-size:24px;cursor:pointer}
+.tippy-box[data-theme~=qamar]{background:var(--papel);color:var(--tinta);border:1px solid var(--bordo);border-radius:10px;font:16px/1.45 var(--serif);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.tippy-box[data-theme~=qamar] .tippy-content{padding:12px 14px}
+.tippy-box[data-theme~=qamar] b{display:block;font-style:italic;color:var(--bordo);margin-bottom:2px}
+.tippy-box[data-theme~=qamar] p{margin:0}
+.tippy-box[data-theme~=qamar][data-placement^=top]>.tippy-arrow::before{border-top-color:var(--bordo)}
+.tippy-box[data-theme~=qamar][data-placement^=bottom]>.tippy-arrow::before{border-bottom-color:var(--bordo)}
 .toque{font-size:14px;color:var(--mut);margin:6px 0 0}
 section[id]{scroll-margin-top:calc(64px + env(safe-area-inset-top,0px))}
 </style>
@@ -351,6 +357,8 @@ section[id]{scroll-margin-top:calc(64px + env(safe-area-inset-top,0px))}
   <button type="button" data-s="qamar"><span>V</span>Qamar</button>
 </div></nav>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/2.11.8/umd/popper.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tippy.js/6.3.7/tippy-bundle.umd.min.js"></script>
 <script>
 {
 const ATALHOS={
@@ -371,12 +379,22 @@ function abrir(s){
 document.getElementById("nav").onclick=e=>{const b=e.target.closest("button");if(b)abrir(b.dataset.s)};
 at.onclick=e=>{const a=e.target.closest("a");if(!a)return;e.preventDefault();document.getElementById(a.dataset.alvo).scrollIntoView({behavior:suave()})};
 const dica=document.getElementById("dica");let ativo=null;
-function fecha(){dica.hidden=true;if(ativo)ativo.setAttribute("aria-pressed","false");ativo=null}
-document.querySelector("main").addEventListener("click",e=>{const b=e.target.closest("[data-dica]");if(!b)return;
- if(ativo===b){fecha();return}if(ativo)ativo.setAttribute("aria-pressed","false");ativo=b;b.setAttribute("aria-pressed","true");
- const t=b.querySelector(".nome")?b.querySelector(".nome").textContent+" "+b.querySelector(".mod").textContent:b.querySelector("b").textContent+" · "+b.querySelector("small").textContent;
- document.getElementById("dicaT").textContent=t;document.getElementById("dicaP").textContent=b.dataset.dica;dica.hidden=false});
-document.getElementById("dicaX").onclick=fecha;
+const titulo=b=>b.querySelector(".nome")?b.querySelector(".nome").textContent+" "+b.querySelector(".mod").textContent:b.querySelector("b").textContent+" · "+b.querySelector("small").textContent;
+function fecha(){if(window.tippy&&tippy.hideAll)tippy.hideAll({duration:0});dica.hidden=true;if(ativo)ativo.setAttribute("aria-pressed","false");ativo=null}
+if(window.tippy){
+ tippy("[data-dica]",{
+  content(b){const d=document.createElement("div");const t=document.createElement("b");t.textContent=titulo(b);const p=document.createElement("p");p.textContent=b.dataset.dica;d.append(t,p);return d},
+  trigger:"click",placement:"top",theme:"qamar",maxWidth:320,animation:"fade",duration:[180,120],
+  appendTo:()=>document.body,
+  popperOptions:{modifiers:[{name:"preventOverflow",options:{padding:12}},{name:"flip",options:{padding:{top:72,bottom:84}}}]},
+  onShow(i){i.reference.setAttribute("aria-pressed","true")},
+  onHide(i){i.reference.setAttribute("aria-pressed","false")}});
+}else{
+ document.querySelector("main").addEventListener("click",e=>{const b=e.target.closest("[data-dica]");if(!b)return;
+  if(ativo===b){fecha();return}if(ativo)ativo.setAttribute("aria-pressed","false");ativo=b;b.setAttribute("aria-pressed","true");
+  document.getElementById("dicaT").textContent=titulo(b);document.getElementById("dicaP").textContent=b.dataset.dica;dica.hidden=false});
+ document.getElementById("dicaX").onclick=fecha;
+}
 let s="resumo";try{const v=localStorage.getItem("qamar-secao");if(v&&ATALHOS[v])s=v}catch(e){}
 abrir(s);
 }
