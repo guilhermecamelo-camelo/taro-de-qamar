@@ -47,14 +47,14 @@ p{margin:0 0 10px}
 .nav button[aria-current=true]{color:var(--bordo);border-top-color:var(--bordo);font-style:italic}
 .cartas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0 4px}
 @media(min-width:760px){.cartas{grid-template-columns:repeat(6,minmax(0,1fr))}}
-.carta{aspect-ratio:2/3;max-height:200px;border-radius:10px;background:var(--papel);color:var(--tinta);padding:10px 6px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;box-shadow:inset 0 0 0 1px #d6c9a8,inset 0 0 0 5px var(--papel),inset 0 0 0 6px var(--prata),0 4px 12px rgba(0,0,0,.25)}
+.carta{border:0;font:inherit;cursor:pointer;width:100%;aspect-ratio:2/3;max-height:200px;border-radius:10px;background:var(--papel);color:var(--tinta);padding:10px 6px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;box-shadow:inset 0 0 0 1px #d6c9a8,inset 0 0 0 5px var(--papel),inset 0 0 0 6px var(--prata),0 4px 12px rgba(0,0,0,.25)}
 .carta.forte{box-shadow:inset 0 0 0 1px #d6c9a8,inset 0 0 0 5px var(--papel),inset 0 0 0 6px var(--bordo),0 4px 12px rgba(0,0,0,.25)}
 .carta .num{font-size:13px;letter-spacing:2px;color:#4a4339}
 .carta .mod{font-size:clamp(30px,8vw,40px);line-height:1}
 .carta .val{font-size:13px;color:#4a4339}
 .carta .nome{font-size:15px;font-style:italic;color:var(--bordo)}
 .nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:10px;margin:16px 0 0}
-.n{border-left:3px solid var(--acento);padding:2px 10px}
+.n{display:flex;flex-direction:column;justify-content:flex-start;border:0;border-left:3px solid var(--acento);background:none;color:inherit;font:inherit;text-align:left;padding:2px 10px;cursor:pointer;min-height:44px}
 .n b{display:block;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
 .n small{display:block;color:var(--mut);font-size:14px;line-height:1.3}
 .duas{display:grid;gap:0 28px}
@@ -84,6 +84,14 @@ ul.lista li{margin:5px 0}
 .citacao{font-style:italic;color:var(--mut);border-left:3px solid var(--acento);padding-left:12px}
 .b{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--acento);color:var(--acento);text-decoration:none;margin:4px 8px 0 0}
 .b.cheio{background:var(--bordo);border-color:var(--bordo);color:#fff}
+[data-dica][aria-pressed=true].carta{transform:translateY(-4px)}
+.n[aria-pressed=true]{background:var(--sup)}
+.dica{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:8;padding:0 max(4vw,16px)}
+.dica div{max-width:720px;margin:0 auto 8px;background:var(--sup);border:1px solid var(--acento);border-radius:10px;padding:12px 44px 12px 14px;position:relative;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.dica b{display:block;font-style:italic;color:var(--acento)}
+.dica p{margin:0;font-size:16px}
+.dica button{position:absolute;top:4px;right:4px;width:40px;height:40px;border:0;background:none;color:var(--ink);font-size:24px;cursor:pointer}
+.toque{font-size:14px;color:var(--mut);margin:6px 0 0}
 section[id]{scroll-margin-top:calc(64px + env(safe-area-inset-top,0px))}
 </style>
 </head>
@@ -103,24 +111,25 @@ section[id]{scroll-margin-top:calc(64px + env(safe-area-inset-top,0px))}
 <div data-sec="resumo">
   <section id="atributos">
     <div class="cartas">
-      <div class="carta"><span class="num">I</span><span class="mod">−1</span><span class="val">8</span><span class="nome">Força</span></div>
-      <div class="carta forte"><span class="num">II</span><span class="mod">+3</span><span class="val">16 · salva +5</span><span class="nome">Destreza</span></div>
-      <div class="carta"><span class="num">III</span><span class="mod">+1</span><span class="val">12</span><span class="nome">Constituição</span></div>
-      <div class="carta forte"><span class="num">IV</span><span class="mod">+2</span><span class="val">14 · salva +4</span><span class="nome">Inteligência</span></div>
-      <div class="carta"><span class="num">V</span><span class="mod">+0</span><span class="val">10</span><span class="nome">Sabedoria</span></div>
-      <div class="carta forte"><span class="num">VI</span><span class="mod">+2</span><span class="val">14</span><span class="nome">Carisma</span></div>
+      <button type="button" class="carta" data-dica="Use em Atletismo: empurrar, escalar, arrombar à força. É seu ponto fraco, então resolva com Destreza ou magia sempre que der."><span class="num">I</span><span class="mod">−1</span><span class="val">8</span><span class="nome">Força</span></button>
+      <button type="button" class="carta forte" data-dica="Seu atributo principal: entra no acerto e dano das cartas, florete e arco, na CA, na iniciativa e em Furtividade e Prestidigitação. A salvaguarda +5 protege de explosões e armadilhas."><span class="num">II</span><span class="mod">+3</span><span class="val">16 · salva +5</span><span class="nome">Destreza</span></button>
+      <button type="button" class="carta" data-dica="Mede sua resistência: soma em cada dado de vida e na salvaguarda para manter a concentração do Silent Image quando você leva dano."><span class="num">III</span><span class="mod">+1</span><span class="val">12</span><span class="nome">Constituição</span></button>
+      <button type="button" class="carta forte" data-dica="Move suas magias (CD 12, ataque +4) e a Investigação. A salvaguarda +4 protege de efeitos que atacam a mente."><span class="num">IV</span><span class="mod">+2</span><span class="val">14 · salva +4</span><span class="nome">Inteligência</span></button>
+      <button type="button" class="carta" data-dica="Entra em Percepção e Intuição, para notar perigo e ler mentiras. A salvaguarda protege de encantamentos e medo, onde você é fraco."><span class="num">V</span><span class="mod">+0</span><span class="val">10</span><span class="nome">Sabedoria</span></button>
+      <button type="button" class="carta forte" data-dica="Use para enganar, convencer e atuar (Enganação e Persuasão +4): é o charme de Qamar nas cenas sociais."><span class="num">VI</span><span class="mod">+2</span><span class="val">14</span><span class="nome">Carisma</span></button>
     </div>
   </section>
+  <p class="toque">Toque em uma carta ou número para ver quando usar.</p>
   <section id="numeros">
     <div class="nums">
-      <div class="n"><b>21</b><small>Pontos de vida · 3d8 de dados de vida</small></div>
-      <div class="n"><b>14</b><small>CA · 19 com Shield</small></div>
-      <div class="n"><b>+3</b><small>Iniciativa</small></div>
-      <div class="n"><b>9 m</b><small>Deslocamento</small></div>
-      <div class="n"><b>+2</b><small>Proficiência</small></div>
-      <div class="n"><b>12 · +4</b><small>CD e ataque de magia</small></div>
-      <div class="n"><b>12 · 14</b><small>Percepção e Intuição passivas</small></div>
-      <div class="n"><b>2</b><small>Espaços de 1º círculo</small></div>
+      <button type="button" class="n" data-dica="Quanto dano você aguenta. Em 0 você cai e rola salvaguardas contra a morte; no descanso curto, gaste dados de vida (d8+1) para recuperar."><b>21</b><small>Pontos de vida · 3d8 de dados de vida</small></button>
+      <button type="button" class="n" data-dica="O inimigo precisa tirar isso ou mais no ataque para acertar você. Com Shield, vira 19 até o seu próximo turno."><b>14</b><small>CA · 19 com Shield</small></button>
+      <button type="button" class="n" data-dica="No começo do combate, role d20+3: quem tirar mais age primeiro."><b>+3</b><small>Iniciativa</small></button>
+      <button type="button" class="n" data-dica="Quanto você anda no seu turno, antes e depois do ataque. Com Disparar (ação bônus), chega a 18 m."><b>9 m</b><small>Deslocamento</small></button>
+      <button type="button" class="n" data-dica="Bônus que já está somado em tudo em que você é treinado (ataques, perícias com ●, salvaguardas de DES e INT). Não some de novo."><b>+2</b><small>Proficiência</small></button>
+      <button type="button" class="n" data-dica="O alvo precisa tirar 12 ou mais para resistir às suas magias e ao Tarô. O +4 você soma no d20 ao atacar com a Carta Ígnea."><b>12 · +4</b><small>CD e ataque de magia</small></button>
+      <button type="button" class="n" data-dica="O mestre usa esses números sem você rolar: 12 é o que você nota sem procurar, 14 é o que você percebe de mentira ou intenção."><b>12 · 14</b><small>Percepção e Intuição passivas</small></button>
+      <button type="button" class="n" data-dica="Cada Shield, Disguise Self ou Silent Image gasta um. Voltam só no descanso longo, então guarde um para o Shield."><b>2</b><small>Espaços de 1º círculo</small></button>
     </div>
   </section>
   <section id="rapido">
@@ -332,6 +341,8 @@ section[id]{scroll-margin-top:calc(64px + env(safe-area-inset-top,0px))}
 </div>
 </main>
 
+<div class="dica" id="dica" hidden role="status" aria-live="polite"><div><b id="dicaT"></b><p id="dicaP"></p><button type="button" id="dicaX" aria-label="Fechar">×</button></div></div>
+
 <nav class="nav" aria-label="Seções"><div id="nav">
   <button type="button" data-s="resumo"><span>I</span>Resumo</button>
   <button type="button" data-s="combate"><span>II</span>Combate</button>
@@ -355,10 +366,17 @@ function abrir(s){
  nav.forEach(b=>b.setAttribute("aria-current",b.dataset.s===s));
  document.querySelectorAll("[data-sec]").forEach(d=>d.hidden=d.dataset.sec!==s);
  at.innerHTML=ATALHOS[s].map(a=>`<a href="#${a[0]}" data-alvo="${a[0]}">${a[1]}</a>`).join("");
- window.scrollTo(0,0);
+ window.scrollTo(0,0);if(typeof fecha==="function"&&ativo)fecha();
  try{localStorage.setItem("qamar-secao",s)}catch(e){}}
 document.getElementById("nav").onclick=e=>{const b=e.target.closest("button");if(b)abrir(b.dataset.s)};
 at.onclick=e=>{const a=e.target.closest("a");if(!a)return;e.preventDefault();document.getElementById(a.dataset.alvo).scrollIntoView({behavior:suave()})};
+const dica=document.getElementById("dica");let ativo=null;
+function fecha(){dica.hidden=true;if(ativo)ativo.setAttribute("aria-pressed","false");ativo=null}
+document.querySelector("main").addEventListener("click",e=>{const b=e.target.closest("[data-dica]");if(!b)return;
+ if(ativo===b){fecha();return}if(ativo)ativo.setAttribute("aria-pressed","false");ativo=b;b.setAttribute("aria-pressed","true");
+ const t=b.querySelector(".nome")?b.querySelector(".nome").textContent+" "+b.querySelector(".mod").textContent:b.querySelector("b").textContent+" · "+b.querySelector("small").textContent;
+ document.getElementById("dicaT").textContent=t;document.getElementById("dicaP").textContent=b.dataset.dica;dica.hidden=false});
+document.getElementById("dicaX").onclick=fecha;
 let s="resumo";try{const v=localStorage.getItem("qamar-secao");if(v&&ATALHOS[v])s=v}catch(e){}
 abrir(s);
 }
