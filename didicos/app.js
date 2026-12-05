@@ -39,8 +39,8 @@ const jacare = (mini) => {
   if (mini) svg.classList.add("mini");
   return svg.outerHTML;
 };
-// gorro: usa a versão natalina do boneco (sprites/gorro/).
-const rosto = (m, gorro) => `<img class="boneco" src="sprites/${gorro ? "gorro/" : ""}${m.id}.png" alt="">`;
+// gorro: usa a versão natalina do boneco; brinde: a pose de copo erguido (quem está no pódio).
+const rosto = (m, gorro, brinde) => `<img class="boneco" src="sprites/${gorro ? (brinde ? "gorro-brinde/" : "gorro/") : brinde ? "brinde/" : ""}${m.id}.png" alt="">`;
 const fala = (texto) => `<div class="fala">${jacare(true)}<div class="balao">${esc(texto)}</div></div>`;
 
 function ir(n) {
@@ -59,8 +59,7 @@ function topo(passo) {
 const telas = {
   capa: () => `
     <div class="pilha centro">
-      <div class="cena"><img src="capa.webp" width="1536" height="1024" alt="A turma no quintal, na beira da Lagoa da Pampulha, com o Mineirão e a Igrejinha ao fundo">
-        <i class="fogo"></i>${[[72, 4], [79, 12], [85, 3], [90, 10], [95, 5], [98, 14], [69, 15]].map(([x, y], i) => `<i class="estrela" style="left:${x}%;top:${y}%;animation-delay:${i * 0.37}s"></i>`).join("")}</div>
+      <div class="cena"><img src="${eDia() ? "fundo-dia.webp" : "fundo.webp"}" width="1536" height="1024" alt="A turma no quintal da casa, na beira da Lagoa da Pampulha, com o Mineirão e a Igrejinha ao fundo"><canvas></canvas></div>
       <h1><small>🍻 Natal 19/12 🎅</small>Didicos Awards 2026</h1>
       <p class="suave">${PERGUNTAS.length} categorias. Em cada uma você monta o pódio: ouro, prata e bronze.<br>Leva uns 5 minutos. O voto é secreto.</p>
       <button class="btn" data-acao="avancar">${estado.eu ? `Entrar como ${esc(membro(estado.eu).nome)}` : "Começar"}</button>
@@ -96,7 +95,7 @@ const telas = {
       <div class="grade">${MEMBROS.map((m) => {
         const pos = v.ranking.indexOf(m.id);
         return `<button class="carta ${pos >= 0 ? "escolhida" : ""} ${m.id === estado.eu ? "eu" : ""}" data-voto="${m.id}" aria-pressed="${pos >= 0}">
-          ${pos >= 0 ? `<span class="medalha">${MEDALHAS[pos]}</span>` : ""}${rosto(m, p.bloco.tema !== "vorcaro")}<div class="nome">${esc(m.nome)}</div></button>`;
+          ${pos >= 0 ? `<span class="medalha">${MEDALHAS[pos]}</span>` : ""}${rosto(m, p.bloco.tema !== "vorcaro", pos >= 0)}<div class="nome">${esc(m.nome)}</div></button>`;
       }).join("")}</div>
       <div><label for="causo">Conta o causo <span class="suave">(opcional)</span></label>
       <textarea id="causo" rows="2" maxlength="280" placeholder="Por que o ouro vai para essa pessoa?"></textarea></div>
@@ -146,6 +145,7 @@ function desenhar() {
   app.innerHTML = `<div class="entra">${telas[passo.tipo](passo)}</div>`;
   // Textos digitados entram por propriedade, não por HTML.
   if (passo.tipo === "pergunta") document.getElementById("causo").value = (estado.votos[passo.pergunta.id] || {}).causo || "";
+  if (passo.tipo === "capa") iniciarCena(app.querySelector(".cena canvas"));
   if (passo.tipo === "extras") {
     document.getElementById("palpite").value = estado.palpite;
     document.getElementById("faltou").value = estado.faltou;

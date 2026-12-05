@@ -34,17 +34,23 @@ rgba = np.dstack([im.astype(np.uint8), alfa])
 pasta = sys.argv[3] if len(sys.argv) > 3 else "sprites"
 maior = max(y1 - y0 for (_, y0, _, y1) in caixas)
 escala = float(sys.argv[4]) if len(sys.argv) > 4 else ALT / maior
-ALT, LARG = round(maior * escala), round(max(x1 - x0 for (x0, _, x1, _) in caixas) * escala) + 2
+# Cada boneco é centrado pelos pés, para as poses (normal, brinde) não darem salto de lado ao trocar.
+def meio_dos_pes(x0, y0, x1, y1):
+    base = alfa[y1 - max(4, (y1 - y0) // 10):y1, x0:x1].any(axis=0).nonzero()[0]
+    return (base[0] + base[-1]) / 2
+pes = [meio_dos_pes(*c) for c in caixas]
+meia = max(max(p, (x1 - x0) - p) for p, (x0, _, x1, _) in zip(pes, caixas)) * escala
+ALT, LARG = round(maior * escala), 2 * round(meia) + 2
 print("escala", escala, "tamanho", LARG, ALT)
 folha = Image.new("RGB", (LARG * 9, ALT * 2), (47, 122, 69))
-for n, (nome, (x0, y0, x1, y1)) in enumerate(zip(IDS, caixas)):
+for n, (nome, (x0, y0, x1, y1), pe) in enumerate(zip(IDS, caixas, pes)):
     rec = Image.fromarray(rgba[y0:y1, x0:x1], "RGBA")
     w, h = max(1, round((x1 - x0) * escala)), max(1, round((y1 - y0) * escala))
     rec = rec.resize((w, h), Image.LANCZOS)
     a = rec.getchannel("A").point(lambda v: 255 if v > 140 else 0)
     rec.putalpha(a)
     sp = Image.new("RGBA", (LARG, ALT), (0, 0, 0, 0))
-    sp.paste(rec, ((LARG - w) // 2, ALT - h))
+    sp.paste(rec, (round(LARG / 2 - pe * escala), ALT - h))
     sp.save(f"{pasta}/{nome}.png", optimize=True)
     folha.paste(sp, ((n % 9) * LARG, (n // 9) * ALT), sp)
 if len(sys.argv) > 2 and sys.argv[2] != "-": folha.save(sys.argv[2])
