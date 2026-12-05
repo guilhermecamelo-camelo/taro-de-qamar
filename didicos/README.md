@@ -28,4 +28,4 @@ Se o envio falhar, o app oferece mandar o voto como código (`DIDICOS:…`) pelo
 
 ## Editar
 
-Tudo em `dados.js`: nomes, perguntas e as falas do jacaré. Os bonecos em `sprites/` vêm de uma folha única (grade 6x3, fundo magenta, ordem alfabética dos ids), recortada com `python3 recortar-sprites.py folha.png`. A versão com gorro de Natal fica em `sprites/gorro/` e aparece na primeira rodada; o bloco Vorcaro usa a versão sem gorro. A cena da capa é a imagem `capa.webp`. Mudar a ordem ou a quantidade de membros ou perguntas depois que a votação abrir invalida os códigos já enviados.
+Tudo em `dados.js`: nomes, perguntas e as falas do jacaré. Os bonecos em `sprites/` vêm de uma folha única (grade 6x3, fundo magenta, ordem alfabética dos ids), recortada com `python3 recortar-sprites.py folha.png`. A versão com gorro de Natal fica em `sprites/gorro/` e aparece na primeira rodada; o bloco Vorcaro usa a versão sem gorro. A capa é animada por `cena.js` em cima do fundo `fundo.webp`: turma andando, Papai Noel, jacaré e luzes. Mudar a ordem ou a quantidade de membros ou perguntas depois que a votação abrir invalida os códigos já enviados.
