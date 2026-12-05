@@ -1,7 +1,8 @@
 // Tudo que dá para editar sem mexer no resto: quem vota, as perguntas e para onde vão as respostas.
 
-// Cole aqui a URL do Apps Script (ver README). Vazio = modo de teste: nada é enviado.
-const ENDPOINT = "";
+// Para onde vão os votos: a função api/didicos.js, que grava no banco da Vercel (ver README).
+// Vazio = sem banco: o voto sai como código pelo WhatsApp.
+const ENDPOINT = "/api/didicos";
 
 // id: usado no link pessoal (?eu=id) e no nome do boneco em sprites/. nome: o que aparece na tela.
 const MEMBROS = [

@@ -14,7 +14,7 @@ const PASSOS = [
   { tipo: "fim" },
 ];
 
-let estado = { eu: null, passo: 0, votos: {}, palpite: "", faltou: "", enviado: false };
+let estado = { eu: null, passo: 0, votos: {}, palpite: "", faltou: "", enviado: false, viaCodigo: false };
 try { Object.assign(estado, JSON.parse(localStorage.getItem(CHAVE)) || {}); } catch {}
 
 // Link pessoal: ?eu=jayjay já entra identificado.
@@ -114,6 +114,7 @@ const telas = {
       <div><label for="faltou">Que categoria faltou, e quem levaria? <span class="suave">(opcional)</span></label>
       <textarea id="faltou" rows="3" maxlength="400"></textarea></div>
       <p id="erro" class="aviso" hidden></p>
+      <button id="planob" class="link" data-acao="planob" hidden>Mandar pelo WhatsApp mesmo assim</button>
       <button class="btn" data-acao="enviar">Fechar meus votos</button>
       <button class="link" data-acao="voltar">Voltar e revisar</button>
     </div>`,
@@ -121,13 +122,13 @@ const telas = {
   fim: () => `
     <div class="capa pilha centro">
       ${jacare()}
-      <h1><small>${ENDPOINT ? "Voto computado" : "Voto fechado"}</small>Valeu, ${esc(membro(estado.eu).nome)}!</h1>
+      <h1><small>${ENDPOINT && !estado.viaCodigo ? "Voto computado" : "Voto fechado"}</small>Valeu, ${esc(membro(estado.eu).nome)}!</h1>
       <div class="comprovante">
         COMPROVANTE DE VOTAÇÃO<br>DIDICOS AWARDS 2026<hr>
         Eleitor: ${esc(membro(estado.eu).nome).toUpperCase()}<br>Categorias: ${PERGUNTAS.length}<br>Crimes atribuídos: ${BLOCOS.find((b) => b.tema === "vorcaro").perguntas.length * 3}<hr>
         Resultado na festa de Natal, 19/12.<br>Delações não serão aceitas.
       </div>
-      ${ENDPOINT ? `<button class="btn" data-acao="compartilhar">Avisar no grupo que votei</button>` : `
+      ${ENDPOINT && !estado.viaCodigo ? `<button class="btn" data-acao="compartilhar">Avisar no grupo que votei</button>` : `
       <p class="aviso"><b>Falta um passo.</b> Seu voto só conta quando o código secreto chegar no privado do Guilherme. Ninguém consegue ler o código a olho nu.</p>
       <button class="btn" data-acao="mandar">Mandar meu voto no WhatsApp</button>
       <button class="link" data-acao="copiar">Copiar o código</button>`}
@@ -183,9 +184,11 @@ async function enviar(botao) {
       erro.textContent = "Não consegui enviar. Seus votos estão salvos neste aparelho: confira a internet e tente de novo.";
       botao.disabled = false;
       botao.textContent = "Tentar de novo";
+      document.getElementById("planob").hidden = false;
       return;
     }
   }
+  estado.viaCodigo = !ENDPOINT;
   estado.enviado = true;
   ir(PASSOS.length - 1);
 }
@@ -205,6 +208,7 @@ app.addEventListener("click", (e) => {
     voltar: () => ir(estado.passo - (PASSOS[estado.passo - 1].tipo === "quem" ? 2 : 1)),
     trocar: () => { estado.eu = null; estado.votos = {}; ir(1); },
     enviar: () => enviar(alvo),
+    planob: () => { estado.viaCodigo = true; estado.enviado = true; ir(PASSOS.length - 1); },
     refazer: () => { estado.enviado = false; ir(PASSOS.findIndex((p) => p.tipo === "pergunta")); },
     mandar: () => { location.href = "https://wa.me/?text=" + encodeURIComponent("Meu voto no Didicos Awards 🐊\n" + codigo()); },
     copiar: () => navigator.clipboard.writeText(codigo()).then(() => { alvo.textContent = "Código copiado. Cola no privado do Guilherme."; }),

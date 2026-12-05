@@ -6,22 +6,26 @@ Votação do grupo para a festa de Natal (19/12). Site estático, sem build e se
 
 1. Cada um abre o link, de preferência o pessoal: `…/didicos/?eu=jayjay` (os ids estão em `dados.js`).
 2. Em cada uma das 12 categorias monta o pódio: ouro, prata e bronze. Pode contar o causo do ouro.
-3. No fim o app gera um código (`DIDICOS:…`) e abre o WhatsApp para mandar no privado do Guilherme. O código é o voto em JSON, embaralhado em base64: não dá para ler a olho nu.
+3. No fim o voto vai para a função `api/didicos.js`, que grava num Redis da Upstash ligado ao projeto na Vercel. Quem vota de novo substitui o próprio voto.
+
+Ninguém vê o acumulado: a leitura exige uma senha que só existe nas variáveis do projeto na Vercel.
+
+## Ligar o banco (uma vez)
+
+1. Painel da Vercel > projeto > **Storage** > **Create Database** > **Upstash for Redis**, plano grátis. Conecte ao projeto, marcando Production e Preview.
+2. **Settings > Environment Variables**: crie `DIDICOS_SENHA` com uma senha sua, também em Production e Preview.
+3. Faça um novo deploy (Deployments > Redeploy) para as variáveis valerem.
 
 ## Apurar
 
-Cole todas as mensagens recebidas num arquivo `codigos.txt` dentro desta pasta e rode:
-
-    node apurar.js codigos.txt
-
-Sai o `votos.json` com as cédulas, quem já votou e quem falta. Voto repetido: vale o último. Os dois arquivos ficam fora do Git.
+Abra no navegador `…/api/didicos?senha=SUA_SENHA`. Sai o JSON com todas as cédulas e a lista de quem já votou. Salve como `votos.json` (fica fora do Git).
 
 Pontuação sugerida para a apresentação: ouro 3, prata 2, bronze 1.
+
+## Plano B, sem banco
+
+Se o envio falhar, o app oferece mandar o voto como código (`DIDICOS:…`) pelo WhatsApp. Cole os códigos recebidos em `codigos.txt` e rode `node apurar.js codigos.txt`. O código é embaralhado em base64, não criptografado: peça para mandarem no privado.
 
 ## Editar
 
 Tudo em `dados.js`: nomes, perguntas e as falas do jacaré. Os bonecos em `sprites/` vêm de uma folha única (grade 6x3, fundo magenta, ordem alfabética dos ids), recortada com `python3 recortar-sprites.py folha.png`. A cena da capa está em `cena.js`. Mudar a ordem ou a quantidade de membros ou perguntas depois que a votação abrir invalida os códigos já enviados.
-
-## Envio automático (opcional)
-
-Para os votos caírem sozinhos numa planilha Google, siga o cabeçalho de `apps-script.gs` e cole a URL em `ENDPOINT` no `dados.js`.
