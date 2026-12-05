@@ -100,4 +100,4 @@ label { display: block; font-weight: 600; margin-bottom: 6px; }
 @keyframes pisca { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
 @keyframes fogo { from { opacity: .35; transform: scale(.9); } to { opacity: .9; transform: scale(1.1); } }
 @media (prefers-reduced-motion: reduce) { .estrela, .fogo { animation: none; } }
-.boneco { display: block; width: 64px; height: 100px; margin: 0 auto 6px; }
+.boneco { display: block; width: 72px; height: 104px; margin: 0 auto 6px; object-fit: contain; object-position: bottom; }

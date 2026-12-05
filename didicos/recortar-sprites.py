@@ -1,5 +1,7 @@
 # Recorta a folha de bonecos (grade 6x3, fundo magenta, ordem alfabética dos ids) em sprites/ID.png.
-# Uso: python3 recortar-sprites.py folha.png [conferencia.png]
+# Uso: python3 recortar-sprites.py folha.png [conferencia.png] [pasta] [escala]
+# Sem pasta e escala: grava em sprites/ com 150 px de altura e mostra a escala usada.
+# Para a folha com gorro: pasta sprites/gorro e a mesma escala da folha sem gorro, para os corpos baterem.
 import sys
 import numpy as np
 from PIL import Image
@@ -29,7 +31,11 @@ for (y0, y1) in faixas(alfa.any(axis=1), 60):
 assert len(caixas) == len(IDS), f"achei {len(caixas)} bonecos, esperava {len(IDS)}"
 
 rgba = np.dstack([im.astype(np.uint8), alfa])
-escala = ALT / max(y1 - y0 for (_, y0, _, y1) in caixas)
+pasta = sys.argv[3] if len(sys.argv) > 3 else "sprites"
+maior = max(y1 - y0 for (_, y0, _, y1) in caixas)
+escala = float(sys.argv[4]) if len(sys.argv) > 4 else ALT / maior
+ALT, LARG = round(maior * escala), round(max(x1 - x0 for (x0, _, x1, _) in caixas) * escala) + 2
+print("escala", escala, "tamanho", LARG, ALT)
 folha = Image.new("RGB", (LARG * 9, ALT * 2), (47, 122, 69))
 for n, (nome, (x0, y0, x1, y1)) in enumerate(zip(IDS, caixas)):
     rec = Image.fromarray(rgba[y0:y1, x0:x1], "RGBA")
@@ -39,7 +45,6 @@ for n, (nome, (x0, y0, x1, y1)) in enumerate(zip(IDS, caixas)):
     rec.putalpha(a)
     sp = Image.new("RGBA", (LARG, ALT), (0, 0, 0, 0))
     sp.paste(rec, ((LARG - w) // 2, ALT - h))
-    sp.save(f"sprites/{nome}.png", optimize=True)
+    sp.save(f"{pasta}/{nome}.png", optimize=True)
     folha.paste(sp, ((n % 9) * LARG, (n // 9) * ALT), sp)
-    print(nome, w, h)
-if len(sys.argv) > 2: folha.save(sys.argv[2])
+if len(sys.argv) > 2 and sys.argv[2] != "-": folha.save(sys.argv[2])
