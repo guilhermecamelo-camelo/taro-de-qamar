@@ -251,7 +251,9 @@ function iniciarCena(canvas) {
     [[120, 708], [262, 728], [372, 694]].map(([x, y]) => ({ x, y, lado: 1, tipo: "piscina" })),
   );
   const DECK = 705; // acima dessa altura é deck; abaixo, gramado
-  const BEIRA = { x: 480, y: 752, beira: true }; // por onde se entra e sai da piscina
+  // Entrada e saída da piscina: anda até a BEIRA (na grama), pula para DENTRO (já na água) e só
+  // então nada. Para sair, nada até DENTRO e pula de volta para a BEIRA. Assim ninguém nada na grama.
+  const BEIRA = { x: 492, y: 756 }, DENTRO = { x: 378, y: 702 };
   const turma = [];
   const pode = (p, l) => !l.dono && (l.tipo === "churrasco" || l.tipo === "piscina" ? p.acoes[l.tipo].length > 0 : true);
   const livre = (p) => {
@@ -267,11 +269,13 @@ function iniciarCena(canvas) {
     const novo = livre(p);
     p.lugar.dono = null;
     novo.dono = p; p.lugar = novo; p.parado = false; p.copo = 0; p.gole = 0; p.pose = Math.floor(Math.random() * 12);
-    p.rota = [novo];
-    if (novo.tipo === "piscina") p.rota.unshift(BEIRA);
-    const de = p.agua ? BEIRA : p, ate = p.rota[0];
-    if ((de.y < DECK) !== (ate.y < DECK) && Math.min(de.x, ate.x) < 590) p.rota.unshift({ x: 575, y: 735 });
-    if (p.agua && novo.tipo !== "piscina") p.rota.unshift(BEIRA);
+    if (p.agua && novo.tipo === "piscina") { p.rota = [novo]; return; } // só troca de canto, nadando
+    p.rota = [];
+    if (p.agua) p.rota.push({ ...DENTRO, agua: false }, { ...BEIRA, salto: true });
+    const de = p.agua ? BEIRA : p, ate = novo.tipo === "piscina" ? BEIRA : novo;
+    if ((de.y < DECK) !== (ate.y < DECK) && Math.min(de.x, ate.x) < 590) p.rota.push({ x: 575, y: 735 });
+    if (novo.tipo === "piscina") p.rota.push(BEIRA, { ...DENTRO, salto: true, agua: true });
+    p.rota.push(novo);
   }
   MEMBROS.forEach((m, i) => {
     const p = { img: peca("gorro/" + m.id), brinde: peca("gorro-brinde/" + m.id), acoes: {}, vel: sorteio(38, 60), fase: i * 1.3, lado: 1, pulo: 0, copo: 0, gole: 0, pose: i };
@@ -355,15 +359,16 @@ function iniciarCena(canvas) {
       if (!p.parado) { // andando (ou nadando) até o lugar
         const alvo = p.rota[0], dx = alvo.x - p.x, dy = alvo.y - p.y, d = Math.hypot(dx, dy);
         if (d < 4) {
-          if (alvo.beira) p.agua = p.lugar.tipo === "piscina"; // pulou na água ou saiu dela
+          if ("agua" in alvo) p.agua = alvo.agua; // caiu na água ou vai sair dela
           p.rota.shift();
           if (!p.rota.length) { p.parado = true; p.lado = p.lugar.lado; p.espera = p.lugar.tipo === "fila" ? sorteio(4, 7) : sorteio(9, 20); }
           return;
         }
-        const v = p.vel * (p.agua ? 0.6 : 1);
+        const v = p.vel * (alvo.salto ? 3 : p.agua ? 0.6 : 1);
         p.x += (dx / d) * v * dt; p.y += (dy / d) * v * 0.7 * dt;
         if (Math.abs(dx) > 2) p.lado = dx < 0 ? -1 : 1;
-        p.pulo = p.agua ? Math.sin(t * 3 + p.fase) * 2 : Math.abs(Math.sin(t * 9 + p.fase)) * 9; // passinho
+        p.pulo = alvo.salto ? Math.sin(Math.min(1, d / 125) * Math.PI) * 26 // pulo para dentro ou para fora da piscina
+          : p.agua ? Math.sin(t * 3 + p.fase) * 2 : Math.abs(Math.sin(t * 9 + p.fase)) * 9; // nadando ou passinho
         return;
       }
       p.espera -= dt;
@@ -399,6 +404,7 @@ function iniciarCena(canvas) {
     if (juntos) balao("SAÚDE!", mascote.x, mascote.y - 272);
   }
 
+  canvas.turma = turma; // para os testes poderem conferir onde cada um está
   let antes = 0;
   (function passo(ms) {
     if (!canvas.isConnected) return; // saiu da capa: para de desenhar
