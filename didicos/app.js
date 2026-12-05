@@ -59,7 +59,7 @@ function topo(passo) {
 const telas = {
   capa: () => `
     <div class="pilha centro">
-      <div class="cena"><img src="fundo.webp" width="1536" height="1024" alt="A turma no quintal da casa, na beira da Lagoa da Pampulha, com o Mineirão e a Igrejinha ao fundo"><canvas></canvas></div>
+      <div class="cena"><img src="${eDia() ? "fundo-dia.webp" : "fundo.webp"}" width="1536" height="1024" alt="A turma no quintal da casa, na beira da Lagoa da Pampulha, com o Mineirão e a Igrejinha ao fundo"><canvas></canvas></div>
       <h1><small>🍻 Natal 19/12 🎅</small>Didicos Awards 2026</h1>
       <p class="suave">${PERGUNTAS.length} categorias. Em cada uma você monta o pódio: ouro, prata e bronze.<br>Leva uns 5 minutos. O voto é secreto.</p>
       <button class="btn" data-acao="avancar">${estado.eu ? `Entrar como ${esc(membro(estado.eu).nome)}` : "Começar"}</button>

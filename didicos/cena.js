@@ -1,7 +1,16 @@
 // Capa animada: o fundo é a imagem da casa (fundo.webp); por cima, num canvas, a turma anda pelo
 // gramado, o Papai Noel cruza o céu, o jacaré aparece na lagoa e as luzes de Natal piscam.
 // Todas as coordenadas estão em pixels da imagem de fundo (1536 x 1024).
+// De dia (6h às 18h no relógio de quem abre) usa fundo-dia.webp; à noite, fundo.webp. ?hora=dia ou ?hora=noite força um dos dois.
+function eDia() {
+  const forcado = new URLSearchParams(location.search).get("hora");
+  if (forcado) return forcado === "dia";
+  const h = new Date().getHours();
+  return h >= 6 && h < 18;
+}
+
 function iniciarCena(canvas) {
+  const dia = eDia();
   const W = 1536, H = 1024;
   canvas.width = W; canvas.height = H;
   const c = canvas.getContext("2d");
@@ -40,7 +49,7 @@ function iniciarCena(canvas) {
   const fumaca = Array.from({ length: 6 }, (_, i) => i / 6);
 
   function ceu(t) {
-    estrelas.forEach(([x, y, f]) => { c.globalAlpha = 0.25 + 0.75 * Math.abs(Math.sin(t * 1.4 + f)); c.fillStyle = "#fff8e6"; c.fillRect(x, y, 4, 4); });
+    if (!dia) estrelas.forEach(([x, y, f]) => { c.globalAlpha = 0.25 + 0.75 * Math.abs(Math.sin(t * 1.4 + f)); c.fillStyle = "#fff8e6"; c.fillRect(x, y, 4, 4); });
     c.globalAlpha = 1;
     // Papai Noel: atravessa da esquerda para a direita a cada ~22 s
     const k = ((t - noel.t0) % 22) / 9;
@@ -76,7 +85,7 @@ function iniciarCena(canvas) {
       const f = 0.5 + 0.5 * Math.sin(t * 3.2 + i * 2.1); // cada lâmpada pulsa no seu tempo
       const g = c.createRadialGradient(x, y, 0, x, y, 26);
       g.addColorStop(0, CORES[i % CORES.length]); g.addColorStop(1, "rgba(0,0,0,0)");
-      c.globalAlpha = 0.15 + 0.6 * f; c.fillStyle = g; c.fillRect(x - 26, y - 26, 52, 52);
+      c.globalAlpha = (0.15 + 0.6 * f) * (dia ? 0.45 : 1); c.fillStyle = g; c.fillRect(x - 26, y - 26, 52, 52);
     });
     // fogo da churrasqueira tremulando e fumaça subindo
     const fg = c.createRadialGradient(1426, 632, 0, 1426, 632, 70);
