@@ -92,3 +92,5 @@ label { display: block; font-weight: 600; margin-bottom: 6px; }
 @keyframes entra { from { opacity: 0; transform: translateY(10px); } }
 @media (prefers-reduced-motion: reduce) { .entra { animation: none; } }
 .podio span { background: var(--fundo); }
+.cena { display: block; width: 100%; border-radius: 14px; border: 2px solid var(--borda); image-rendering: pixelated; aspect-ratio: 360 / 255; }
+.boneco { display: block; width: 52px; height: 100px; margin: 0 auto 6px; image-rendering: pixelated; }

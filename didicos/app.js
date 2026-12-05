@@ -39,7 +39,7 @@ const jacare = (mini) => {
   if (mini) svg.classList.add("mini");
   return svg.outerHTML;
 };
-const rosto = (m) => `<div class="rosto">${m.foto ? `<img src="fotos/${m.foto}" alt="" loading="lazy">` : esc(m.nome[0])}</div>`;
+const rosto = (m) => `<img class="boneco" src="sprites/${m.id}.png" alt="" width="26" height="50">`;
 const fala = (texto) => `<div class="fala">${jacare(true)}<div class="balao">${esc(texto)}</div></div>`;
 
 function ir(n) {
@@ -57,8 +57,8 @@ function topo(passo) {
 
 const telas = {
   capa: () => `
-    <div class="capa pilha centro">
-      ${jacare()}
+    <div class="pilha centro">
+      <canvas class="cena" role="img" aria-label="A turma no quintal, na beira da Lagoa da Pampulha, com o Mineirão e a Igrejinha ao fundo"></canvas>
       <h1><small>🍻 Natal 19/12 🎅</small>Didicos Awards 2026</h1>
       <p class="suave">${PERGUNTAS.length} categorias. Em cada uma você monta o pódio: ouro, prata e bronze.<br>Leva uns 5 minutos. O voto é secreto.</p>
       <button class="btn" data-acao="avancar">${estado.eu ? `Entrar como ${esc(membro(estado.eu).nome)}` : "Começar"}</button>
@@ -143,6 +143,7 @@ function desenhar() {
   app.innerHTML = `<div class="entra">${telas[passo.tipo](passo)}</div>`;
   // Textos digitados entram por propriedade, não por HTML.
   if (passo.tipo === "pergunta") document.getElementById("causo").value = (estado.votos[passo.pergunta.id] || {}).causo || "";
+  if (passo.tipo === "capa") iniciarCena(app.querySelector(".cena"));
   if (passo.tipo === "extras") {
     document.getElementById("palpite").value = estado.palpite;
     document.getElementById("faltou").value = estado.faltou;

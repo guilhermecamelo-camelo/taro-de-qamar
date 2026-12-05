@@ -3,26 +3,25 @@
 // Cole aqui a URL do Apps Script (ver README). Vazio = modo de teste: nada é enviado.
 const ENDPOINT = "";
 
-// id: usado no link pessoal (?eu=id) e na planilha. nome: o que aparece na tela.
-// foto: arquivo em fotos/. Sem foto, aparecem as iniciais.
+// id: usado no link pessoal (?eu=id) e no nome do boneco em sprites/. nome: o que aparece na tela.
 const MEMBROS = [
-  { id: "arthur", nome: "Arthur", foto: "arthur.jpg" },
-  { id: "cabula", nome: "Cabula", foto: "cabula.jpg" },
-  { id: "carmine", nome: "Carmine", foto: "carmine.jpg" },
-  { id: "daniel-costa", nome: "Daniel Costa", foto: "daniel-costa.jpg" },
-  { id: "daniel-lopes", nome: "Daniel Lopes", foto: "daniel-lopes.jpg" },
-  { id: "fefe", nome: "Fefe", foto: "fefe.jpg" },
-  { id: "gabriel", nome: "Gabriel", foto: "gabriel.jpg" },
-  { id: "guilherme", nome: "Guilherme", foto: "guilherme.jpg" },
-  { id: "jayjay", nome: "Jayjay", foto: "jayjay.jpg" },
-  { id: "leonardo", nome: "Leonardo", foto: "leonardo.jpg" },
-  { id: "lucas", nome: "Lucas", foto: "lucas.jpg" },
-  { id: "marcos", nome: "Marcos", foto: "" },
-  { id: "matheus", nome: "Matheus", foto: "matheus.jpg" },
-  { id: "olavo", nome: "Olavo", foto: "olavo.jpg" },
-  { id: "samuel", nome: "Samuel", foto: "samuel.jpg" },
-  { id: "todeschi", nome: "Todeschi", foto: "todeschi.jpg" },
-  { id: "yuri", nome: "Yuri", foto: "yuri.jpg" },
+  { id: "arthur", nome: "Arthur" },
+  { id: "cabula", nome: "Cabula" },
+  { id: "carmine", nome: "Carmine" },
+  { id: "daniel-costa", nome: "Daniel Costa" },
+  { id: "daniel-lopes", nome: "Daniel Lopes" },
+  { id: "fefe", nome: "Fefe" },
+  { id: "gabriel", nome: "Gabriel" },
+  { id: "guilherme", nome: "Guilherme" },
+  { id: "jayjay", nome: "Jayjay" },
+  { id: "leonardo", nome: "Leonardo" },
+  { id: "lucas", nome: "Lucas" },
+  { id: "marcos", nome: "Marcos" },
+  { id: "matheus", nome: "Matheus" },
+  { id: "olavo", nome: "Olavo" },
+  { id: "samuel", nome: "Samuel" },
+  { id: "todeschi", nome: "Todeschi" },
+  { id: "yuri", nome: "Yuri" },
 ];
 
 // fala: o que o jacaré comenta na pergunta.

@@ -20,7 +20,7 @@ Pontuação sugerida para a apresentação: ouro 3, prata 2, bronze 1.
 
 ## Editar
 
-Tudo em `dados.js`: nomes, fotos (`fotos/`), perguntas e as falas do jacaré. Mudar a ordem ou a quantidade de membros ou perguntas depois que a votação abrir invalida os códigos já enviados.
+Tudo em `dados.js`: nomes, perguntas e as falas do jacaré. Os bonecos em `sprites/` saem das fotos (pasta `fotos/`, fora do Git) com `python3 gerar-sprites.py`. A cena da capa está em `cena.js`. Mudar a ordem ou a quantidade de membros ou perguntas depois que a votação abrir invalida os códigos já enviados.
 
 ## Envio automático (opcional)
 
