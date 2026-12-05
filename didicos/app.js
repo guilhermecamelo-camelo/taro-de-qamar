@@ -39,8 +39,8 @@ const jacare = (mini) => {
   if (mini) svg.classList.add("mini");
   return svg.outerHTML;
 };
-// gorro: usa a versão natalina do boneco (sprites/gorro/).
-const rosto = (m, gorro) => `<img class="boneco" src="sprites/${gorro ? "gorro/" : ""}${m.id}.png" alt="">`;
+// gorro: usa a versão natalina do boneco; brinde: a pose de copo erguido (quem está no pódio).
+const rosto = (m, gorro, brinde) => `<img class="boneco" src="sprites/${gorro ? (brinde ? "gorro-brinde/" : "gorro/") : brinde ? "brinde/" : ""}${m.id}.png" alt="">`;
 const fala = (texto) => `<div class="fala">${jacare(true)}<div class="balao">${esc(texto)}</div></div>`;
 
 function ir(n) {
@@ -95,7 +95,7 @@ const telas = {
       <div class="grade">${MEMBROS.map((m) => {
         const pos = v.ranking.indexOf(m.id);
         return `<button class="carta ${pos >= 0 ? "escolhida" : ""} ${m.id === estado.eu ? "eu" : ""}" data-voto="${m.id}" aria-pressed="${pos >= 0}">
-          ${pos >= 0 ? `<span class="medalha">${MEDALHAS[pos]}</span>` : ""}${rosto(m, p.bloco.tema !== "vorcaro")}<div class="nome">${esc(m.nome)}</div></button>`;
+          ${pos >= 0 ? `<span class="medalha">${MEDALHAS[pos]}</span>` : ""}${rosto(m, p.bloco.tema !== "vorcaro", pos >= 0)}<div class="nome">${esc(m.nome)}</div></button>`;
       }).join("")}</div>
       <div><label for="causo">Conta o causo <span class="suave">(opcional)</span></label>
       <textarea id="causo" rows="2" maxlength="280" placeholder="Por que o ouro vai para essa pessoa?"></textarea></div>

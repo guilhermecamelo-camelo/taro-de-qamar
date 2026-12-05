@@ -94,4 +94,4 @@ label { display: block; font-weight: 600; margin-bottom: 6px; }
 .podio span { background: var(--fundo); }
 .cena { position: relative; border-radius: 14px; border: 2px solid var(--borda); overflow: hidden; aspect-ratio: 3 / 2; }
 .cena img, .cena canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.boneco { display: block; width: 72px; height: 104px; margin: 0 auto 6px; object-fit: contain; object-position: bottom; }
+.boneco { display: block; width: auto; max-width: 100%; height: 104px; margin: 0 auto 6px; object-fit: contain; object-position: bottom; }
