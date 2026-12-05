@@ -220,43 +220,64 @@ function iniciarCena(canvas) {
 
   // ---------- Quintal: a turma e o jacaré da chopeira ----------
   // A turma se espalha por lugares marcados do quintal. Cada lugar tem um tipo, que define o que a
-  // pessoa faz ali: "papo" (parada, virada para o vizinho, brinda de vez em quando), "danca" (perto
-  // da caixa de som, pulando na batida) e "fila" (esperando o chope do jacaré; ao sair, brinda).
-  // lado: 1 = olhando para a direita, -1 = para a esquerda. Só mudam posição, lado e pose
-  // (normal ou brinde): o desenho de cada boneco nunca é alterado.
+  // pessoa faz ali: "papo" (parada, virada para o vizinho; brinda ou bebe de vez em quando), "danca"
+  // (perto da caixa de som), "fila" (esperando o chope do jacaré), "churrasco" (na grelha) e
+  // "piscina" (dentro d'água). lado: 1 = olhando para a direita, -1 = para a esquerda.
+  // Os bonecos nunca são redesenhados aqui: só mudam posição, lado e qual das poses prontas aparece.
+  //
+  // Poses de ação que cada um tem (sprites/acoes/ACAO-ID-N.png). Quem não tem a pose de um tipo
+  // de lugar não vai para lá (churrasco, piscina) ou fica com a pose normal (beber, dança).
+  const ACOES = {
+    beber: {"arthur": 1, "daniel-costa": 2, "guilherme": 1, "marcos": 2, "samuel": 2, "cabula": 3, "jayjay": 3, "matheus": 2, "gabriel": 1, "leonardo": 1, "yuri": 2, "olavo": 1},
+    danca: {"cabula": 2, "daniel-lopes": 1, "leonardo": 3, "olavo": 1, "yuri": 1, "carmine": 1, "fefe": 1, "lucas": 1, "matheus": 1, "todeschi": 1, "arthur": 2, "daniel-costa": 2, "guilherme": 1, "samuel": 3, "jayjay": 1, "marcos": 1, "gabriel": 1},
+    churrasco: {"carmine": 4, "gabriel": 1, "lucas": 3, "todeschi": 2, "arthur": 1, "leonardo": 1, "olavo": 3, "guilherme": 1},
+    piscina: {"fefe": 4, "jayjay": 1, "matheus": 2, "daniel-costa": 1, "guilherme": 1, "marcos": 2, "yuri": 2, "todeschi": 1, "lucas": 1},
+  };
   const LUGARES = [
     // deck
     [610, 684, 1], [692, 678, -1], [885, 657, 1], [958, 662, -1],
     // beira da piscina
-    [112, 812, 1], [200, 816, -1], [335, 808, 1], [458, 778, -1],
+    [112, 812, 1], [200, 816, -1], [335, 808, 1],
     // gramado da esquerda
     [165, 930, 1], [252, 940, -1], [400, 900, 1], [482, 906, -1], [335, 986, 1],
     // meio do gramado
-    [600, 822, 1], [688, 828, -1], [640, 932, 1], [760, 962, -1], [560, 988, 1],
+    [600, 822, 1], [688, 828, -1], [640, 932, 1], [560, 988, 1],
     // gramado da direita
-    [900, 906, 1], [985, 912, -1], [1120, 930, 1], [1202, 936, -1], [1080, 988, -1], [862, 988, 1],
+    [900, 906, 1], [985, 912, -1], [1040, 990, -1], [862, 988, 1],
   ].map(([x, y, lado]) => ({ x, y, lado, tipo: "papo" })).concat(
     [[842, 742], [916, 778], [1002, 748], [1052, 794]].map(([x, y]) => ({ x, y, lado: 1, tipo: "danca" })),
     [[1072, 840], [1006, 852]].map(([x, y]) => ({ x, y, lado: 1, tipo: "fila" })),
+    [[1215, 938], [770, 945]].map(([x, y]) => ({ x, y, lado: 1, tipo: "churrasco" })),
+    [[120, 708], [262, 728], [372, 694]].map(([x, y]) => ({ x, y, lado: 1, tipo: "piscina" })),
   );
   const DECK = 705; // acima dessa altura é deck; abaixo, gramado
+  const BEIRA = { x: 480, y: 752, beira: true }; // por onde se entra e sai da piscina
   const turma = [];
-  const livre = () => {
-    const vagos = LUGARES.filter((l) => !l.dono);
-    return vagos[Math.floor(Math.random() * vagos.length)];
+  const pode = (p, l) => !l.dono && (l.tipo === "churrasco" || l.tipo === "piscina" ? p.acoes[l.tipo].length > 0 : true);
+  const livre = (p) => {
+    const vagos = LUGARES.filter((l) => pode(p, l));
+    // churrasco e piscina são poucos lugares: quem pode ir tem preferência por eles
+    const especiais = vagos.filter((l) => l.tipo === "churrasco" || l.tipo === "piscina");
+    const lista = especiais.length && Math.random() < 0.45 ? especiais : vagos;
+    return lista[Math.floor(Math.random() * lista.length)];
   };
-  // Manda a pessoa para outro lugar. Entre o deck e o lado da piscina, contorna a quina da piscina.
+  // Manda a pessoa para outro lugar. Entre o deck e o lado da piscina, contorna a quina da piscina;
+  // para entrar ou sair da água, passa pela beira.
   function muda(p) {
-    const novo = livre();
-    if (p.lugar) p.lugar.dono = null;
-    novo.dono = p; p.lugar = novo; p.parado = false; p.copo = 0;
+    const novo = livre(p);
+    p.lugar.dono = null;
+    novo.dono = p; p.lugar = novo; p.parado = false; p.copo = 0; p.gole = 0; p.pose = Math.floor(Math.random() * 12);
     p.rota = [novo];
-    if ((p.y < DECK) !== (novo.y < DECK) && Math.min(p.x, novo.x) < 590) p.rota.unshift({ x: 575, y: 735 });
+    if (novo.tipo === "piscina") p.rota.unshift(BEIRA);
+    const de = p.agua ? BEIRA : p, ate = p.rota[0];
+    if ((de.y < DECK) !== (ate.y < DECK) && Math.min(de.x, ate.x) < 590) p.rota.unshift({ x: 575, y: 735 });
+    if (p.agua && novo.tipo !== "piscina") p.rota.unshift(BEIRA);
   }
   MEMBROS.forEach((m, i) => {
-    const p = { img: peca("gorro/" + m.id), brinde: peca("gorro-brinde/" + m.id), vel: sorteio(38, 60), fase: i * 1.3, lado: 1, pulo: 0, copo: 0 };
-    const l = livre(); // já começa espalhada, cada um num lugar
-    l.dono = p; p.lugar = l; p.x = l.x; p.y = l.y; p.lado = l.lado; p.rota = []; p.parado = true; p.espera = sorteio(2, 14);
+    const p = { img: peca("gorro/" + m.id), brinde: peca("gorro-brinde/" + m.id), acoes: {}, vel: sorteio(38, 60), fase: i * 1.3, lado: 1, pulo: 0, copo: 0, gole: 0, pose: i };
+    for (const a in ACOES) p.acoes[a] = Array.from({ length: ACOES[a][m.id] || 0 }, (_, n) => peca(`acoes/${a}-${m.id}-${n + 1}`));
+    const l = livre(p); // já começa espalhada, cada um num lugar
+    l.dono = p; p.lugar = l; p.x = l.x; p.y = l.y; p.lado = l.lado; p.rota = []; p.parado = true; p.espera = sorteio(2, 14); p.agua = l.tipo === "piscina";
     turma.push(p);
   });
 
@@ -286,31 +307,54 @@ function iniciarCena(canvas) {
     c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(texto, x, y - 21);
   }
 
+  // Qual desenho mostrar agora: a pose pronta do que a pessoa está fazendo, ou o boneco normal.
+  function desenho(p, t) {
+    const da = (lista, n) => (lista.length && pronta(lista[n % lista.length]) ? lista[n % lista.length] : null);
+    if (p.agua) return da(p.acoes.piscina, p.pose) || p.img;
+    if (p.parado) {
+      const tipo = p.lugar.tipo;
+      if (p.copo > 0 && pronta(p.brinde)) return p.brinde;
+      if (tipo === "churrasco") return da(p.acoes.churrasco, p.pose) || p.img;
+      if (tipo === "danca") return da(p.acoes.danca, p.pose + Math.floor(t / 1.6 + p.fase)) || p.img;
+      if (p.gole > 0) return da(p.acoes.beber, p.pose) || p.img;
+    }
+    return p.img;
+  }
+
   function gente(t, dt) {
     const juntos = saude(t);
     turma.forEach((p) => {
       if (p.copo > 0) p.copo -= dt;
-      if (!p.parado) { // andando até o lugar
+      if (p.gole > 0) p.gole -= dt;
+      if (!p.parado) { // andando (ou nadando) até o lugar
         const alvo = p.rota[0], dx = alvo.x - p.x, dy = alvo.y - p.y, d = Math.hypot(dx, dy);
         if (d < 4) {
+          if (alvo.beira) p.agua = p.lugar.tipo === "piscina"; // pulou na água ou saiu dela
           p.rota.shift();
-          if (!p.rota.length) { p.parado = true; p.lado = p.lugar.lado; p.espera = p.lugar.tipo === "fila" ? sorteio(4, 7) : sorteio(8, 18); }
+          if (!p.rota.length) { p.parado = true; p.lado = p.lugar.lado; p.espera = p.lugar.tipo === "fila" ? sorteio(4, 7) : sorteio(9, 20); }
           return;
         }
-        p.x += (dx / d) * p.vel * dt; p.y += (dy / d) * p.vel * 0.7 * dt;
+        const v = p.vel * (p.agua ? 0.6 : 1);
+        p.x += (dx / d) * v * dt; p.y += (dy / d) * v * 0.7 * dt;
         if (Math.abs(dx) > 2) p.lado = dx < 0 ? -1 : 1;
-        p.pulo = Math.abs(Math.sin(t * 9 + p.fase)) * 9; // passinho
+        p.pulo = p.agua ? Math.sin(t * 3 + p.fase) * 2 : Math.abs(Math.sin(t * 9 + p.fase)) * 9; // passinho
         return;
       }
       p.espera -= dt;
       const tipo = p.lugar.tipo;
-      if (juntos) p.copo = 0.3;
-      if (tipo === "danca") { // pula na batida da caixa de som e vira de um lado para o outro
-        p.pulo = Math.abs(Math.sin(t * 4.5 + p.fase)) * 12;
-        p.lado = Math.sin(t * 1.6 + p.fase) > 0 ? 1 : -1;
+      if (tipo === "piscina") p.pulo = Math.sin(t * 2.2 + p.fase) * 2; // boiando
+      else if (tipo === "churrasco") p.pulo = 0;
+      else if (tipo === "danca") { // pula na batida da caixa de som
+        if (juntos) p.copo = 0.3;
+        p.pulo = Math.abs(Math.sin(t * 4.5 + p.fase)) * 10;
+        if (!p.acoes.danca.length || p.copo > 0) p.lado = Math.sin(t * 1.6 + p.fase) > 0 ? 1 : -1;
       } else {
-        if (tipo === "fila" && p.espera < 1.4) p.copo = Math.max(p.copo, 0.1); // pegou o chope: brinda antes de sair
-        else if (tipo === "papo" && p.copo <= 0 && Math.random() < dt * 0.1) p.copo = 1.3;
+        if (juntos) p.copo = 0.3;
+        else if (tipo === "fila" && p.espera < 1.5) { // pegou o chope: bebe (ou brinda) antes de sair
+          if (p.acoes.beber.length) p.gole = 0.2; else p.copo = Math.max(p.copo, 0.1);
+        } else if (tipo === "papo" && p.copo <= 0 && p.gole <= 0 && Math.random() < dt * 0.16) {
+          if (p.acoes.beber.length && Math.random() < 0.6) p.gole = 1.6; else p.copo = 1.3;
+        }
         p.pulo = p.copo > 0 ? Math.abs(Math.sin(t * 7 + p.fase)) * 7 : 0;
       }
       if (p.espera <= 0 && !juntos) muda(p);
@@ -319,11 +363,11 @@ function iniciarCena(canvas) {
     c.imageSmoothingEnabled = true; // redução suave, para não deformar os rostos
     [...turma, mascote].sort((a, b) => a.y - b.y).forEach((p) => {
       if (p === mascote) return desenhaMascote(t);
-      const i = p.copo > 0 && pronta(p.brinde) ? p.brinde : p.img;
+      const i = desenho(p, t);
       if (!pronta(i)) return;
       const esc = Math.max(0.74, 0.8 + ((p.y - 708) / 282) * 0.32); // quem está mais perto aparece maior
-      c.fillStyle = "rgba(0,0,0,.28)"; c.beginPath(); c.ellipse(p.x, p.y, 136 * esc * 0.3, 156 * esc * 0.045, 0, 0, 7); c.fill();
-      apoia(c, i, p.x, p.y - p.pulo, esc, p.lado);
+      if (!p.agua) { c.fillStyle = "rgba(0,0,0,.28)"; c.beginPath(); c.ellipse(p.x, p.y, 136 * esc * 0.3, 156 * esc * 0.045, 0, 0, 7); c.fill(); }
+      apoia(c, i, p.x, p.y - p.pulo + (p.agua ? 12 : 0), esc, p.lado);
     });
     c.imageSmoothingEnabled = false;
     if (juntos) balao("SAÚDE!", 1205, 560);
