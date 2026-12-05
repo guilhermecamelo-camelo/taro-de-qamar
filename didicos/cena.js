@@ -130,11 +130,11 @@ function iniciarCena(canvas) {
       if (!img || !img.complete || !img.naturalWidth) return;
       const pulo = Math.max(0, Math.sin(t * 3 + i * 1.7)) > 0.92 ? 2 : Math.sin(t * 2 + i) > 0.3 ? 1 : 0;
       if (l.agua) {
-        c.drawImage(img, 0, 0, 26, 30, l.x, l.y - pulo, 26, 30);
+        c.drawImage(img, 0, 0, 96, 90, l.x - 3, l.y - pulo, 32, 30);
         r(l.x - 2, l.y + 22, 30, 1, "#bfeaff"); r(l.x - 1, l.y + 23, 28, 7, "rgba(58,167,216,.75)");
       } else {
         r(l.x + 5, l.y + 49, 16, 2, "rgba(0,0,0,.25)");
-        c.drawImage(img, l.x, l.y - pulo);
+        c.drawImage(img, l.x - 3, l.y - pulo, 32, 50);
       }
       if (i % 2 === 0) { // gorro de Natal em metade da turma
         const gy = l.y - pulo;

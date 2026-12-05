@@ -20,7 +20,7 @@ Pontuação sugerida para a apresentação: ouro 3, prata 2, bronze 1.
 
 ## Editar
 
-Tudo em `dados.js`: nomes, perguntas e as falas do jacaré. Os bonecos em `sprites/` são desenhados pelo `gerar-sprites.py` a partir das características de cada um (cabelo, barba, óculos, roupa): edite a tabela no topo do arquivo e rode `python3 gerar-sprites.py`. A cena da capa está em `cena.js`. Mudar a ordem ou a quantidade de membros ou perguntas depois que a votação abrir invalida os códigos já enviados.
+Tudo em `dados.js`: nomes, perguntas e as falas do jacaré. Os bonecos em `sprites/` vêm de uma folha única (grade 6x3, fundo magenta, ordem alfabética dos ids), recortada com `python3 recortar-sprites.py folha.png`. A cena da capa está em `cena.js`. Mudar a ordem ou a quantidade de membros ou perguntas depois que a votação abrir invalida os códigos já enviados.
 
 ## Envio automático (opcional)
 

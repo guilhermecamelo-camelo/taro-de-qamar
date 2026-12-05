@@ -39,7 +39,7 @@ const jacare = (mini) => {
   if (mini) svg.classList.add("mini");
   return svg.outerHTML;
 };
-const rosto = (m) => `<img class="boneco" src="sprites/${m.id}.png" alt="" width="26" height="50">`;
+const rosto = (m) => `<img class="boneco" src="sprites/${m.id}.png" alt="" width="96" height="150">`;
 const fala = (texto) => `<div class="fala">${jacare(true)}<div class="balao">${esc(texto)}</div></div>`;
 
 function ir(n) {
