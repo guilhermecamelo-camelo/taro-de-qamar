@@ -1,6 +1,6 @@
 // Capa animada: o fundo é a imagem da casa (fundo.webp); por cima, num canvas, a turma anda pelo
 // gramado e brinda, o jacaré serve o chope, o Papai Noel cruza o céu (com fogos, à noite), barcos passam na lagoa,
-// carros passam na avenida, outro jacaré aparece na água e as luzes de Natal piscam.
+// carros passam na avenida, boias flutuam na piscina, a caixa de som toca, outro jacaré aparece na água e as luzes de Natal piscam.
 // Todas as coordenadas estão em pixels da imagem de fundo (1536 x 1024).
 // De dia (6h às 18h no relógio de quem abre) usa fundo-dia.webp; à noite, fundo.webp. ?hora=dia ou ?hora=noite força um dos dois.
 function eDia() {
@@ -182,6 +182,38 @@ function iniciarCena(canvas) {
     c.globalAlpha = 1;
   }
 
+  // ---------- Piscina e som ----------
+  const boias = [
+    { img: peca("boia-flamingo"), x: 215, y: 712, rx: 95, ry: 16, vel: 0.11, fase: 0 },
+    { img: peca("boia-anel"), x: 330, y: 690, rx: 70, ry: 12, vel: -0.08, fase: 2 },
+  ];
+  const respingo = { quadros: [1, 2, 3, 4].map((n) => peca("respingo" + n)), x: 150, y: 700 };
+  const caixa = peca("caixa-som");
+
+  function lazer(t) {
+    // boias: giram devagar pela piscina, subindo e descendo com a água
+    boias.forEach((b) => {
+      const a = t * b.vel * Math.PI * 2 + b.fase;
+      apoia(c, b.img, b.x + Math.cos(a) * b.rx, b.y + Math.sin(a) * b.ry + Math.sin(t * 2 + b.fase) * 1.5, 0.9, Math.sin(a) > 0 ? -1 : 1);
+    });
+    // respingo: a cada 6 s alguma coisa cai na água, cada vez num canto
+    const n = Math.floor(t / 6), k = (t % 6) / 0.7;
+    if (n > 0 && k < 1) apoia(c, respingo.quadros[Math.min(3, Math.floor(k * 4))], 110 + acaso(n) * 290, 672 + acaso(n + 3) * 50, 0.9);
+    // caixa de som: pulsa na batida e solta notas
+    if (pronta(caixa)) {
+      const bate = Math.max(0, Math.sin(t * 9)) * 0.05, w = caixa.naturalWidth, h = caixa.naturalHeight * (1 + bate);
+      c.fillStyle = "rgba(0,0,0,.28)"; c.beginPath(); c.ellipse(946, 694, 30, 6, 0, 0, 7); c.fill();
+      c.drawImage(caixa, 920, 694 - h, w, h);
+      c.font = "bold 30px 'Courier New', monospace"; c.textAlign = "center"; c.textBaseline = "middle";
+      for (let i = 0; i < 3; i++) {
+        const s = (t * 0.45 + i / 3) % 1;
+        c.globalAlpha = Math.min(1, s * 5, (1 - s) * 2); c.fillStyle = dia ? "#3a2a6b" : CORES[i];
+        c.fillText(i % 2 ? "♪" : "♫", 985 + Math.sin(s * 7 + i) * 12 + s * 18, 640 - s * 70);
+      }
+      c.globalAlpha = 1;
+    }
+  }
+
   // ---------- Gramado: a turma e o jacaré da chopeira ----------
   // Onde dá para andar: desvia da piscina e do deck (em cima, à esquerda), do canteiro, do jacaré
   // na chopeira e da churrasqueira (à direita) e das plantas dos cantos de baixo.
@@ -268,7 +300,7 @@ function iniciarCena(canvas) {
     const t = ms / 1000, dt = Math.min(0.1, t - antes); antes = t;
     c.clearRect(0, 0, W, H);
     c.imageSmoothingEnabled = false;
-    ceu(t); atras(t, dt); pisca(t); gente(t, dt);
+    ceu(t); atras(t, dt); pisca(t); lazer(t); gente(t, dt);
     requestAnimationFrame(passo);
   })(0);
 }
