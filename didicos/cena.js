@@ -1,4 +1,4 @@
-// Capa animada: o fundo é a imagem da casa (fundo.webp); por cima, num canvas, a turma anda pelo
+// Capa animada: o fundo é a imagem da casa (fundo.webp), desenhada num canvas; por cima, a turma anda pelo
 // gramado e brinda, o jacaré serve o chope, o Papai Noel cruza o céu (com fogos, à noite), barcos passam na lagoa,
 // carros passam na avenida, boias flutuam na piscina, a caixa de som toca, outro jacaré aparece na água e as luzes de Natal piscam.
 // Todas as coordenadas estão em pixels da imagem de fundo (1536 x 1024).
@@ -27,7 +27,11 @@ function iniciarCena(canvas) {
   const ct = tras.getContext("2d");
   const FAIXA = [365, 560]; // só essa faixa de altura tem coisa passando atrás de planta
   let frente = null;
-  const fundo = img(dia ? "fundo-dia.webp" : "fundo.webp");
+  // O fundo é desenhado no próprio canvas. Se o carregamento falhar, tenta de novo (até 3 vezes).
+  const arquivoFundo = dia ? "fundo-dia.webp" : "fundo.webp";
+  const fundo = img(arquivoFundo);
+  let tentativas = 0;
+  fundo.onerror = () => { if (++tentativas <= 3) setTimeout(() => { fundo.src = arquivoFundo + "?t=" + tentativas; }, 800 * tentativas); };
   fundo.onload = () => {
     const m = document.createElement("canvas"); m.width = W; m.height = H;
     const cm = m.getContext("2d");
@@ -214,28 +218,46 @@ function iniciarCena(canvas) {
     }
   }
 
-  // ---------- Gramado: a turma e o jacaré da chopeira ----------
-  // Onde dá para andar: desvia da piscina e do deck (em cima, à esquerda), do canteiro, do jacaré
-  // na chopeira e da churrasqueira (à direita) e das plantas dos cantos de baixo.
-  const Y0 = 708, Y1 = 990;
-  const xMin = (y) => (y < 800 ? 590 : y < 900 ? 150 : 190);
-  const xMax = (y) => (y < 740 ? 990 : y < 850 ? 1085 : 1235);
+  // ---------- Quintal: a turma e o jacaré da chopeira ----------
+  // A turma se espalha por lugares marcados do quintal. Cada lugar tem um tipo, que define o que a
+  // pessoa faz ali: "papo" (parada, virada para o vizinho, brinda de vez em quando), "danca" (perto
+  // da caixa de som, pulando na batida) e "fila" (esperando o chope do jacaré; ao sair, brinda).
+  // lado: 1 = olhando para a direita, -1 = para a esquerda. Só mudam posição, lado e pose
+  // (normal ou brinde): o desenho de cada boneco nunca é alterado.
+  const LUGARES = [
+    // deck
+    [610, 684, 1], [692, 678, -1], [885, 657, 1], [958, 662, -1],
+    // beira da piscina
+    [112, 812, 1], [200, 816, -1], [335, 808, 1], [458, 778, -1],
+    // gramado da esquerda
+    [165, 930, 1], [252, 940, -1], [400, 900, 1], [482, 906, -1], [335, 986, 1],
+    // meio do gramado
+    [600, 822, 1], [688, 828, -1], [640, 932, 1], [760, 962, -1], [560, 988, 1],
+    // gramado da direita
+    [900, 906, 1], [985, 912, -1], [1120, 930, 1], [1202, 936, -1], [1080, 988, -1], [862, 988, 1],
+  ].map(([x, y, lado]) => ({ x, y, lado, tipo: "papo" })).concat(
+    [[842, 742], [916, 778], [1002, 748], [1052, 794]].map(([x, y]) => ({ x, y, lado: 1, tipo: "danca" })),
+    [[1072, 840], [1006, 852]].map(([x, y]) => ({ x, y, lado: 1, tipo: "fila" })),
+  );
+  const DECK = 705; // acima dessa altura é deck; abaixo, gramado
   const turma = [];
-  // Sorteia um lugar longe dos destinos dos outros, para a turma não se amontoar.
-  const ponto = () => {
-    let p;
-    for (let n = 0; n < 40; n++) {
-      const y = sorteio(Y0, Y1); p = { x: sorteio(xMin(y), xMax(y)), y };
-      if (turma.every((o) => Math.hypot(o.alvo.x - p.x, (o.alvo.y - p.y) * 2) > 105)) break;
-    }
-    return p;
+  const livre = () => {
+    const vagos = LUGARES.filter((l) => !l.dono);
+    return vagos[Math.floor(Math.random() * vagos.length)];
   };
+  // Manda a pessoa para outro lugar. Entre o deck e o lado da piscina, contorna a quina da piscina.
+  function muda(p) {
+    const novo = livre();
+    if (p.lugar) p.lugar.dono = null;
+    novo.dono = p; p.lugar = novo; p.parado = false; p.copo = 0;
+    p.rota = [novo];
+    if ((p.y < DECK) !== (novo.y < DECK) && Math.min(p.x, novo.x) < 590) p.rota.unshift({ x: 575, y: 735 });
+  }
   MEMBROS.forEach((m, i) => {
-    const p = ponto();
-    turma.push({
-      img: peca("gorro/" + m.id), brinde: peca("gorro-brinde/" + m.id),
-      x: p.x, y: p.y, alvo: p, espera: sorteio(0, 5), vel: sorteio(34, 58), fase: i * 1.3, lado: 1, pulo: 0, copo: 0,
-    });
+    const p = { img: peca("gorro/" + m.id), brinde: peca("gorro-brinde/" + m.id), vel: sorteio(38, 60), fase: i * 1.3, lado: 1, pulo: 0, copo: 0 };
+    const l = livre(); // já começa espalhada, cada um num lugar
+    l.dono = p; p.lugar = l; p.x = l.x; p.y = l.y; p.lado = l.lado; p.rota = []; p.parado = true; p.espera = sorteio(2, 14);
+    turma.push(p);
   });
 
   // O mascote: quase sempre servindo chope (o barril do desenho cobre o barril do fundo);
@@ -268,29 +290,42 @@ function iniciarCena(canvas) {
     const juntos = saude(t);
     turma.forEach((p) => {
       if (p.copo > 0) p.copo -= dt;
-      if (p.espera > 0) { // parado, batendo papo; de vez em quando ergue o copo
-        p.espera -= dt;
-        if (juntos) { p.copo = 0.3; p.espera = Math.max(p.espera, 0.4); }
-        else if (p.copo <= 0 && Math.random() < dt * 0.12) p.copo = 1.3;
-        p.pulo = p.copo > 0 ? Math.abs(Math.sin(t * 7 + p.fase)) * 7 : 0;
-        if (p.espera <= 0) { p.alvo = ponto(); p.copo = 0; }
+      if (!p.parado) { // andando até o lugar
+        const alvo = p.rota[0], dx = alvo.x - p.x, dy = alvo.y - p.y, d = Math.hypot(dx, dy);
+        if (d < 4) {
+          p.rota.shift();
+          if (!p.rota.length) { p.parado = true; p.lado = p.lugar.lado; p.espera = p.lugar.tipo === "fila" ? sorteio(4, 7) : sorteio(8, 18); }
+          return;
+        }
+        p.x += (dx / d) * p.vel * dt; p.y += (dy / d) * p.vel * 0.7 * dt;
+        if (Math.abs(dx) > 2) p.lado = dx < 0 ? -1 : 1;
+        p.pulo = Math.abs(Math.sin(t * 9 + p.fase)) * 9; // passinho
         return;
       }
-      const dx = p.alvo.x - p.x, dy = p.alvo.y - p.y, d = Math.hypot(dx, dy);
-      if (d < 4) { p.espera = sorteio(1.5, 6); return; }
-      p.x += (dx / d) * p.vel * dt; p.y += (dy / d) * p.vel * 0.6 * dt;
-      p.lado = dx < 0 ? -1 : 1;
-      p.pulo = Math.abs(Math.sin(t * 9 + p.fase)) * 9; // passinho
+      p.espera -= dt;
+      const tipo = p.lugar.tipo;
+      if (juntos) p.copo = 0.3;
+      if (tipo === "danca") { // pula na batida da caixa de som e vira de um lado para o outro
+        p.pulo = Math.abs(Math.sin(t * 4.5 + p.fase)) * 12;
+        p.lado = Math.sin(t * 1.6 + p.fase) > 0 ? 1 : -1;
+      } else {
+        if (tipo === "fila" && p.espera < 1.4) p.copo = Math.max(p.copo, 0.1); // pegou o chope: brinda antes de sair
+        else if (tipo === "papo" && p.copo <= 0 && Math.random() < dt * 0.1) p.copo = 1.3;
+        p.pulo = p.copo > 0 ? Math.abs(Math.sin(t * 7 + p.fase)) * 7 : 0;
+      }
+      if (p.espera <= 0 && !juntos) muda(p);
     });
     // quem está mais embaixo na tela fica na frente; o mascote entra na mesma fila
+    c.imageSmoothingEnabled = true; // redução suave, para não deformar os rostos
     [...turma, mascote].sort((a, b) => a.y - b.y).forEach((p) => {
       if (p === mascote) return desenhaMascote(t);
       const i = p.copo > 0 && pronta(p.brinde) ? p.brinde : p.img;
       if (!pronta(i)) return;
-      const esc = 0.8 + ((p.y - Y0) / (Y1 - Y0)) * 0.32; // quem está mais perto aparece maior
+      const esc = Math.max(0.74, 0.8 + ((p.y - 708) / 282) * 0.32); // quem está mais perto aparece maior
       c.fillStyle = "rgba(0,0,0,.28)"; c.beginPath(); c.ellipse(p.x, p.y, 136 * esc * 0.3, 156 * esc * 0.045, 0, 0, 7); c.fill();
       apoia(c, i, p.x, p.y - p.pulo, esc, p.lado);
     });
+    c.imageSmoothingEnabled = false;
     if (juntos) balao("SAÚDE!", 1205, 560);
   }
 
@@ -299,6 +334,7 @@ function iniciarCena(canvas) {
     if (!canvas.isConnected) return; // saiu da capa: para de desenhar
     const t = ms / 1000, dt = Math.min(0.1, t - antes); antes = t;
     c.clearRect(0, 0, W, H);
+    if (pronta(fundo)) { c.imageSmoothingEnabled = true; c.drawImage(fundo, 0, 0, W, H); }
     c.imageSmoothingEnabled = false;
     ceu(t); atras(t, dt); pisca(t); lazer(t); gente(t, dt);
     requestAnimationFrame(passo);
