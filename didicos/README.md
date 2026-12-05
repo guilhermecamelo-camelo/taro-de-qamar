@@ -28,4 +28,4 @@ Se o envio falhar, o app oferece mandar o voto como código (`DIDICOS:…`) pelo
 
 ## Editar
 
-Tudo em `dados.js`: nomes, perguntas e as falas do jacaré. Os bonecos em `sprites/` vêm de uma folha única (grade 6x3, fundo magenta, ordem alfabética dos ids), recortada com `python3 recortar-sprites.py folha.png`. A cena da capa está em `cena.js`. Mudar a ordem ou a quantidade de membros ou perguntas depois que a votação abrir invalida os códigos já enviados.
+Tudo em `dados.js`: nomes, perguntas e as falas do jacaré. Os bonecos em `sprites/` vêm de uma folha única (grade 6x3, fundo magenta, ordem alfabética dos ids), recortada com `python3 recortar-sprites.py folha.png`. A cena da capa é a imagem `capa.webp`. Mudar a ordem ou a quantidade de membros ou perguntas depois que a votação abrir invalida os códigos já enviados.
