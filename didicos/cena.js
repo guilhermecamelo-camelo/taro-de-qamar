@@ -281,21 +281,47 @@ function iniciarCena(canvas) {
     turma.push(p);
   });
 
-  // O mascote: quase sempre servindo chope (o barril do desenho cobre o barril do fundo);
-  // de tempos em tempos larga a torneira e ergue o copo.
-  const mascote = { servindo: peca("mascote2"), brindando: peca("mascote1"), y: 832 };
+  // O mascote tem uma rotina que se repete: serve chope (o barril do desenho cobre o barril do
+  // fundo), toma um gole, anda até a churrasqueira, vira a carne, volta, serve de novo e dança.
+  const mq = (n) => peca("mascote-" + n);
+  const mascote = {
+    servindo: peca("mascote2"), brindando: peca("mascote1"),
+    anda: [1, 2, 3, 4].map((n) => mq("anda" + n)), pega: [mq("pega1"), mq("pega2")], bebe: mq("bebe"), danca: mq("danca"),
+    x: 1205, y: 832,
+  };
+  const CHOPE = { x: 1205, y: 832 }, GRELHA = { x: 1335, y: 850 };
+  const ROTINA = [["serve", 9], ["bebe", 2.5], ["vai", 2.6], ["grelha", 7], ["volta", 2.6], ["serve", 8], ["danca", 3.5]];
+  const CICLO = ROTINA.reduce((s, [, d]) => s + d, 0);
   const SAUDE = 16; // a cada tantos segundos, todo mundo que está parado brinda junto
   const saude = (t) => t > 6 && t % SAUDE < 2.2;
 
   function desenhaMascote(t) {
-    const livre = saude(t) || (t + 5) % 11 < 2.5;
-    const i = livre ? mascote.brindando : mascote.servindo;
-    if (!pronta(i)) return;
-    const esc = 0.5, w = i.naturalWidth * esc, h = i.naturalHeight * esc;
-    c.fillStyle = "rgba(0,0,0,.28)"; c.beginPath(); c.ellipse(1205, mascote.y - 2, 78, 11, 0, 0, 7); c.fill();
-    // servindo: canto de baixo à direita casa com o barril do fundo; brindando: mesmo lugar dos pés
-    const x = livre ? 1118 : 1382 - w, sobe = livre ? Math.abs(Math.sin(t * 6)) * 5 : Math.sin(t * 8) > 0.6 ? 2 : 0;
-    c.drawImage(i, Math.round(x), Math.round(mascote.y - h - sobe), w, h);
+    let k = t % CICLO, fase = ROTINA[0];
+    for (const f of ROTINA) { if (k < f[1]) { fase = f; break; } k -= f[1]; }
+    const [nome, dur] = fase, p = k / dur, ESC = 0.63;
+    const sombra = (x, y) => { c.fillStyle = "rgba(0,0,0,.28)"; c.beginPath(); c.ellipse(x, y - 2, 78, 11, 0, 0, 7); c.fill(); };
+    if (nome === "vai" || nome === "volta") {
+      const de = nome === "vai" ? CHOPE : GRELHA, ate = nome === "vai" ? GRELHA : CHOPE;
+      mascote.x = de.x + (ate.x - de.x) * p; mascote.y = de.y + (ate.y - de.y) * p;
+      sombra(mascote.x, mascote.y);
+      return apoia(c, mascote.anda[Math.floor(t * 7) % 4], mascote.x, mascote.y, ESC, nome === "vai" ? 1 : -1);
+    }
+    if (nome === "grelha") {
+      mascote.x = GRELHA.x; mascote.y = GRELHA.y;
+      sombra(mascote.x, mascote.y);
+      return apoia(c, mascote.pega[Math.floor(t * 1.6) % 2], mascote.x + 12, mascote.y, ESC, 1);
+    }
+    mascote.x = CHOPE.x; mascote.y = CHOPE.y;
+    sombra(mascote.x, mascote.y);
+    if (saude(t)) { // larga o que estiver fazendo e ergue o copo
+      const i = mascote.brindando;
+      if (pronta(i)) c.drawImage(i, 1118, Math.round(mascote.y - i.naturalHeight * 0.5 - Math.abs(Math.sin(t * 6)) * 5), i.naturalWidth * 0.5, i.naturalHeight * 0.5);
+    } else if (nome === "bebe") apoia(c, mascote.bebe, mascote.x + 4, mascote.y, ESC, 1);
+    else if (nome === "danca") apoia(c, mascote.danca, mascote.x, mascote.y - Math.abs(Math.sin(t * 4.5)) * 10, ESC, Math.sin(t * 2.2) > 0 ? 1 : -1);
+    else if (pronta(mascote.servindo)) { // canto de baixo à direita casa com o barril do fundo
+      const i = mascote.servindo, w = i.naturalWidth * 0.5, h = i.naturalHeight * 0.5;
+      c.drawImage(i, Math.round(1382 - w), Math.round(mascote.y - h - (Math.sin(t * 8) > 0.6 ? 2 : 0)), w, h);
+    }
   }
 
   function balao(texto, x, y) {
@@ -370,7 +396,7 @@ function iniciarCena(canvas) {
       apoia(c, i, p.x, p.y - p.pulo + (p.agua ? 12 : 0), esc, p.lado);
     });
     c.imageSmoothingEnabled = false;
-    if (juntos) balao("SAÚDE!", 1205, 560);
+    if (juntos) balao("SAÚDE!", mascote.x, mascote.y - 272);
   }
 
   let antes = 0;
