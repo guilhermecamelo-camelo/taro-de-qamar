@@ -71,7 +71,7 @@ const BLOCOS_CLASSICAS = [
     tema: "trofeu",
     selo: "Tradição",
     titulo: "Categorias Clássicas",
-    abertura: "Os troféus de sempre. Nas 14 primeiras você vota na turma; depois vêm o rolê, o bar e o acontecimento do ano. Aqui não tem pódio: é um voto só por categoria.",
+    abertura: "Os troféus de sempre. Nas 15 primeiras você vota na turma; depois vêm o rolê, o bar e o acontecimento do ano. Aqui não tem pódio: é um voto só por categoria.",
     perguntas: [
       { id: "alcoolatra", texto: "Alcoólatra do grupo", fala: "Sempre com um copo na mão e uma história para contar." },
       { id: "fofoqueiro", texto: "Fofoqueiro do grupo", fala: "O mestre das informações privilegiadas." },
@@ -87,6 +87,7 @@ const BLOCOS_CLASSICAS = [
       { id: "topa-tudo", texto: "Topa tudo do grupo", fala: "Chamou, foi." },
       { id: "vagabundo", texto: "Vagabundo do grupo", fala: "O mais folgado. Trabalhar que é bom, nada." },
       { id: "sabe-tudo", texto: "Sabe tudo do grupo", fala: "Tem opinião sobre tudo, inclusive sobre este voto." },
+      { id: "amado", texto: "Mais amado do grupo", fala: "O Leo leva desde 2023. Será que perde o posto?" },
       {
         id: "role", texto: "Rolê do ano", fala: "Só os mais fortes chegaram até aqui.",
         opcoes: [
