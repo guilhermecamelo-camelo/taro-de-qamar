@@ -7,7 +7,8 @@ Votação do grupo para a festa de Natal (19/12). Site estático, sem build e se
 1. Cada um abre o link, de preferência o pessoal: `…/didicos/?eu=jayjay` (os ids estão em `dados.js`).
 2. Depois de dizer quem é, volta para a capa, que passa a mostrar as duas votações: **Quem é mais provável de…** (13 categorias, com o bloco Vorcaro) e **Clássicos do Ano** (18). Cada cartão mostra em qual a pessoa já votou, mesmo que tenha sido em outro aparelho.
 3. No Quem é mais provável de…, cada categoria é um pódio: ouro, prata e bronze. Nos Clássicos é um voto só por categoria (`escolhas: 1` em `dados.js`); rolê, bar e acontecimento do ano têm candidatos fixos. Nas duas dá para contar o causo.
-4. No fim o voto vai para a função `api/didicos.js`, que grava num Redis da Upstash ligado ao projeto na Vercel. Quem vota de novo substitui o próprio voto.
+4. **Didicos Analytics**: para cada um dos outros 16, duas notas de 0 a 10 (presença nos rolês e qualidade da resenha). Ninguém avalia a si mesmo. Quem avança sem mexer na régua fica com o 5 que está na tela.
+5. No fim o voto vai para a função `api/didicos.js`, que grava num Redis da Upstash ligado ao projeto na Vercel. Quem vota de novo substitui o próprio voto.
 
 Ninguém vê o acumulado: a leitura exige uma senha que só existe nas variáveis do projeto na Vercel.
 
@@ -24,6 +25,10 @@ Abra no navegador `…/api/didicos?senha=SUA_SENHA`. Sai o JSON com todas as cé
 Sem senha, a função só responde a situação de cada pessoa em cada votação (`…/api/didicos?painel=1`: quem começou e quem fechou), nunca o voto. É isso que alimenta o painel "Quem já votou" no fim da capa, aberto para todos. "Começou" é marcado no primeiro voto que a pessoa dá numa votação. Quem ainda não terminou tem um botão "Cobrar", que abre o WhatsApp com a mensagem pronta e o link pessoal da pessoa; quem clica escolhe para qual conversa mandar (o site não guarda telefone de ninguém).
 
 Pontuação sugerida para a apresentação do Quem é mais provável de…: ouro 3, prata 2, bronze 1. Nos Clássicos é contagem simples.
+
+## Gráfico do Didicos Analytics
+
+Abra `…/didicos/analytics/` e digite a senha da apuração. A página tira a média das notas que cada um recebeu e põe as carinhas no gráfico: presença na horizontal, resenha na vertical. A linha de cada eixo é a média do grupo, e os cantos são os quadrantes de `QUADRANTES`, em `dados.js`. Para ensaiar a apresentação sem tocar nos votos, `…/didicos/analytics/?demo=1` mostra o gráfico com notas sorteadas. As cédulas brutas saem em `…/api/didicos?senha=SUA_SENHA&votacao=analytics`.
 
 ## Plano B, sem banco
 

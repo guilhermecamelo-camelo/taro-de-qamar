@@ -122,6 +122,31 @@ const BLOCOS_CLASSICAS = [
   },
 ];
 
+// Terceira votação: Didicos Analytics. Cada pessoa dá duas notas de 0 a 10 para cada um dos outros.
+// min e max: o que aparece nas pontas da régua.
+const EIXOS = [
+  { id: "presenca", titulo: "Presença nos rolês", min: "nunca aparece", max: "não perde um rolê" },
+  { id: "resenha", titulo: "Qualidade da resenha", min: "resenha fraca", max: "resenha de elite" },
+];
+// Os quatro cantos do gráfico (analytics/index.html). A linha que divide cada eixo é a média do grupo.
+const QUADRANTES = [
+  { presenca: "alta", resenha: "alta", icone: "🐐", nome: "Ídolo do grupo" },
+  { presenca: "baixa", resenha: "alta", icone: "💎", nome: "Craque de vidro" },
+  { presenca: "alta", resenha: "baixa", icone: "🪑", nome: "Cumpridor de tabela" },
+  { presenca: "baixa", resenha: "baixa", icone: "👻", nome: "Ex-Didico em atividade" },
+];
+const BLOCOS_ANALYTICS = [
+  {
+    id: "analytics",
+    tema: "analytics",
+    selo: "Dados",
+    titulo: "Didicos Analytics 2026",
+    abertura: "Duas notas de 0 a 10 para cada Didico, menos você: presença nos rolês e qualidade da resenha. A média de cada um vira um ponto no gráfico, que sai no dia do Awards. Os cantos: 🐐 Ídolo do grupo, 💎 Craque de vidro, 🪑 Cumpridor de tabela e 👻 Ex-Didico em atividade.",
+    // Uma "pergunta" por integrante. alvo: quem recebe as notas (ninguém avalia a si mesmo).
+    perguntas: MEMBROS.map((m) => ({ id: m.id, alvo: m.id, nota: true, texto: m.nome })),
+  },
+];
+
 // As votações que aparecem na capa. Didicos Awards é o conjunto das duas. id: vai junto com o voto, para a função saber em qual gaveta guardar.
 // saideira: mostra as duas perguntas finais (palpite e categoria que faltou).
 // escolhas: quantos nomes por categoria. 3 (padrão) é o pódio de ouro, prata e bronze; 1 é voto único.
@@ -135,5 +160,10 @@ const VOTACOES = [
     id: "classicas", icone: "🏆", titulo: "Clássicos do Ano", descricao: "O chato, o fofoqueiro, o topa tudo, o rolê, o bar e o acontecimento do ano.",
     blocos: BLOCOS_CLASSICAS, escolhas: 1,
     aviso: "🏆🍻 Já votei nos Clássicos do Ano do Didicos Awards 2026. Falta você escolher o mais chato do grupo.",
+  },
+  {
+    id: "analytics", icone: "📊", titulo: "Didicos Analytics", descricao: "Notas de presença e de resenha para cada um.",
+    blocos: BLOCOS_ANALYTICS,
+    aviso: "📊🍻 Já dei minhas notas no Didicos Analytics 2026. Vem ver em qual canto do gráfico você vai parar.",
   },
 ];
