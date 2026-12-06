@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<script>
+  // Sem a barra no fim (/didicos/resultados), os arquivos da página não são encontrados: corrige o endereço.
+  if (!/\/$|\.html$/.test(location.pathname)) location.replace(location.pathname + "/" + location.search + location.hash);
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Didicos Awards 2026: resultados</title>
+<style>
+  :root { --fundo: #0f2a1c; --carta: #1d4a32; --borda: #2f6a49; --tinta: #fff8e6; --suave: #b9cdb8; --destaque: #f2a900; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--fundo); color: var(--tinta); font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 20px 16px 80px; }
+  h1 { font: 700 2.2rem/1.1 Georgia, serif; text-align: center; margin: 0 0 4px; }
+  h2 { font: 700 1.5rem Georgia, serif; margin: 36px 0 4px; }
+  .suave { color: var(--suave); font-size: .9rem; margin: 0 0 12px; }
+  .centro { text-align: center; }
+  form { display: flex; gap: 8px; max-width: 420px; margin: 24px auto; }
+  input, button { font: inherit; padding: 12px; border-radius: 12px; border: 2px solid var(--borda); }
+  input { flex: 1; background: rgba(0,0,0,.25); color: var(--tinta); }
+  button { background: var(--destaque); color: #1b1300; font-weight: 700; border-color: var(--destaque); cursor: pointer; }
+  button.leve { background: none; color: var(--suave); border-color: var(--borda); font-weight: 400; padding: 8px 12px; font-size: .85rem; }
+  #erro { color: #ffb4a8; text-align: center; }
+  /* Cada categoria é uma gaveta: fechada mostra só o nome, aberta mostra o pódio. */
+  details { background: var(--carta); border: 2px solid var(--borda); border-radius: 14px; margin-top: 10px; }
+  summary { cursor: pointer; padding: 14px 16px; font: 700 1.1rem Georgia, serif; display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+  summary small { font: 400 .8rem system-ui, sans-serif; color: var(--suave); white-space: nowrap; }
+  details[open] { border-color: var(--destaque); }
+  .miolo { padding: 0 16px 16px; }
+  .podio { display: flex; justify-content: center; align-items: flex-end; gap: 10px; margin: 6px 0 14px; }
+  .degrau { flex: 1; max-width: 210px; text-align: center; font-weight: 700; }
+  .degrau img { display: block; height: 110px; margin: 0 auto 4px; }
+  .degrau .icone { font-size: 3.4rem; line-height: 1.3; }
+  .degrau .base { border-radius: 10px 10px 0 0; background: var(--borda); padding: 8px 4px; margin-top: 6px; font-size: 1.5rem; }
+  .degrau.p1 .base { min-height: 96px; background: #b8860b; } .degrau.p2 .base { min-height: 66px; } .degrau.p3 .base { min-height: 44px; }
+  .degrau .pts { display: block; font: 400 .78rem system-ui, sans-serif; color: var(--tinta); opacity: .85; }
+  .resto { margin: 0; padding: 0; list-style: none; font-size: .9rem; columns: 2; column-gap: 24px; }
+  .resto li { display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 1px solid var(--borda); break-inside: avoid; }
+  .causos { margin: 14px 0 0; padding: 0; list-style: none; font-size: .9rem; }
+  .causos li { background: rgba(0,0,0,.2); border-radius: 10px; padding: 8px 12px; margin-top: 6px; font-style: italic; }
+  .causos b { font-style: normal; }
+  .barra { display: flex; gap: 8px; justify-content: center; margin: 14px 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Didicos Awards 2026</h1>
+  <p class="suave centro" id="sub">Os resultados só abrem com a senha da apuração.</p>
+  <form id="porta"><input id="senha" type="password" placeholder="Senha da apuração" autocomplete="off"><button>Abrir</button></form>
+  <p id="erro" hidden></p>
+  <div id="saida"></div>
+</main>
+<script src="../dados.js"></script>
+<script>
+// Lê as cédulas das duas votações de categorias (com a senha), conta e monta um pódio por categoria.
+// Quem é mais provável de…: ouro vale 3, prata 2, bronze 1. Clássicos do Ano: cada voto vale 1.
+// ?demo=1 mostra a página com votos sorteados, para ensaiar a apresentação sem tocar nos votos.
+const PONTOS = [3, 2, 1];
+const MEDALHAS = ["🥇", "🥈", "🥉"];
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+// As votações que têm categorias (o Didicos Analytics tem a página dele, em ../analytics/).
+const COM_CATEGORIAS = VOTACOES.filter((v) => v.blocos.some((b) => b.perguntas.some((p) => !p.nota)));
+const candidatos = (p) => p.opcoes || MEMBROS;
+
+// Soma os pontos de uma categoria. Devolve os candidatos em ordem, com pontos, votos de primeiro lugar e posição
+// (empate divide a mesma posição).
+function contar(v, p, cedulas) {
+  const n = v.escolhas || 3;
+  const placar = new Map(candidatos(p).map((c) => [c.id, { ...c, pontos: 0, ouros: 0 }]));
+  const causos = [];
+  let votos = 0;
+  for (const c of cedulas) {
+    const voto = c.votos.find((x) => x.pergunta === p.id);
+    if (!voto || !voto.ranking.length) continue;
+    votos++;
+    // Cédula antiga dos Clássicos, de quando havia pódio: só o primeiro nome conta.
+    voto.ranking.slice(0, n).forEach((id, i) => {
+      const alvo = placar.get(id);
+      if (!alvo) return;
+      alvo.pontos += n === 1 ? 1 : PONTOS[i];
+      if (i === 0) alvo.ouros++;
+    });
+    if ((voto.causo || "").trim() && placar.has(voto.ranking[0])) causos.push({ para: placar.get(voto.ranking[0]).nome, texto: voto.causo.trim() });
+  }
+  const ordem = [...placar.values()].filter((x) => x.pontos > 0).sort((a, b) => b.pontos - a.pontos || b.ouros - a.ouros || a.nome.localeCompare(b.nome));
+  ordem.forEach((x, i) => { x.pos = i > 0 && ordem[i - 1].pontos === x.pontos && ordem[i - 1].ouros === x.ouros ? ordem[i - 1].pos : i + 1; });
+  return { ordem, causos, votos };
+}
+
+const figura = (x, primeiro) => (x.icone ? `<div class="icone">${x.icone}</div>` : `<img src="../sprites/${primeiro ? "brinde/" : ""}${x.id}.png" alt="">`);
+const unidade = (v, n) => ((v.escolhas || 3) === 1 ? (n === 1 ? "voto" : "votos") : n === 1 ? "ponto" : "pontos");
+
+function categoria(v, p, bloco, cedulas) {
+  const { ordem, causos, votos } = contar(v, p, cedulas);
+  const titulo = bloco.titulo.endsWith("…") || bloco.tema === "vorcaro" ? `Mais provável de… ${p.texto.charAt(0).toLowerCase()}${p.texto.slice(1)}` : p.texto;
+  if (!ordem.length) return `<details><summary>${esc(titulo)}<small>sem votos</small></summary></details>`;
+  // No pódio entram as três primeiras posições, na ordem prata, ouro, bronze.
+  const top = ordem.slice(0, 3);
+  const degrau = (x, i) => (x ? `<div class="degrau p${i + 1}">${figura(x, i === 0)}${esc(x.nome)}<div class="base">${MEDALHAS[x.pos - 1] || x.pos + "º"}<span class="pts">${x.pontos} ${unidade(v, x.pontos)}</span></div></div>` : "");
+  return `
+  <details>
+    <summary>${esc(titulo)}<small>${votos} ${votos === 1 ? "cédula" : "cédulas"}</small></summary>
+    <div class="miolo">
+      <div class="podio">${degrau(top[1], 1)}${degrau(top[0], 0)}${degrau(top[2], 2)}</div>
+      ${ordem.length > 3 ? `<ul class="resto">${ordem.slice(3).map((x) => `<li><span>${x.pos}º ${esc(x.nome)}</span><span>${x.pontos}</span></li>`).join("")}</ul>` : ""}
+      ${causos.length ? `<ul class="causos">${causos.map((c) => `<li><b>Para ${esc(c.para)}:</b> ${esc(c.texto)}</li>`).join("")}</ul>` : ""}
+    </div>
+  </details>`;
+}
+
+function desenhar(porVotacao) {
+  document.getElementById("sub").textContent = "Toque numa categoria para revelar o pódio.";
+  document.getElementById("saida").innerHTML = `
+    <div class="barra"><button class="leve" data-abrir="1">Abrir todas</button><button class="leve" data-abrir="">Fechar todas</button></div>
+    ${COM_CATEGORIAS.map((v) => {
+      const cedulas = porVotacao[v.id] || [];
+      const faltou = cedulas.map((c) => (c.faltou || "").trim()).filter(Boolean);
+      return `
+      <h2>${v.icone} ${esc(v.titulo)}</h2>
+      <p class="suave">${cedulas.length} de ${MEMBROS.length} votaram. ${(v.escolhas || 3) === 1 ? "Cada voto vale 1." : "Ouro vale 3, prata 2, bronze 1."}</p>
+      ${v.blocos.map((b) => b.perguntas.filter((p) => !p.nota && !p.livre).map((p) => categoria(v, p, b, cedulas)).join("")).join("")}
+      ${faltou.length ? `<details><summary>Categorias que faltaram, segundo a turma<small>${faltou.length}</small></summary><div class="miolo"><ul class="causos">${faltou.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div></details>` : ""}`;
+    }).join("")}`;
+}
+
+// Votos sorteados para o ensaio: cada pessoa com um "peso" diferente por categoria.
+function demo() {
+  const saida = {};
+  for (const v of COM_CATEGORIAS) {
+    saida[v.id] = MEMBROS.slice(0, 13).map((m, i) => ({
+      votante: m.id,
+      faltou: i === 2 ? "Rei do karaokê: Fefe" : "",
+      votos: v.blocos.flatMap((b) => b.perguntas.filter((p) => !p.nota && !p.livre).map((p, j) => {
+        const cs = candidatos(p);
+        const ordem = cs.map((c, k) => [Math.sin((k + 1) * (j + 2) * 1.3) * 3 + Math.sin(i * 7 + k * 3 + j), c.id]).sort((a, b) => b[0] - a[0]).map((x) => x[1]);
+        return { pergunta: p.id, ranking: ordem.slice(0, v.escolhas || 3), causo: i === 4 ? "Porque todo mundo viu." : "" };
+      })),
+    }));
+  }
+  return saida;
+}
+
+const porta = document.getElementById("porta");
+async function abrir(senha) {
+  const erro = document.getElementById("erro");
+  erro.hidden = true;
+  try {
+    const porVotacao = {};
+    for (const v of COM_CATEGORIAS) {
+      const r = await (await fetch(`${ENDPOINT}?votacao=${v.id}&senha=${encodeURIComponent(senha)}`)).json();
+      if (!r.ok) throw new Error(r.erro || "sem resposta");
+      porVotacao[v.id] = r.cedulas;
+    }
+    porta.hidden = true;
+    desenhar(porVotacao);
+  } catch (e) {
+    erro.hidden = false;
+    erro.textContent = "Não abriu: " + e.message + ".";
+  }
+}
+porta.addEventListener("submit", (e) => { e.preventDefault(); abrir(document.getElementById("senha").value); });
+document.getElementById("saida").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-abrir]");
+  if (b) document.querySelectorAll("details").forEach((d) => { d.open = !!b.dataset.abrir; });
+});
+if (new URLSearchParams(location.search).has("demo")) {
+  porta.hidden = true;
+  desenhar(demo());
+  document.getElementById("sub").textContent = "Ensaio com votos sorteados. Não são os votos de verdade. Toque numa categoria para revelar.";
+}
+</script>
+</body>
+</html>

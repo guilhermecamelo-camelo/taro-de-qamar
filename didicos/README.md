@@ -26,6 +26,10 @@ Sem senha, a função só responde a situação de cada pessoa em cada votação
 
 Pontuação sugerida para a apresentação do Quem é mais provável de…: ouro 3, prata 2, bronze 1. Nos Clássicos é contagem simples.
 
+## Página de resultados
+
+Abra `…/didicos/resultados/` e digite a senha da apuração. A página conta as cédulas das duas votações de categorias e mostra um pódio por categoria, fechado até alguém tocar nele: dá para revelar um por vez na festa. No Quem é mais provável de…, ouro vale 3, prata 2 e bronze 1; nos Clássicos do Ano cada voto vale 1 (de cédula antiga, com três nomes, só conta o primeiro). Empate em pontos é desfeito por quem teve mais primeiros lugares. Os causos aparecem sem o nome de quem escreveu. Para ensaiar, `…/didicos/resultados/?demo=1` usa votos sorteados.
+
 ## Gráfico do Didicos Analytics
 
 Abra `…/didicos/analytics/` e digite a senha da apuração. A página tira a média das notas que cada um recebeu e põe as carinhas no gráfico: presença na horizontal, resenha na vertical. A linha de cada eixo é a média do grupo, e os cantos são os quadrantes de `QUADRANTES`, em `dados.js`. Para ensaiar a apresentação sem tocar nos votos, `…/didicos/analytics/?demo=1` mostra o gráfico com notas sorteadas. As cédulas brutas saem em `…/api/didicos?senha=SUA_SENHA&votacao=analytics`.
