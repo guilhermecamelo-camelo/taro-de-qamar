@@ -1,0 +1,6 @@
+
+# Didicos: conversa do grupo e tudo que deriva dela ficam fora do Git
+didicos/etl/saida/
+didicos/etl/entrada/
+_chat.txt
+*.db
