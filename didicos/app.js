@@ -58,20 +58,32 @@ const cedula = () => estado.v[estado.atual];
 const passoAtual = () => atual().passos[cedula().passo];
 const respondida = (p, voto, v = atual()) => !!voto && (p.livre ? !!(voto.texto || "").trim() : voto.ranking.length === v.escolhas);
 
-// O que o servidor sabe: em quais votações esta pessoa já votou (em qualquer aparelho).
-let servidor = { eu: null, votou: {} };
+// O que o servidor sabe: quem começou e quem fechou cada votação. É o painel da capa, aberto para todos.
+// Só diz a situação de cada um, nunca o voto.
+let painel = null;
+const noPainel = (v, lista, id) => !!painel && ((painel[v.id] || {})[lista] || []).includes(id);
 async function consultar() {
-  const eu = estado.eu;
-  if (!ENDPOINT || !eu || servidor.eu === eu) return;
-  servidor = { eu, votou: {} };
+  if (!ENDPOINT) return;
   try {
-    const r = await (await fetch(ENDPOINT + "?votante=" + encodeURIComponent(eu))).json();
-    if (!r.ok || estado.eu !== eu) return;
-    servidor.votou = r.votou || {};
-    // Só os cartões são refeitos, para a animação da capa não recomeçar.
+    const r = await (await fetch(ENDPOINT + "?painel=1")).json();
+    if (!r.ok) return;
+    painel = r.painel;
+    // Só os cartões e a tabela são refeitos, para a animação da capa não recomeçar.
     const urnas = document.getElementById("urnas");
     if (urnas) urnas.innerHTML = cartoes();
-  } catch { servidor.eu = null; }
+    const quadro = document.getElementById("painel");
+    if (quadro) quadro.innerHTML = tabela();
+  } catch {}
+}
+
+// Avisa o servidor que a pessoa começou uma votação (uma vez só por votação).
+function avisarInicio(v) {
+  const c = estado.v[v.id], eu = estado.eu;
+  if (!ENDPOINT || !eu || c.avisou || c.enviado || !Object.values(c.votos).some((x) => x.ranking.length)) return;
+  c.avisou = true;
+  fetch(ENDPOINT, { method: "POST", body: JSON.stringify({ acao: "iniciou", votacao: v.id, votante: eu }) })
+    .then((r) => { if (!r.ok) throw 0; salvar(); })
+    .catch(() => { c.avisou = false; });
 }
 
 // Sem servidor, o voto viaja como um código: o JSON compacto em base64, que o apurar.js sabe ler.
@@ -128,7 +140,7 @@ function situacao(v) {
   const c = estado.v[v.id];
   const feitas = v.perguntas.filter((p) => respondida(p, c.votos[p.id], v)).length;
   if (c.enviado && c.viaCodigo) return { classe: "ok", selo: "✅ Voto fechado", texto: "Confira se o código chegou no privado do Camelo.", botao: "Ver comprovante" };
-  if (c.enviado || servidor.votou[v.id]) {
+  if (c.enviado || noPainel(v, "votou", estado.eu)) {
     return { classe: "ok", selo: "✅ Você já votou", texto: c.enviado ? "Dá para mudar o voto até a festa." : "Votar de novo substitui o voto anterior.", botao: c.enviado ? "Ver comprovante" : "Votar de novo" };
   }
   if (feitas || c.passo > 0) {
@@ -150,6 +162,17 @@ const cartoes = () => VOTACOES.map((v) => {
       </button>`;
 }).join("");
 
+// Painel: uma linha por pessoa, uma coluna por votação.
+const SINAIS = { nada: ["⚪", "não começou"], meio: ["🟡", "começou"], ok: ["✅", "terminou"] };
+function tabela() {
+  if (!painel) return `<p class="suave">Carregando o painel…</p>`;
+  const sinal = (v, m) => SINAIS[noPainel(v, "votou", m.id) ? "ok" : noPainel(v, "iniciou", m.id) ? "meio" : "nada"];
+  return `
+    <div class="linha cab"><span></span>${VOTACOES.map((v) => `<span title="${esc(v.titulo)}">${v.icone}</span>`).join("")}</div>
+    ${MEMBROS.map((m) => `<div class="linha ${m.id === estado.eu ? "eu" : ""}"><span>${esc(m.nome)}</span>${VOTACOES.map((v) => { const [e, t] = sinal(v, m); return `<span title="${t}" aria-label="${esc(v.titulo)}: ${t}">${e}</span>`; }).join("")}</div>`).join("")}
+    <p class="suave legenda">${VOTACOES.map((v) => `${v.icone} ${esc(v.titulo)}`).join(" · ")}<br>${Object.values(SINAIS).map(([e, t]) => `${e} ${t}`).join(" · ")}</p>`;
+}
+
 const telas = {
   capa: () => `
     <div class="pilha centro">
@@ -161,6 +184,7 @@ const telas = {
       <button class="link" data-acao="trocar">Não sou ${esc(membro(estado.eu).nome)}</button>` : `
       <p class="suave">${VOTACOES.length} votações abertas: uma com pódio de ouro, prata e bronze, outra com um voto por categoria.<br>O voto é secreto.</p>
       <button class="btn" data-acao="entrar">Começar</button>`}
+      ${ENDPOINT ? `<h2 class="titulo-painel">Quem já votou</h2><div id="painel" class="painel">${tabela()}</div>` : ""}
     </div>`,
 
   quem: () => `
@@ -279,7 +303,7 @@ function desenhar() {
     campo.value = (passo.pergunta.livre ? v.texto : v.causo) || "";
   }
   if (tipo === "capa") iniciarCena(app.querySelector(".cena canvas"));
-  if (tipo === "capa") consultar();
+  if (tipo === "capa") { consultar(); VOTACOES.forEach(avisarInicio); }
   if (tipo === "extras" && atual().saideira) {
     document.getElementById("palpite").value = cedula().palpite;
     document.getElementById("faltou").value = cedula().faltou;
@@ -295,6 +319,7 @@ function votar(id) {
   else if (v.ranking.length < atual().escolhas) v.ranking.push(id);
   else return;
   salvar();
+  avisarInicio(atual());
   const y = window.scrollY;
   desenhar();
   window.scrollTo(0, y);
@@ -316,7 +341,6 @@ async function enviar(botao) {
       // Sem cabeçalho de tipo: assim o navegador não faz preflight.
       const r = await (await fetch(ENDPOINT, { method: "POST", body: JSON.stringify(dados) })).json();
       if (!r.ok) throw new Error(r.erro || "resposta inesperada");
-      if (servidor.eu === estado.eu) servidor.votou[v.id] = true;
     } catch (e) {
       erro.hidden = false;
       erro.textContent = "Não consegui enviar. Seus votos estão salvos neste aparelho: confira a internet e tente de novo.";

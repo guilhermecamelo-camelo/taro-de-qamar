@@ -1,6 +1,8 @@
 // Didicos Awards: guarda os votos num Redis da Upstash (plano grátis, ligado pelo painel da Vercel).
 // POST  /api/didicos                 grava a cédula de um votante (a última enviada substitui a anterior)
 // GET   /api/didicos?votante=id      diz só em quais votações essa pessoa já votou, sem mostrar o voto
+// POST  /api/didicos {acao:"iniciou"} marca que a pessoa começou uma votação (para o painel)
+// GET   /api/didicos?painel=1        quem começou e quem fechou cada votação, aberto para todos, sem mostrar o voto
 // GET   /api/didicos?senha=...       devolve todas as cédulas; só funciona com a senha de DIDICOS_SENHA
 //                                    (&votacao=classicas para a segunda votação)
 // Ninguém consegue ler o acumulado sem a senha, e a senha não fica no código.
@@ -49,12 +51,25 @@ module.exports = async (req, res) => {
     if (req.method === "POST") {
       let corpo = req.body;
       if (typeof corpo === "string") { try { corpo = JSON.parse(corpo); } catch { corpo = null; } }
+      if (corpo && corpo.acao === "iniciou") {
+        const chave = chaveDe(corpo.votacao);
+        if (!chave || !ID.test(corpo.votante)) return res.status(400).json({ ok: false, erro: "pedido inválido" });
+        await redis("SADD", chave + ":iniciou", corpo.votante);
+        return res.status(200).json({ ok: true });
+      }
       const cedula = validar(corpo);
       const chave = chaveDe(corpo && corpo.votacao);
       if (!cedula || !chave) return res.status(400).json({ ok: false, erro: "cédula inválida" });
       cedula.data = new Date().toISOString();
       await redis("HSET", chave, cedula.votante, JSON.stringify(cedula));
       return res.status(200).json({ ok: true });
+    }
+    if (req.method === "GET" && req.query.painel) {
+      const painel = {};
+      for (const [id, chave] of Object.entries(CHAVES)) {
+        painel[id] = { iniciou: (await redis("SMEMBERS", chave + ":iniciou")) || [], votou: (await redis("HKEYS", chave)) || [] };
+      }
+      return res.status(200).json({ ok: true, painel });
     }
     if (req.method === "GET" && req.query.votante) {
       if (!ID.test(req.query.votante)) return res.status(400).json({ ok: false, erro: "votante inválido" });
