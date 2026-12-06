@@ -86,6 +86,7 @@ const BLOCOS_CLASSICAS = [
         opcoes: [
           { id: "comida-di-buteco", icone: "🚐", nome: "Comida di Buteco do Didicos", detalhe: "Seis bares num dia, com van, camisa e boné (18/04)" },
           { id: "carnaval", icone: "🎭", nome: "Carnaval Didicos" },
+          { id: "detona-carnaval", icone: "🎉", nome: "Detona no Carnaval" },
           { id: "niver-detona", icone: "🎂", nome: "Aniversários no Detona" },
           { id: "niver-cla", icone: "🎸", nome: "Aniversário no Clã", detalhe: "Com banda e o baixo quebrado (26/09)" },
         ],
