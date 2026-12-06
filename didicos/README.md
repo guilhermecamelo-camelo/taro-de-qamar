@@ -7,7 +7,7 @@ Votação do grupo para a festa de Natal (19/12). Site estático, sem build e se
 1. Cada um abre o link, de preferência o pessoal: `…/didicos/?eu=jayjay` (os ids estão em `dados.js`).
 2. Depois de dizer quem é, volta para a capa, que passa a mostrar as duas votações: **Quem é mais provável de…** (13 categorias, com o bloco Vorcaro) e **Clássicos do Ano** (18). Cada cartão mostra em qual a pessoa já votou, mesmo que tenha sido em outro aparelho.
 3. No Quem é mais provável de…, cada categoria é um pódio: ouro, prata e bronze. Nos Clássicos é um voto só por categoria (`escolhas: 1` em `dados.js`); rolê, bar e acontecimento do ano têm candidatos fixos. Nas duas dá para contar o causo.
-4. **Didicos Analytics**: para cada um dos outros 16, duas notas de 0 a 10 (presença nos rolês e qualidade da resenha). Ninguém avalia a si mesmo. Quem avança sem mexer na régua fica com o 5 que está na tela.
+4. **Didicos Analytics**: para cada um dos outros 16, duas notas de 0 a 10 (presença nos rolês e qualidade da resenha). Ninguém avalia a si mesmo. Só avança quem tocar nas duas réguas; para dar 5, basta tocar na régua onde ela está.
 5. No fim o voto vai para a função `api/didicos.js`, que grava num Redis da Upstash ligado ao projeto na Vercel. Quem vota de novo substitui o próprio voto.
 
 Ninguém vê o acumulado: a leitura exige uma senha que só existe nas variáveis do projeto na Vercel.

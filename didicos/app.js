@@ -19,7 +19,7 @@ const votacao = (id) => VOTACOES.find((v) => v.id === id);
 const candidatos = (p) => p.opcoes || MEMBROS;
 const novaCedula = () => ({ passo: 0, votos: {}, palpite: "", faltou: "", enviado: false, viaCodigo: false });
 const votoVazio = () => ({ ranking: [], causo: "", texto: "" });
-const respondida = (p, voto, v = atual()) => !!voto && (p.nota ? Array.isArray(voto.notas) : p.livre ? !!(voto.texto || "").trim() : voto.ranking.length === v.escolhas);
+const respondida = (p, voto, v = atual()) => !!voto && (p.nota ? Array.isArray(voto.notas) && voto.notas.every((n) => n != null) : p.livre ? !!(voto.texto || "").trim() : voto.ranking.length === v.escolhas);
 // Na votação de notas ninguém avalia a si mesmo: a própria pessoa sai do roteiro.
 const passosDe = (v) => v.passos.filter((p) => !(p.pergunta && p.pergunta.alvo === estado.eu));
 const perguntasDe = (v) => v.perguntas.filter((p) => p.alvo !== estado.eu);
@@ -86,7 +86,7 @@ async function consultar() {
 // Avisa o servidor que a pessoa começou uma votação (uma vez só por votação).
 function avisarInicio(v) {
   const c = estado.v[v.id], eu = estado.eu;
-  if (!ENDPOINT || !eu || c.avisou || c.enviado || !Object.values(c.votos).some((x) => x.ranking.length || x.notas)) return;
+  if (!ENDPOINT || !eu || c.avisou || c.enviado || !Object.values(c.votos).some((x) => x.ranking.length || (x.notas || []).some((n) => n != null))) return;
   c.avisou = true;
   fetch(ENDPOINT, { method: "POST", body: JSON.stringify({ acao: "iniciou", votacao: v.id, votante: eu }) })
     .then((r) => { if (!r.ok) throw 0; salvar(); })
@@ -229,7 +229,9 @@ const telas = {
       <h2>${esc(q.texto)}</h2></div>
       ${fala(q.fala)}`;
     if (q.nota) {
-      const notas = v.notas || EIXOS.map(() => 5);
+      // Régua que ainda não foi tocada não tem nota (null): aparece apagada, parada no meio.
+      const notas = v.notas || EIXOS.map(() => null);
+      const faltam = notas.filter((n) => n == null).length;
       return `
     <div class="pilha">
       ${topo(p)}
@@ -237,12 +239,12 @@ const telas = {
       <img class="boneco grande" src="sprites/${q.alvo}.png" alt="">
       <h2>${esc(q.texto)}</h2></div>
       ${EIXOS.map((e, i) => `
-      <div class="regua"><label for="nota-${i}">${esc(e.titulo)} <output id="valor-${i}">${notas[i]}</output></label>
-      <input type="range" id="nota-${i}" min="0" max="10" step="1" value="${notas[i]}">
+      <div class="regua ${notas[i] == null ? "virgem" : ""}"><label for="nota-${i}">${esc(e.titulo)} <output id="valor-${i}">${notas[i] ?? "–"}</output></label>
+      <input type="range" id="nota-${i}" min="0" max="10" step="1" value="${notas[i] ?? 5}">
       <div class="pontas suave"><span>0 · ${esc(e.min)}</span><span>${esc(e.max)} · 10</span></div></div>`).join("")}
     </div>
     <div class="rodape"><div>
-      <button class="btn" data-acao="avancar">Próxima</button>
+      <button class="btn" data-acao="avancar" ${faltam ? "disabled" : ""}>${rotuloNotas(faltam)}</button>
     </div></div>`;
     }
     if (q.livre) return `
@@ -342,13 +344,20 @@ function desenhar() {
   }
 }
 
-// Tela de notas: guarda o que as réguas mostram. Quem avança sem mexer fica com o 5 que está na tela.
-function guardarNotas() {
-  const q = passoAtual().pergunta;
-  if (!q || !q.nota) return;
-  (cedula().votos[q.id] ||= votoVazio()).notas = EIXOS.map((e, i) => Number(document.getElementById("nota-" + i).value));
+// Tela de notas: só vale a régua que a pessoa tocou. Sem tocar nas duas, não avança.
+const rotuloNotas = (faltam) => (faltam === 0 ? "Próxima" : faltam === 1 ? "Falta mexer em uma régua" : "Mexa nas duas réguas");
+function tocarRegua(campo) {
+  const q = passoAtual().pergunta, i = Number(campo.id.replace("nota-", ""));
+  const voto = (cedula().votos[q.id] ||= votoVazio());
+  voto.notas ||= EIXOS.map(() => null);
+  voto.notas[i] = Number(campo.value);
   salvar();
   avisarInicio(atual());
+  document.getElementById("valor-" + i).textContent = campo.value;
+  campo.closest(".regua").classList.remove("virgem");
+  const faltam = voto.notas.filter((n) => n == null).length, botao = app.querySelector(".rodape .btn");
+  botao.disabled = faltam > 0;
+  botao.textContent = rotuloNotas(faltam);
 }
 
 function votar(id) {
@@ -413,7 +422,7 @@ app.addEventListener("click", (e) => {
     // Quem já está identificado pula a tela "quem é você".
     entrar: () => sair("quem"),
     inicio: () => sair("capa"),
-    avancar: () => { guardarNotas(); ir(cedula().passo + 1); },
+    avancar: () => ir(cedula().passo + 1),
     voltar: () => (cedula().passo === 0 ? sair("capa") : ir(cedula().passo - 1)),
     trocar: () => { trocarDe(null); sair("quem"); },
     enviar: () => enviar(alvo),
@@ -430,13 +439,13 @@ app.addEventListener("click", (e) => {
   acoes[alvo.dataset.acao]?.();
 });
 
+// Tocar na régua sem arrastar também conta: é assim que se dá nota 5, que é onde ela começa.
+app.addEventListener("click", (e) => { if (e.target.type === "range" && estado.atual) tocarRegua(e.target); });
+
 app.addEventListener("input", (e) => {
   if (!estado.atual) return;
   const passo = passoAtual(), c = cedula();
-  if (e.target.type === "range") {
-    document.getElementById(e.target.id.replace("nota", "valor")).textContent = e.target.value;
-    return guardarNotas();
-  }
+  if (e.target.type === "range") return tocarRegua(e.target);
   if (e.target.id === "causo") (c.votos[passo.pergunta.id] ||= votoVazio()).causo = e.target.value;
   if (e.target.id === "texto") {
     (c.votos[passo.pergunta.id] ||= votoVazio()).texto = e.target.value;

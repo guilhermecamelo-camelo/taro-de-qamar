@@ -139,3 +139,5 @@ body[data-tema="analytics"] {
 .regua input[type="range"] { width: 100%; height: 36px; margin: 0; accent-color: var(--destaque); }
 .regua .pontas { display: flex; justify-content: space-between; gap: 12px; font-size: .78rem; }
 .regua .pontas span + span { text-align: right; }
+.regua.virgem input[type="range"] { opacity: .45; }
+.regua.virgem output { color: var(--suave); }
