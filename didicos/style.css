@@ -101,15 +101,17 @@ body[data-tema="trofeu"] {
   --fundo: #141a3a; --fundo2: #232c5e; --suave: #b6bedf; --carta: #232b5a; --borda: #3d4a8f; --roupa: #1b2350;
 }
 .urna {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; width: 100%; text-align: left; padding: 14px 12px;
-  background: var(--carta); border: 2px solid var(--borda); border-radius: 16px;
+  display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 9px 12px;
+  background: var(--carta); border: 2px solid var(--borda); border-radius: 14px;
 }
 .urna:active { transform: scale(.98); }
-.urna .icone { font-size: 2.4rem; flex: none; }
-.urna .miolo { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.urna b { font: 700 1.15rem Georgia, serif; }
-.urna .status { margin-top: 6px; font-weight: 700; font-size: .9rem; }
-.urna .seta { width: 100%; text-align: right; color: var(--destaque); font-weight: 700; font-size: .86rem; }
+.urna .icone { font-size: 1.6rem; flex: none; }
+.urna .miolo { flex: 1; display: flex; flex-direction: column; min-width: 0; text-align: left; }
+.urna b { font: 700 1.05rem Georgia, serif; }
+.urna .status { font-size: .82rem; color: var(--suave); }
+.urna .miolo .suave { font-size: .78rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.urna .seta { flex: none; color: var(--destaque); font-weight: 700; font-size: .86rem; }
+#urnas.pilha > * + * { margin-top: 8px; }
 .urna.ok { border-color: #4fbf6b; }
 .urna.meio { border-color: var(--destaque); }
 .grade.opcoes { grid-template-columns: repeat(2, 1fr); }

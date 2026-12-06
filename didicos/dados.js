@@ -113,7 +113,7 @@ const BLOCOS_CLASSICAS = [
   },
 ];
 
-// As votações do menu. id: vai junto com o voto, para a função saber em qual gaveta guardar.
+// As votações que aparecem na capa. id: vai junto com o voto, para a função saber em qual gaveta guardar.
 // saideira: mostra as duas perguntas finais (palpite e categoria que faltou).
 // escolhas: quantos nomes por categoria. 3 (padrão) é o pódio de ouro, prata e bronze; 1 é voto único.
 const VOTACOES = [

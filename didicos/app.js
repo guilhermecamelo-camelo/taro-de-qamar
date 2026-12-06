@@ -1,5 +1,5 @@
 // Didicos Awards: uma tela por vez, estado salvo no aparelho, envio no final.
-// Fora de uma votação existem três telas (capa, quem é você, menu). Dentro, cada votação tem o seu roteiro.
+// Fora de uma votação existem duas telas: a capa, que também lista as votações, e o "quem é você". Dentro, cada votação tem o seu roteiro.
 const CHAVE = "didicos-awards-2026";
 const MEDALHAS = ["🥇", "🥈", "🥉"];
 const app = document.getElementById("app");
@@ -28,7 +28,7 @@ try {
     // Formato antigo, de quando só existia o Didicos Awards (a capa e o "quem é você" eram os passos 0 e 1).
     const c = { ...novaCedula(), votos: salvo.votos || {}, palpite: salvo.palpite || "", faltou: salvo.faltou || "", enviado: !!salvo.enviado, viaCodigo: !!salvo.viaCodigo };
     c.passo = Math.max(0, (salvo.passo || 0) - 2);
-    estado = { eu: salvo.eu, fora: salvo.enviado ? "menu" : "capa", atual: !salvo.enviado && salvo.passo >= 2 ? "awards" : null, v: { awards: c } };
+    estado = { eu: salvo.eu, fora: "capa", atual: null, v: { awards: c } };
   }
 } catch {}
 for (const v of VOTACOES) {
@@ -37,7 +37,9 @@ for (const v of VOTACOES) {
   // Se a votação mudou depois de alguém começar (menos escolhas, pergunta retirada), o que sobrou é aparado.
   for (const voto of Object.values(c.votos)) if (voto.ranking.length > v.escolhas) voto.ranking.length = v.escolhas;
 }
-if (!votacao(estado.atual)) estado.atual = null;
+// Abrir ou recarregar o link sempre cai na capa: é ela que mostra onde a pessoa parou em cada votação.
+estado.atual = null;
+estado.fora = "capa";
 
 // Link pessoal: ?eu=jayjay já entra identificado.
 const daUrl = new URLSearchParams(location.search).get("eu");
@@ -66,7 +68,9 @@ async function consultar() {
     const r = await (await fetch(ENDPOINT + "?votante=" + encodeURIComponent(eu))).json();
     if (!r.ok || estado.eu !== eu) return;
     servidor.votou = r.votou || {};
-    if (!estado.atual && estado.fora === "menu") desenhar();
+    // Só os cartões são refeitos, para a animação da capa não recomeçar.
+    const urnas = document.getElementById("urnas");
+    if (urnas) urnas.innerHTML = cartoes();
   } catch { servidor.eu = null; }
 }
 
@@ -127,44 +131,45 @@ function situacao(v) {
   if (c.enviado || servidor.votou[v.id]) {
     return { classe: "ok", selo: "✅ Você já votou", texto: c.enviado ? "Dá para mudar o voto até a festa." : "Votar de novo substitui o voto anterior.", botao: c.enviado ? "Ver comprovante" : "Votar de novo" };
   }
-  if (feitas || c.passo > 0) return { classe: "meio", selo: `⏳ Em andamento: ${feitas}/${v.perguntas.length}`, texto: "Seus votos estão salvos neste aparelho.", botao: "Continuar" };
+  if (feitas || c.passo > 0) {
+    const parou = v.passos[c.passo].pergunta;
+    return { classe: "meio", selo: `⏳ Em andamento: ${feitas}/${v.perguntas.length}`, texto: parou ? `Você parou em: ${parou.texto}` : "Seus votos estão salvos neste aparelho.", botao: "Continuar" };
+  }
   return { classe: "", selo: "Você ainda não votou", texto: `${v.perguntas.length} categorias.`, botao: "Votar" };
 }
+
+// Os cartões das votações, com a situação de cada uma.
+const cartoes = () => VOTACOES.map((v) => {
+  const s = situacao(v);
+  return `
+      <button class="urna ${s.classe}" data-votacao="${v.id}">
+        <span class="icone">${v.icone}</span>
+        <span class="miolo"><b>${esc(v.titulo)}</b>
+        <span class="status">${esc(s.selo)}</span>${s.classe === "meio" ? `<span class="suave">${esc(s.texto)}</span>` : ""}</span>
+        <span class="seta">${esc(s.botao)} ›</span>
+      </button>`;
+}).join("");
 
 const telas = {
   capa: () => `
     <div class="pilha centro">
       <div class="cena"><canvas role="img" aria-label="A turma no quintal da casa, na beira da Lagoa da Pampulha, com o Mineirão e a Igrejinha ao fundo"></canvas></div>
       <h1><small>🍻 Natal 19/12 🎅</small>Didicos Awards 2026</h1>
+      ${estado.eu ? `
+      <p class="suave">Oi, ${esc(membro(estado.eu).nome)}. São duas urnas, e o voto é secreto.</p>
+      <div id="urnas" class="pilha">${cartoes()}</div>
+      <button class="link" data-acao="trocar">Não sou ${esc(membro(estado.eu).nome)}</button>` : `
       <p class="suave">${VOTACOES.length} votações abertas: uma com pódio de ouro, prata e bronze, outra com um voto por categoria.<br>O voto é secreto.</p>
-      <button class="btn" data-acao="entrar">${estado.eu ? `Entrar como ${esc(membro(estado.eu).nome)}` : "Começar"}</button>
-      ${estado.eu ? `<button class="link" data-acao="trocar">Não sou ${esc(membro(estado.eu).nome)}</button>` : ""}
+      <button class="btn" data-acao="entrar">Começar</button>`}
     </div>`,
 
   quem: () => `
     <div class="pilha">
+      <div class="topo"><button class="voltar" data-acao="inicio" aria-label="Voltar">‹</button><span>Início</span></div>
       ${fala("Antes de tudo: quem é você na fila do pão?")}
       <h2>Quem está votando?</h2>
       <div class="grade">${MEMBROS.map((m) => `<button class="carta" data-eu="${m.id}">${rosto(m)}<div class="nome">${esc(m.nome)}</div></button>`).join("")}</div>
     </div>`,
-
-  menu: () => {
-    const sit = VOTACOES.map((v) => ({ v, s: situacao(v) }));
-    const faltam = sit.filter((x) => x.s.classe !== "ok").length;
-    return `
-    <div class="pilha">
-      ${fala(faltam === 0 ? "Tudo votado. Pode voltar a beber." : faltam === sit.length ? "São duas urnas. Escolhe por qual começar." : "Falta uma. Não vai deixar pela metade, né?")}
-      <h2>Votações, ${esc(membro(estado.eu).nome)}</h2>
-      ${sit.map(({ v, s }) => `
-      <button class="urna ${s.classe}" data-votacao="${v.id}">
-        <span class="icone">${v.icone}</span>
-        <span class="miolo"><b>${esc(v.titulo)}</b><span class="suave">${esc(v.descricao)}</span>
-        <span class="status">${esc(s.selo)}</span><span class="suave">${esc(s.texto)}</span></span>
-        <span class="seta">${esc(s.botao)} ›</span>
-      </button>`).join("")}
-      <button class="link" data-acao="trocar">Não sou ${esc(membro(estado.eu).nome)}</button>
-    </div>`;
-  },
 
   abertura: (p) => `
     <div class="capa pilha centro">
@@ -250,14 +255,14 @@ const telas = {
       <button class="link" data-acao="copiar">Copiar o código</button>`}
       ${outra ? `<button class="btn" data-votacao="${outra.id}">Agora vota em: ${esc(outra.titulo)}</button>` : ""}
       ${online ? `<button class="${outra ? "link" : "btn"}" data-acao="compartilhar">Avisar no grupo que votei</button>` : ""}
-      <button class="link" data-acao="menu">Voltar ao menu</button>
+      <button class="link" data-acao="inicio">Voltar ao início</button>
       <button class="link" data-acao="refazer">Mudar meus votos</button>
     </div>`;
   },
 };
 
 function desenhar() {
-  if (!estado.eu) { estado.atual = null; if (estado.fora === "menu") estado.fora = "quem"; }
+  if (!estado.eu) estado.atual = null;
   let tipo = estado.fora, passo;
   if (estado.atual) {
     const c = cedula();
@@ -274,7 +279,7 @@ function desenhar() {
     campo.value = (passo.pergunta.livre ? v.texto : v.causo) || "";
   }
   if (tipo === "capa") iniciarCena(app.querySelector(".cena canvas"));
-  if (tipo === "menu") consultar();
+  if (tipo === "capa") consultar();
   if (tipo === "extras" && atual().saideira) {
     document.getElementById("palpite").value = cedula().palpite;
     document.getElementById("faltou").value = cedula().faltou;
@@ -331,7 +336,7 @@ app.addEventListener("click", (e) => {
   if (!alvo) return;
   if (alvo.dataset.eu) {
     if (estado.eu !== alvo.dataset.eu) trocarDe(alvo.dataset.eu);
-    return sair("menu");
+    return sair("capa");
   }
   if (alvo.dataset.votacao) {
     estado.atual = alvo.dataset.votacao;
@@ -340,10 +345,10 @@ app.addEventListener("click", (e) => {
   if (alvo.dataset.voto) return votar(alvo.dataset.voto);
   const acoes = {
     // Quem já está identificado pula a tela "quem é você".
-    entrar: () => sair(estado.eu ? "menu" : "quem"),
-    menu: () => sair("menu"),
+    entrar: () => sair("quem"),
+    inicio: () => sair("capa"),
     avancar: () => ir(cedula().passo + 1),
-    voltar: () => (cedula().passo === 0 ? sair("menu") : ir(cedula().passo - 1)),
+    voltar: () => (cedula().passo === 0 ? sair("capa") : ir(cedula().passo - 1)),
     trocar: () => { trocarDe(null); sair("quem"); },
     enviar: () => enviar(alvo),
     planob: () => { cedula().viaCodigo = true; cedula().enviado = true; ir(atual().passos.length - 1); },
