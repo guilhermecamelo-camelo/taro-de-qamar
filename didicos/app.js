@@ -130,7 +130,7 @@ const telas = {
         Resultado na festa de Natal, 19/12.<br>Delações não serão aceitas.
       </div>
       ${ENDPOINT && !estado.viaCodigo ? `<button class="btn" data-acao="compartilhar">Avisar no grupo que votei</button>` : `
-      <p class="aviso"><b>Falta um passo.</b> Seu voto só conta quando o código secreto chegar no privado do Guilherme. Ninguém consegue ler o código a olho nu.</p>
+      <p class="aviso"><b>Falta um passo.</b> Seu voto só conta quando o código secreto chegar no privado do Camelo. Ninguém consegue ler o código a olho nu.</p>
       <button class="btn" data-acao="mandar">Mandar meu voto no WhatsApp</button>
       <button class="link" data-acao="copiar">Copiar o código</button>`}
       <button class="link" data-acao="refazer">Mudar meus votos</button>
@@ -212,7 +212,7 @@ app.addEventListener("click", (e) => {
     planob: () => { estado.viaCodigo = true; estado.enviado = true; ir(PASSOS.length - 1); },
     refazer: () => { estado.enviado = false; ir(PASSOS.findIndex((p) => p.tipo === "pergunta")); },
     mandar: () => { location.href = "https://wa.me/?text=" + encodeURIComponent("Meu voto no Didicos Awards 🐊\n" + codigo()); },
-    copiar: () => navigator.clipboard.writeText(codigo()).then(() => { alvo.textContent = "Código copiado. Cola no privado do Guilherme."; }),
+    copiar: () => navigator.clipboard.writeText(codigo()).then(() => { alvo.textContent = "Código copiado. Cola no privado do Camelo."; }),
     compartilhar: () => {
       const texto = "🐊🍻 Já votei no Didicos Awards 2026. E você, vai deixar os outros decidirem quem é o mais criminoso do grupo?";
       if (navigator.share) navigator.share({ text: texto }).catch(() => {});

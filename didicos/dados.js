@@ -6,14 +6,14 @@ const ENDPOINT = "/api/didicos";
 
 // id: usado no link pessoal (?eu=id) e no nome do boneco em sprites/. nome: o que aparece na tela.
 const MEMBROS = [
-  { id: "arthur", nome: "Arthur" },
+  { id: "arthur", nome: "Picinin" },
   { id: "cabula", nome: "Cabula" },
   { id: "carmine", nome: "Carmine" },
   { id: "daniel-costa", nome: "Daniel Costa" },
   { id: "daniel-lopes", nome: "Daniel Lopes" },
   { id: "fefe", nome: "Fefe" },
   { id: "gabriel", nome: "Gabriel" },
-  { id: "guilherme", nome: "Guilherme" },
+  { id: "guilherme", nome: "Camelo" },
   { id: "jayjay", nome: "Jayjay" },
   { id: "leonardo", nome: "Leonardo" },
   { id: "lucas", nome: "Lucas" },
