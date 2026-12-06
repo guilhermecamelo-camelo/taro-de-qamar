@@ -28,7 +28,7 @@ Pontuação sugerida para a apresentação do Quem é mais provável de…: ouro
 
 ## Página de resultados
 
-Abra `…/didicos/resultados/` e digite a senha da apuração. A página conta as cédulas das duas votações de categorias e mostra um pódio por categoria, fechado até alguém tocar nele: dá para revelar um por vez na festa. No Quem é mais provável de…, ouro vale 3, prata 2 e bronze 1; nos Clássicos do Ano cada voto vale 1 (de cédula antiga, com três nomes, só conta o primeiro). Empate em pontos é desfeito por quem teve mais primeiros lugares. Os causos aparecem sem o nome de quem escreveu. Para ensaiar, `…/didicos/resultados/?demo=1` usa votos sorteados.
+Abra `…/didicos/resultados/` e digite a senha da apuração. A página conta as cédulas das duas votações de categorias e mostra um pódio por categoria, fechado até alguém tocar nele: dá para revelar um por vez na festa. No Quem é mais provável de…, ouro vale 3, prata 2 e bronze 1; nos Clássicos do Ano cada voto vale 1 (de cédula antiga, com três nomes, só conta o primeiro). Empate em pontos é desfeito por quem teve mais primeiros lugares. Os causos aparecem sem o nome de quem escreveu. No topo dá para trocar para a visão **Tabela**: uma linha por categoria, com os três primeiros e os pontos de cada um, sem imagens (`?visao=tabela` já abre nela). Para ensaiar, `…/didicos/resultados/?demo=1` usa votos sorteados.
 
 ## Gráfico do Didicos Analytics
 

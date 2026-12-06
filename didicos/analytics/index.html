@@ -44,6 +44,7 @@
   <p class="suave" id="sub">O gráfico só abre com a senha da apuração.</p>
   <form id="porta"><input id="senha" type="password" placeholder="Senha da apuração" autocomplete="off"><button>Abrir</button></form>
   <p id="erro" hidden></p>
+  <p class="suave"><a id="volta" href="../resultados/" style="color:inherit">🏆 Resultados das categorias</a></p>
   <div id="saida"></div>
 </main>
 <script src="../dados.js"></script>
@@ -108,6 +109,8 @@ async function abrir(senha) {
     const r = await (await fetch(ENDPOINT + "?votacao=analytics&senha=" + encodeURIComponent(senha))).json();
     if (!r.ok) throw new Error(r.erro || "sem resposta");
     porta.hidden = true;
+    // Guarda a senha só nesta aba, para a página de resultados abrir sem digitar de novo.
+    sessionStorage.setItem("didicos-senha", senha);
     desenhar(r.cedulas);
   } catch (e) {
     erro.hidden = false;
@@ -115,7 +118,10 @@ async function abrir(senha) {
   }
 }
 porta.addEventListener("submit", (e) => { e.preventDefault(); abrir(document.getElementById("senha").value); });
-if (new URLSearchParams(location.search).has("demo")) {
+const ensaio = new URLSearchParams(location.search).has("demo");
+document.getElementById("volta").href = "../resultados/" + (ensaio ? "?demo=1" : "");
+if (!ensaio && sessionStorage.getItem("didicos-senha")) abrir(sessionStorage.getItem("didicos-senha"));
+if (ensaio) {
   porta.hidden = true;
   desenhar(demo());
   document.getElementById("sub").textContent = "Ensaio com notas sorteadas. Não são os votos de verdade.";
