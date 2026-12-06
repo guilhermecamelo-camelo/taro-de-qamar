@@ -5,7 +5,7 @@ Votação do grupo para a festa de Natal (19/12). Site estático, sem build e se
 ## Como funciona
 
 1. Cada um abre o link, de preferência o pessoal: `…/didicos/?eu=jayjay` (os ids estão em `dados.js`).
-2. Depois de dizer quem é, cai no menu com as duas votações: **Didicos Awards** (12 categorias) e **Clássicos do Ano** (11). O menu mostra em qual a pessoa já votou, mesmo que tenha sido em outro aparelho.
+2. Depois de dizer quem é, volta para a capa, que passa a mostrar as duas votações: **Didicos Awards** (12 categorias) e **Clássicos do Ano** (11). Cada cartão mostra em qual a pessoa já votou, mesmo que tenha sido em outro aparelho.
 3. No Didicos Awards, cada categoria é um pódio: ouro, prata e bronze. Nos Clássicos é um voto só por categoria (`escolhas: 1` em `dados.js`); rolê, bar e acontecimento do ano têm candidatos fixos. Nas duas dá para contar o causo.
 4. No fim o voto vai para a função `api/didicos.js`, que grava num Redis da Upstash ligado ao projeto na Vercel. Quem vota de novo substitui o próprio voto.
 
@@ -21,7 +21,7 @@ Ninguém vê o acumulado: a leitura exige uma senha que só existe nas variávei
 
 Abra no navegador `…/api/didicos?senha=SUA_SENHA`. Sai o JSON com todas as cédulas do Didicos Awards e a lista de quem já votou. Para os Clássicos do Ano, acrescente `&votacao=classicas`. Salve como `votos.json` e `votos-classicas.json` (ficam fora do Git).
 
-Sem senha, a função só responde se uma pessoa já votou em cada votação (`…/api/didicos?votante=jayjay`), nunca o voto. É isso que o menu usa.
+Sem senha, a função só responde se uma pessoa já votou em cada votação (`…/api/didicos?votante=jayjay`), nunca o voto. É isso que a capa usa.
 
 Pontuação sugerida para a apresentação do Didicos Awards: ouro 3, prata 2, bronze 1. Nos Clássicos é contagem simples.
 
@@ -31,4 +31,4 @@ Se o envio falhar, o app oferece mandar o voto como código (`DIDICOS:…`) pelo
 
 ## Editar
 
-Tudo em `dados.js`: nomes, perguntas, candidatos e as falas do jacaré. As votações do menu estão em `VOTACOES`; nos Clássicos, cada candidato de rolê, bar e acontecimento tem um emoji em `icone`. Os bonecos em `sprites/` vêm de uma folha única (grade 6x3, fundo magenta, ordem alfabética dos ids), recortada com `python3 recortar-sprites.py folha.png`. A versão com gorro de Natal fica em `sprites/gorro/` e aparece na primeira rodada do Didicos Awards; o bloco Vorcaro e os Clássicos do Ano usam a versão sem gorro. A capa é animada por `cena.js` em cima do fundo (`fundo-dia.webp` das 6h às 18h, `fundo.webp` à noite): turma espalhada pelo quintal (papo, dança perto da caixa de som, fila do chope) e brindando, mascote que alterna entre a chopeira e a churrasqueira (quadros em `sprites/mascote-*.png`), Papai Noel, fogos (à noite), barcos, carros, jacaré na lagoa, boias na piscina, caixa de som e luzes. As poses de ação (beber, dançar, churrasco, piscina) ficam em `sprites/acoes/` e a lista de quem tem cada uma está em `ACOES`, no `cena.js`. As poses de brinde ficam em `sprites/brinde/` e `sprites/gorro-brinde/` (mesma folha 6x3; também aparecem no pódio de cada pergunta) e as peças soltas da capa (barcos, carros, Noel, jacarés) saem de `python3 recortar-pecas.py folha.png sprites nome1,nome2,...`. Mudar a ordem ou a quantidade de membros ou perguntas depois que a votação abrir invalida os códigos já enviados.
+Tudo em `dados.js`: nomes, perguntas, candidatos e as falas do jacaré. As votações da capa estão em `VOTACOES`; nos Clássicos, cada candidato de rolê, bar e acontecimento tem um emoji em `icone`. Os bonecos em `sprites/` vêm de uma folha única (grade 6x3, fundo magenta, ordem alfabética dos ids), recortada com `python3 recortar-sprites.py folha.png`. A versão com gorro de Natal fica em `sprites/gorro/` e aparece na primeira rodada do Didicos Awards; o bloco Vorcaro e os Clássicos do Ano usam a versão sem gorro. A capa é animada por `cena.js` em cima do fundo (`fundo-dia.webp` das 6h às 18h, `fundo.webp` à noite): turma espalhada pelo quintal (papo, dança perto da caixa de som, fila do chope) e brindando, mascote que alterna entre a chopeira e a churrasqueira (quadros em `sprites/mascote-*.png`), Papai Noel, fogos (à noite), barcos, carros, jacaré na lagoa, boias na piscina, caixa de som e luzes. As poses de ação (beber, dançar, churrasco, piscina) ficam em `sprites/acoes/` e a lista de quem tem cada uma está em `ACOES`, no `cena.js`. As poses de brinde ficam em `sprites/brinde/` e `sprites/gorro-brinde/` (mesma folha 6x3; também aparecem no pódio de cada pergunta) e as peças soltas da capa (barcos, carros, Noel, jacarés) saem de `python3 recortar-pecas.py folha.png sprites nome1,nome2,...`. Mudar a ordem ou a quantidade de membros ou perguntas depois que a votação abrir invalida os códigos já enviados.
