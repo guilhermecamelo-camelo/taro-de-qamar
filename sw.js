@@ -17,7 +17,9 @@ self.addEventListener("activate", (e) => {
 
 self.addEventListener("fetch", (e) => {
   const req = e.request;
-  if (req.method !== "GET" || new URL(req.url).origin !== self.location.origin) return;
+  const url = new URL(req.url);
+  // /api/ fica de fora: resposta de servidor não pode vir do cache.
+  if (req.method !== "GET" || url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
   e.respondWith(
     // "no-cache" ignora o cache HTTP do navegador (o GitHub Pages guarda ~10 min), senão cartas.js velho voltaria.
     // ponytail: 3 s de espera; sinal ruim na mesa cai no cache em vez de travar a abertura
