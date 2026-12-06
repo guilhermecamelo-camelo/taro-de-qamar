@@ -144,8 +144,8 @@ const cartoes = () => VOTACOES.map((v) => {
   return `
       <button class="urna ${s.classe}" data-votacao="${v.id}">
         <span class="icone">${v.icone}</span>
-        <span class="miolo"><b>${esc(v.titulo)}</b><span class="suave">${esc(v.descricao)}</span>
-        <span class="status">${esc(s.selo)}</span><span class="suave">${esc(s.texto)}</span></span>
+        <span class="miolo"><b>${esc(v.titulo)}</b>
+        <span class="status">${esc(s.selo)}</span>${s.classe === "meio" ? `<span class="suave">${esc(s.texto)}</span>` : ""}</span>
         <span class="seta">${esc(s.botao)} ›</span>
       </button>`;
 }).join("");
