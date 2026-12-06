@@ -5,7 +5,7 @@ Votação do grupo para a festa de Natal (19/12). Site estático, sem build e se
 ## Como funciona
 
 1. Cada um abre o link, de preferência o pessoal: `…/didicos/?eu=jayjay` (os ids estão em `dados.js`).
-2. Depois de dizer quem é, volta para a capa, que passa a mostrar as duas votações: **Quem é mais provável de…** (12 categorias, com o bloco Vorcaro) e **Clássicos do Ano** (11). Cada cartão mostra em qual a pessoa já votou, mesmo que tenha sido em outro aparelho.
+2. Depois de dizer quem é, volta para a capa, que passa a mostrar as duas votações: **Quem é mais provável de…** (13 categorias, com o bloco Vorcaro) e **Clássicos do Ano** (18). Cada cartão mostra em qual a pessoa já votou, mesmo que tenha sido em outro aparelho.
 3. No Quem é mais provável de…, cada categoria é um pódio: ouro, prata e bronze. Nos Clássicos é um voto só por categoria (`escolhas: 1` em `dados.js`); rolê, bar e acontecimento do ano têm candidatos fixos. Nas duas dá para contar o causo.
 4. No fim o voto vai para a função `api/didicos.js`, que grava num Redis da Upstash ligado ao projeto na Vercel. Quem vota de novo substitui o próprio voto.
 
@@ -21,7 +21,7 @@ Ninguém vê o acumulado: a leitura exige uma senha que só existe nas variávei
 
 Abra no navegador `…/api/didicos?senha=SUA_SENHA`. Sai o JSON com todas as cédulas do Quem é mais provável de… e a lista de quem já votou. Para os Clássicos do Ano, acrescente `&votacao=classicas`. Salve como `votos.json` e `votos-classicas.json` (ficam fora do Git).
 
-Sem senha, a função só responde se uma pessoa já votou em cada votação (`…/api/didicos?votante=jayjay`), nunca o voto. É isso que a capa usa.
+Sem senha, a função só responde a situação de cada pessoa em cada votação (`…/api/didicos?painel=1`: quem começou e quem fechou), nunca o voto. É isso que alimenta o painel "Quem já votou" no fim da capa, aberto para todos. "Começou" é marcado no primeiro voto que a pessoa dá numa votação. Quem ainda não terminou tem um botão "Cobrar", que abre o WhatsApp com a mensagem pronta e o link pessoal da pessoa; quem clica escolhe para qual conversa mandar (o site não guarda telefone de ninguém).
 
 Pontuação sugerida para a apresentação do Quem é mais provável de…: ouro 3, prata 2, bronze 1. Nos Clássicos é contagem simples.
 

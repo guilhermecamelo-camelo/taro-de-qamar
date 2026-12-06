@@ -117,3 +117,14 @@ body[data-tema="trofeu"] {
 .grade.opcoes { grid-template-columns: repeat(2, 1fr); }
 .carta .icone { display: block; font-size: 3rem; line-height: 1.3; }
 .carta .nome small { display: block; margin-top: 3px; font-weight: 400; font-size: .74rem; color: var(--suave); }
+
+/* painel da capa: quem começou e quem terminou cada votação */
+.titulo-painel { font-size: 1.15rem; margin-top: 28px; }
+.painel { text-align: left; border: 2px solid var(--borda); border-radius: 14px; padding: 6px 12px 10px; background: var(--carta); }
+.painel .linha { display: grid; grid-template-columns: 1fr 40px 40px 74px; align-items: center; padding: 5px 0; border-bottom: 1px solid var(--borda); font-size: .92rem; }
+.painel .linha span + span { text-align: center; }
+.painel .linha.cab { font-size: 1.2rem; }
+.painel .linha.eu { font-weight: 700; color: var(--destaque); }
+.painel .legenda { margin-top: 8px; font-size: .78rem; text-align: center; }
+.painel .cobrar { justify-self: end; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--destaque); color: var(--destaque); font-size: .76rem; font-weight: 700; text-decoration: none; }
+.painel .cobrar:active { background: var(--destaque); color: #1b1300; }
