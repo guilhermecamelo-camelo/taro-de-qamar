@@ -16,6 +16,7 @@ from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
 LINHAS_POR_LOTE = 1100
+LINHAS_POR_PARTE = 350   # conversa maior que isso e cortada, para o tema ficar fiel
 MARCA = {"imagem": "[imagem]", "video": "[video]", "audio": "[audio]", "gif": "[gif]",
          "video_recado": "[video]", "localizacao": "[localizacao]", "documento": "[documento]"}
 
@@ -45,7 +46,7 @@ def main() -> None:
                 corpo = (MARCA[tipo] + " " + corpo).strip()
             if corpo:
                 linhas.append(f"{msg_id}|{ts[11:16]}|{autor}|{corpo}")
-        partes = [linhas[i:i + LINHAS_POR_LOTE] for i in range(0, len(linhas), LINHAS_POR_LOTE)]
+        partes = [linhas[i:i + LINHAS_POR_PARTE] for i in range(0, len(linhas), LINHAS_POR_PARTE)]
         for n, parte in enumerate(partes, 1):
             sufixo = f" parte={n}/{len(partes)}" if len(partes) > 1 else ""
             blocos.append((f"### conversa={cid}{sufixo} inicio={inicio[:16]}", parte))

@@ -21,10 +21,10 @@ Escreva com a ferramenta Write o arquivo {SAIDA} contendo apenas um array JSON v
 - `tom`: um de `zoeira`, `carinhoso`, `tenso`, `empolgado`, `reclamacao`, `neutro`.
 - `resumo`: uma ou duas frases concretas dizendo quem fez ou disse o quê. Sem generalidades.
 - `evento`: null, ou um objeto quando a conversa trata de um encontro ou acontecimento real do grupo: `nome` (curto), `tipo` (`bar`, `churrasco`, `festa`, `viagem`, `jogo`, `pelada`, `aniversario`, `casamento`, `show`, `outro`), `fase` (`combinando`, `acontecendo`, `depois`), `data` ("AAAA-MM-DD" do evento se der para saber, senão null), `lugar` (nome ou null), `quem_foi` (lista de autores que claramente participaram; vazia se não der para saber).
-- `lugares`: lista de lugares reais citados pelo nome: `{"nome": ..., "tipo": ...}` com tipo `bar`, `restaurante`, `casa`, `cidade`, `estadio` ou `outro`. Vazia se não houver.
+- `lugares`: lista de lugares aonde alguém do grupo foi, está ou combina de ir (bar, restaurante, casa de alguém, cidade de viagem): `{"nome": ..., "tipo": ...}` com tipo `bar`, `restaurante`, `casa`, `cidade`, `estadio` ou `outro`. Não liste lugares só citados em notícia, debate ou piada. Vazia se não houver.
 - `zoados`: lista de autores que foram alvo de zoeira na conversa.
 - `memoravel`: nota de 1 a 5. 1 é papo do dia a dia; 5 é história que o grupo vai lembrar no fim do ano.
-- `destaques`: até 4 mensagens que se destacam, cada uma `{"msg_id": número, "tipo": "frase" ou "acontecimento", "porque": texto curto}`. Use `frase` para falas engraçadas, absurdas ou que viraram bordão; `acontecimento` para a mensagem que revela um fato marcante. Lista vazia se nada se destaca. O `msg_id` tem de existir no bloco.
+- `destaques`: até 3 mensagens realmente fora do comum, cada uma `{"msg_id": número, "tipo": "frase" ou "acontecimento", "porque": texto curto}`. Use `frase` só para fala muito engraçada, absurda ou que virou bordão, do tipo que o grupo repetiria meses depois; `acontecimento` para a mensagem que revela um fato marcante na vida de alguém ou do grupo. Seja exigente: a maioria dos blocos deve ficar com a lista vazia. O `msg_id` tem de existir no bloco.
 
 Regras: use só os valores listados nos campos fechados; não invente fatos que não estão no texto; se o bloco for curto ou banal, classifique mesmo assim com `memoravel` 1 e listas vazias.
 
