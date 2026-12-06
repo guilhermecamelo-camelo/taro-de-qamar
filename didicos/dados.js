@@ -41,6 +41,7 @@ const BLOCOS = [
       { id: "demitido", texto: "Ser demitido por falar o que não devia?", fala: "No grupo da firma, ainda por cima." },
       { id: "ilha", texto: "Sobreviver mais tempo em uma ilha deserta?", fala: "Sem iFood. Pensa bem." },
       { id: "reality", texto: "Ganhar um reality show?", fala: "Ou pelo menos ser cancelado na primeira semana." },
+      { id: "proximo-pai", texto: "Ser o próximo pai do grupo?", fala: "Já vai treinando a troca de fralda." },
     ],
   },
   {

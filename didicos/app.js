@@ -19,6 +19,7 @@ const votacao = (id) => VOTACOES.find((v) => v.id === id);
 const candidatos = (p) => p.opcoes || MEMBROS;
 const novaCedula = () => ({ passo: 0, votos: {}, palpite: "", faltou: "", enviado: false, viaCodigo: false });
 const votoVazio = () => ({ ranking: [], causo: "", texto: "" });
+const respondida = (p, voto, v = atual()) => !!voto && (p.livre ? !!(voto.texto || "").trim() : voto.ranking.length === v.escolhas);
 
 let estado = { eu: null, fora: "capa", atual: null, v: {} };
 try {
@@ -36,6 +37,10 @@ for (const v of VOTACOES) {
   c.passo = Math.min(c.passo, v.passos.length - 1);
   // Se a votação mudou depois de alguém começar (menos escolhas, pergunta retirada), o que sobrou é aparado.
   for (const voto of Object.values(c.votos)) if (voto.ranking.length > v.escolhas) voto.ranking.length = v.escolhas;
+  // Quem já tem votos volta para a primeira categoria sem resposta. Vale também para quem tinha fechado
+  // o voto antes de entrar uma categoria nova: a votação reabre só para ela.
+  const falta = v.passos.findIndex((p) => p.tipo === "pergunta" && !p.pergunta.livre && !respondida(p.pergunta, c.votos[p.pergunta.id], v));
+  if (Object.keys(c.votos).length && falta >= 0) { c.passo = falta; c.enviado = false; }
 }
 // Abrir ou recarregar o link sempre cai na capa: é ela que mostra onde a pessoa parou em cada votação.
 estado.atual = null;
@@ -56,7 +61,6 @@ function trocarDe(id) {
 const atual = () => votacao(estado.atual);
 const cedula = () => estado.v[estado.atual];
 const passoAtual = () => atual().passos[cedula().passo];
-const respondida = (p, voto, v = atual()) => !!voto && (p.livre ? !!(voto.texto || "").trim() : voto.ranking.length === v.escolhas);
 
 // O que o servidor sabe: quem começou e quem fechou cada votação. É o painel da capa, aberto para todos.
 // Só diz a situação de cada um, nunca o voto.
@@ -140,13 +144,12 @@ function situacao(v) {
   const c = estado.v[v.id];
   const feitas = v.perguntas.filter((p) => respondida(p, c.votos[p.id], v)).length;
   if (c.enviado && c.viaCodigo) return { classe: "ok", selo: "✅ Voto fechado", texto: "Confira se o código chegou no privado do Camelo.", botao: "Ver comprovante" };
-  if (c.enviado || noPainel(v, "votou", estado.eu)) {
-    return { classe: "ok", selo: "✅ Você já votou", texto: c.enviado ? "Dá para mudar o voto até a festa." : "Votar de novo substitui o voto anterior.", botao: c.enviado ? "Ver comprovante" : "Votar de novo" };
-  }
+  if (c.enviado) return { classe: "ok", selo: "✅ Você já votou", texto: "Dá para mudar o voto até a festa.", botao: "Ver comprovante" };
   if (feitas || c.passo > 0) {
     const parou = v.passos[c.passo].pergunta;
     return { classe: "meio", selo: `⏳ Em andamento: ${feitas}/${v.perguntas.length}`, texto: parou ? `Você parou em: ${parou.texto}` : "Seus votos estão salvos neste aparelho.", botao: "Continuar" };
   }
+  if (noPainel(v, "votou", estado.eu)) return { classe: "ok", selo: "✅ Você já votou", texto: "Votar de novo substitui o voto anterior.", botao: "Votar de novo" };
   return { classe: "", selo: "Você ainda não votou", texto: `${v.perguntas.length} categorias.`, botao: "Votar" };
 }
 
