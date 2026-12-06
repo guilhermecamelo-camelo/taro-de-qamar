@@ -63,14 +63,14 @@ const BLOCOS = [
 
 // Segunda votação: as categorias clássicas do grupo.
 // Pergunta sem "opcoes" é votada nos integrantes. Com "opcoes", o pódio é entre os candidatos listados
-// (icone: o emoji que aparece na carta). Com "livre", a resposta é um texto.
+// (icone: o emoji que aparece na carta).
 const BLOCOS_CLASSICAS = [
   {
     id: "classicas",
     tema: "trofeu",
     selo: "Tradição",
     titulo: "Categorias Clássicas",
-    abertura: "Os troféus de sempre. Do 1 ao 8 você vota na turma; depois vêm o rolê, o bar, o acontecimento e a frase do ano.",
+    abertura: "Os troféus de sempre. Do 1 ao 8 você vota na turma; depois vêm o rolê, o bar e o acontecimento do ano. Aqui não tem pódio: é um voto só por categoria.",
     perguntas: [
       { id: "chato", texto: "Mais chato do grupo", fala: "Vota sem dó. Ele sabe que é." },
       { id: "fofoqueiro", texto: "Fofoqueiro do ano", fala: "Fiquei sabendo que você já sabe em quem votar." },
@@ -109,23 +109,13 @@ const BLOCOS_CLASSICAS = [
           { id: "picibula", icone: "👯", nome: "Picibula" },
         ],
       },
-      { id: "frase", texto: "Frase do ano", fala: "Vale print, áudio transcrito e grito de bar.", livre: true, rotulo: "Qual foi a frase do ano, e quem falou?" },
-    ],
-  },
-  {
-    id: "novas",
-    tema: "trofeu",
-    selo: "Estreia",
-    titulo: "Ideias Novas",
-    abertura: "Categoria estreante. Uma só, e é a que mais pesa.",
-    perguntas: [
-      { id: "mvp", texto: "MVP dos Didicos (Didico do ano)", fala: "Quem carregou o grupo nas costas em 2026?" },
     ],
   },
 ];
 
 // As votações do menu. id: vai junto com o voto, para a função saber em qual gaveta guardar.
 // saideira: mostra as duas perguntas finais (palpite e categoria que faltou).
+// escolhas: quantos nomes por categoria. 3 (padrão) é o pódio de ouro, prata e bronze; 1 é voto único.
 const VOTACOES = [
   {
     id: "awards", icone: "🐊", titulo: "Didicos Awards", descricao: "Quem é mais provável de… e os Vorcaro Awards.",
@@ -133,8 +123,8 @@ const VOTACOES = [
     aviso: "🐊🍻 Já votei no Didicos Awards 2026. E você, vai deixar os outros decidirem quem é o mais criminoso do grupo?",
   },
   {
-    id: "classicas", icone: "🏆", titulo: "Clássicos do Ano", descricao: "O chato, o fofoqueiro, o rolê, o bar, a frase e o MVP.",
-    blocos: BLOCOS_CLASSICAS,
+    id: "classicas", icone: "🏆", titulo: "Clássicos do Ano", descricao: "O chato, o fofoqueiro, o topa tudo, o rolê, o bar e o acontecimento do ano.",
+    blocos: BLOCOS_CLASSICAS, escolhas: 1,
     aviso: "🏆🍻 Já votei nos Clássicos do Ano dos Didicos. Falta você escolher o mais chato do grupo.",
   },
 ];

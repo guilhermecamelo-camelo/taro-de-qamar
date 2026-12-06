@@ -26,9 +26,9 @@ function validar(d) {
   const votos = [];
   for (const v of d.votos) {
     if (!v || !ID.test(v.pergunta) || !Array.isArray(v.ranking)) return null;
-    // Ou um pódio de três, ou uma resposta escrita (a frase do ano).
+    // Um pódio de três, um voto único ou uma resposta escrita.
     const texto = String(v.texto || "").trim().slice(0, 280);
-    const podio = v.ranking.length === 3 && v.ranking.every((x) => ID.test(x)) && new Set(v.ranking).size === 3;
+    const podio = [1, 3].includes(v.ranking.length) && v.ranking.every((x) => ID.test(x)) && new Set(v.ranking).size === v.ranking.length;
     if (!podio && !(v.ranking.length === 0 && texto)) return null;
     const voto = { bloco: String(v.bloco || "").slice(0, 30), pergunta: v.pergunta, ranking: v.ranking, causo: String(v.causo || "").slice(0, 280) };
     if (!podio) voto.texto = texto;
