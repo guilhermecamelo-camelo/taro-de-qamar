@@ -3,6 +3,7 @@
 // GET   /api/didicos?votante=id      diz só em quais votações essa pessoa já votou, sem mostrar o voto
 // POST  /api/didicos {acao:"iniciou"} marca que a pessoa começou uma votação (para o painel)
 // GET   /api/didicos?painel=1        quem começou e quem fechou cada votação, aberto para todos, sem mostrar o voto
+// GET   /api/didicos?senha=...&historico=1  todos os envios, inclusive os que foram substituídos por uma edição
 // GET   /api/didicos?senha=...       devolve todas as cédulas; só funciona com a senha de DIDICOS_SENHA
 //                                    (&votacao=classicas ou &votacao=analytics para as outras votações)
 // Ninguém consegue ler o acumulado sem a senha, e a senha não fica no código.
@@ -69,6 +70,8 @@ module.exports = async (req, res) => {
       if (!cedula || !chave) return res.status(400).json({ ok: false, erro: "cédula inválida" });
       cedula.data = new Date().toISOString();
       await redis("HSET", chave, cedula.votante, JSON.stringify(cedula));
+      // Histórico: cada envio fica guardado, na ordem em que chegou. Para o resultado só vale o último.
+      await redis("RPUSH", chave + ":historico", JSON.stringify(cedula));
       return res.status(200).json({ ok: true });
     }
     if (req.method === "GET" && req.query.painel) {
@@ -89,6 +92,10 @@ module.exports = async (req, res) => {
       if (!chave) return res.status(400).json({ ok: false, erro: "votação desconhecida" });
       const senha = process.env.DIDICOS_SENHA;
       if (!senha || !req.query.senha || !mesmaSenha(req.query.senha, senha)) return res.status(401).json({ ok: false, erro: "senha errada" });
+      if (req.query.historico) {
+        const envios = ((await redis("LRANGE", chave + ":historico", 0, -1)) || []).map((x) => JSON.parse(x));
+        return res.status(200).json({ ok: true, total: envios.length, envios });
+      }
       const bruto = (await redis("HGETALL", chave)) || [];
       const cedulas = [];
       for (let i = 1; i < bruto.length; i += 2) cedulas.push(JSON.parse(bruto[i]));

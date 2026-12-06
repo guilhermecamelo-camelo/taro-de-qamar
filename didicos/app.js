@@ -44,6 +44,9 @@ for (const v of VOTACOES) {
   // o voto antes de entrar uma categoria nova: a votação reabre só para ela.
   const falta = passosDe(v).findIndex((p) => p.tipo === "pergunta" && !p.pergunta.livre && !respondida(p.pergunta, c.votos[p.pergunta.id], v));
   if (Object.keys(c.votos).length && falta >= 0) { c.passo = falta; c.enviado = false; }
+  // Tudo respondido mas ainda não enviado (uma edição pela metade): volta para a revisão.
+  if (Object.keys(c.votos).length && falta < 0 && !c.enviado) c.passo = passosDe(v).length - 2;
+  c.revisando = false;
 }
 // Abrir ou recarregar o link sempre cai na capa: é ela que mostra onde a pessoa parou em cada votação.
 estado.atual = null;
@@ -131,6 +134,7 @@ function ir(n) {
   mostrar();
 }
 function sair(tela) {
+  if (estado.atual) cedula().revisando = false;
   estado.atual = null;
   estado.fora = tela;
   mostrar();
@@ -149,6 +153,9 @@ function situacao(v) {
   const feitas = perguntasDe(v).filter((p) => respondida(p, c.votos[p.id], v)).length;
   if (c.enviado && c.viaCodigo) return { classe: "ok", selo: "✅ Voto fechado", texto: "Confira se o código chegou no privado do Camelo.", botao: "Ver comprovante" };
   if (c.enviado) return { classe: "ok", selo: "✅ Você já votou", texto: "Dá para mudar o voto até a festa.", botao: "Ver comprovante" };
+  if (feitas === perguntasDe(v).length) {
+    return { classe: "meio", selo: "✏️ Falta fechar o voto", texto: noPainel(v, "votou", estado.eu) ? "Sua edição ainda não foi enviada. Vale o voto anterior." : "Tudo respondido. Falta enviar.", botao: "Revisar e enviar" };
+  }
   if (feitas || c.passo > 0) {
     const parou = passosDe(v)[c.passo].pergunta;
     return { classe: "meio", selo: `⏳ Em andamento: ${feitas}/${perguntasDe(v).length}`, texto: parou ? `Você parou em: ${parou.texto}` : "Seus votos estão salvos neste aparelho.", botao: "Continuar" };
@@ -186,6 +193,21 @@ function tabela() {
     ${MEMBROS.map((m) => `<div class="linha ${m.id === estado.eu ? "eu" : ""}"><span>${esc(m.nome)}</span>${VOTACOES.map((v) => { const [e, t] = sinal(v, m); return `<span title="${t}" aria-label="${esc(v.titulo)}: ${t}">${e}</span>`; }).join("")}${cobrar(m)}</div>`).join("")}
     <p class="suave legenda">${VOTACOES.map((v) => `${v.icone} ${esc(v.titulo)}`).join(" · ")}<br>${Object.values(SINAIS).map(([e, t]) => `${e} ${t}`).join(" · ")}</p>`;
 }
+
+// Quem veio da revisão para mexer numa categoria volta direto para ela, sem passar pelas outras.
+const proxima = () => (cedula().revisando ? "Salvar e voltar à revisão" : "Próxima");
+const passoRevisao = () => passosDe(atual()).length - 2;
+
+// Uma linha da revisão: o que a pessoa escolheu naquela categoria.
+function resumo(q, voto) {
+  if (!respondida(q, voto)) return "sem resposta";
+  if (q.nota) return EIXOS.map((e, i) => `${e.curto} ${voto.notas[i]}`).join(" · ");
+  const nome = (id) => { const x = candidatos(q).find((c) => c.id === id); return x ? (x.icone ? x.icone + " " : "") + x.nome : id; };
+  return voto.ranking.length === 1 ? nome(voto.ranking[0]) : voto.ranking.map((id, i) => `${MEDALHAS[i]} ${nome(id)}`).join(" · ");
+}
+const revisao = () => `
+      <div class="revisao">${passosDe(atual()).map((p, i) => (p.tipo !== "pergunta" ? "" : `
+        <button data-ir="${i}"><span class="suave">${esc(p.pergunta.texto)}</span><span>${esc(resumo(p.pergunta, cedula().votos[p.pergunta.id]))}</span><i>editar ›</i></button>`)).join("")}</div>`;
 
 const telas = {
   capa: () => `
@@ -271,7 +293,7 @@ const telas = {
     </div>
     <div class="rodape"><div>
       <div class="podio">${marcas.map((md, i) => `<span class="${v.ranking[i] ? "ok" : ""}">${md} ${v.ranking[i] ? esc(nome(v.ranking[i])) : q.opcoes ? "toque em um" : "toque em alguém"}</span>`).join("")}</div>
-      <button class="btn" data-acao="avancar" ${falta ? "disabled" : ""}>${!falta ? "Próxima" : n === 1 ? "Escolha um" : `Faltam ${falta} no pódio`}</button>
+      <button class="btn" data-acao="avancar" ${falta ? "disabled" : ""}>${!falta ? proxima() : n === 1 ? "Escolha um" : `Faltam ${falta} no pódio`}</button>
     </div></div>`;
   },
 
@@ -286,11 +308,14 @@ const telas = {
       <textarea id="faltou" rows="3" maxlength="400"></textarea></div>` : `
       ${fala("Acabou. Confere se não foi injusto com ninguém. Ou foi de propósito?")}
       <h2>Fechar a urna</h2>
-      <p class="suave">Depois de fechar ainda dá para mudar o voto até a festa.</p>`}
+      <p class="suave">Depois de fechar ainda dá para editar o voto até a festa.</p>`}
+      <h2>Seus votos</h2>
+      <p class="suave">Toque numa linha para editar só aquela categoria.</p>
+      ${revisao()}
       <p id="erro" class="aviso" hidden></p>
       <button id="planob" class="link" data-acao="planob" hidden>Mandar pelo WhatsApp mesmo assim</button>
       <button class="btn" data-acao="enviar">Fechar meus votos</button>
-      <button class="link" data-acao="voltar">Voltar e revisar</button>
+      <button class="link" data-acao="inicio">Sair sem enviar</button>
     </div>`,
 
   fim: () => {
@@ -314,7 +339,7 @@ const telas = {
       ${outra ? `<button class="btn" data-votacao="${outra.id}">Agora vota em: ${esc(outra.titulo)}</button>` : ""}
       ${online ? `<button class="${outra ? "link" : "btn"}" data-acao="compartilhar">Avisar no grupo que votei</button>` : ""}
       <button class="link" data-acao="inicio">Voltar ao início</button>
-      <button class="link" data-acao="refazer">Mudar meus votos</button>
+      <button class="link" data-acao="refazer">Editar meus votos</button>
     </div>`;
   },
 };
@@ -345,7 +370,7 @@ function desenhar() {
 }
 
 // Tela de notas: só vale a régua que a pessoa tocou. Sem tocar nas duas, não avança.
-const rotuloNotas = (faltam) => (faltam === 0 ? "Próxima" : faltam === 1 ? "Falta mexer em uma régua" : "Mexa nas duas réguas");
+const rotuloNotas = (faltam) => (faltam === 0 ? proxima() : faltam === 1 ? "Falta mexer em uma régua" : "Mexa nas duas réguas");
 function tocarRegua(campo) {
   const q = passoAtual().pergunta, i = Number(campo.id.replace("nota-", ""));
   const voto = (cedula().votos[q.id] ||= votoVazio());
@@ -418,16 +443,26 @@ app.addEventListener("click", (e) => {
     return mostrar();
   }
   if (alvo.dataset.voto) return votar(alvo.dataset.voto);
+  if (alvo.dataset.ir) { cedula().revisando = true; return ir(Number(alvo.dataset.ir)); }
   const acoes = {
     // Quem já está identificado pula a tela "quem é você".
     entrar: () => sair("quem"),
     inicio: () => sair("capa"),
-    avancar: () => ir(cedula().passo + 1),
-    voltar: () => (cedula().passo === 0 ? sair("capa") : ir(cedula().passo - 1)),
+    avancar: () => {
+      const c = cedula();
+      if (c.revisando && passoAtual().tipo === "pergunta") { c.revisando = false; return ir(passoRevisao()); }
+      ir(c.passo + 1);
+    },
+    voltar: () => {
+      const c = cedula();
+      if (c.revisando) { c.revisando = false; return ir(passoRevisao()); }
+      c.passo === 0 ? sair("capa") : ir(c.passo - 1);
+    },
     trocar: () => { trocarDe(null); sair("quem"); },
     enviar: () => enviar(alvo),
     planob: () => { cedula().viaCodigo = true; cedula().enviado = true; ir(passosDe(atual()).length - 1); },
-    refazer: () => { cedula().enviado = false; ir(passosDe(atual()).findIndex((p) => p.tipo === "pergunta")); },
+    // Editar: reabre o voto na revisão, com tudo que a pessoa já tinha escolhido.
+    refazer: () => { cedula().enviado = false; ir(passoRevisao()); },
     mandar: () => { location.href = "https://wa.me/?text=" + encodeURIComponent(`Meu voto no Didicos Awards (${atual().titulo}) 🐊\n` + codigo()); },
     copiar: () => navigator.clipboard.writeText(codigo()).then(() => { alvo.textContent = "Código copiado. Cola no privado do Camelo."; }),
     compartilhar: () => {

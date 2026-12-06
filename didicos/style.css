@@ -141,3 +141,10 @@ body[data-tema="analytics"] {
 .regua .pontas span + span { text-align: right; }
 .regua.virgem input[type="range"] { opacity: .45; }
 .regua.virgem output { color: var(--suave); }
+
+/* revisão antes de fechar: uma linha por categoria, tocável para editar */
+.revisao { display: flex; flex-direction: column; gap: 6px; }
+.revisao button { display: grid; grid-template-columns: 1fr auto; gap: 0 10px; text-align: left; padding: 8px 12px; background: var(--carta); border: 2px solid var(--borda); border-radius: 12px; }
+.revisao button span { grid-column: 1; font-size: .92rem; font-weight: 600; }
+.revisao button span.suave { font-size: .78rem; font-weight: 400; }
+.revisao button i { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-style: normal; font-size: .8rem; color: var(--destaque); }
