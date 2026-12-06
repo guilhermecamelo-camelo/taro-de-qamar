@@ -7,6 +7,7 @@ const membro = (id) => MEMBROS.find((m) => m.id === id);
 
 // Roteiro de cada votação: para cada bloco uma abertura seguida das perguntas, depois o fechamento e o comprovante.
 for (const v of VOTACOES) {
+  v.escolhas ||= 3;
   v.perguntas = v.blocos.flatMap((b) => b.perguntas.map((p) => ({ ...p, bloco: b })));
   v.passos = [
     ...v.blocos.flatMap((b) => [{ tipo: "abertura", bloco: b }, ...b.perguntas.map((p) => ({ tipo: "pergunta", bloco: b, pergunta: p }))]),
@@ -30,7 +31,12 @@ try {
     estado = { eu: salvo.eu, fora: salvo.enviado ? "menu" : "capa", atual: !salvo.enviado && salvo.passo >= 2 ? "awards" : null, v: { awards: c } };
   }
 } catch {}
-for (const v of VOTACOES) estado.v[v.id] = { ...novaCedula(), ...estado.v[v.id] };
+for (const v of VOTACOES) {
+  const c = (estado.v[v.id] = { ...novaCedula(), ...estado.v[v.id] });
+  c.passo = Math.min(c.passo, v.passos.length - 1);
+  // Se a votação mudou depois de alguém começar (menos escolhas, pergunta retirada), o que sobrou é aparado.
+  for (const voto of Object.values(c.votos)) if (voto.ranking.length > v.escolhas) voto.ranking.length = v.escolhas;
+}
 if (!votacao(estado.atual)) estado.atual = null;
 
 // Link pessoal: ?eu=jayjay já entra identificado.
@@ -48,7 +54,7 @@ function trocarDe(id) {
 const atual = () => votacao(estado.atual);
 const cedula = () => estado.v[estado.atual];
 const passoAtual = () => atual().passos[cedula().passo];
-const respondida = (p, voto) => !!voto && (p.livre ? !!(voto.texto || "").trim() : voto.ranking.length === 3);
+const respondida = (p, voto, v = atual()) => !!voto && (p.livre ? !!(voto.texto || "").trim() : voto.ranking.length === v.escolhas);
 
 // O que o servidor sabe: em quais votações esta pessoa já votou (em qualquer aparelho).
 let servidor = { eu: null, votou: {} };
@@ -116,7 +122,7 @@ function topo(passo) {
 // Situação de uma votação para quem está identificado: o que este aparelho guarda e o que o servidor diz.
 function situacao(v) {
   const c = estado.v[v.id];
-  const feitas = v.perguntas.filter((p) => respondida(p, c.votos[p.id])).length;
+  const feitas = v.perguntas.filter((p) => respondida(p, c.votos[p.id], v)).length;
   if (c.enviado && c.viaCodigo) return { classe: "ok", selo: "✅ Voto fechado", texto: "Confira se o código chegou no privado do Camelo.", botao: "Ver comprovante" };
   if (c.enviado || servidor.votou[v.id]) {
     return { classe: "ok", selo: "✅ Você já votou", texto: c.enviado ? "Dá para mudar o voto até a festa." : "Votar de novo substitui o voto anterior.", botao: c.enviado ? "Ver comprovante" : "Votar de novo" };
@@ -130,7 +136,7 @@ const telas = {
     <div class="pilha centro">
       <div class="cena"><canvas role="img" aria-label="A turma no quintal da casa, na beira da Lagoa da Pampulha, com o Mineirão e a Igrejinha ao fundo"></canvas></div>
       <h1><small>🍻 Natal 19/12 🎅</small>Didicos Awards 2026</h1>
-      <p class="suave">${VOTACOES.length} votações abertas. Em cada categoria você monta o pódio: ouro, prata e bronze.<br>O voto é secreto.</p>
+      <p class="suave">${VOTACOES.length} votações abertas: uma com pódio de ouro, prata e bronze, outra com um voto por categoria.<br>O voto é secreto.</p>
       <button class="btn" data-acao="entrar">${estado.eu ? `Entrar como ${esc(membro(estado.eu).nome)}` : "Começar"}</button>
       ${estado.eu ? `<button class="link" data-acao="trocar">Não sou ${esc(membro(estado.eu).nome)}</button>` : ""}
     </div>`,
@@ -188,20 +194,22 @@ const telas = {
       <button class="btn" data-acao="avancar">${respondida(q, v) ? "Próxima" : "Pular"}</button>
     </div></div>`;
     const nome = (id) => candidatos(q).find((x) => x.id === id).nome;
+    const n = atual().escolhas, falta = n - v.ranking.length;
+    const marcas = n === 1 ? ["✅"] : MEDALHAS;
     return `
     <div class="pilha">${cabeca}
       <div class="grade ${q.opcoes ? "opcoes" : ""}">${candidatos(q).map((m) => {
         const pos = v.ranking.indexOf(m.id);
         return `<button class="carta ${pos >= 0 ? "escolhida" : ""} ${!q.opcoes && m.id === estado.eu ? "eu" : ""}" data-voto="${m.id}" aria-pressed="${pos >= 0}">
-          ${pos >= 0 ? `<span class="medalha">${MEDALHAS[pos]}</span>` : ""}${q.opcoes ? `<span class="icone">${m.icone}</span>` : rosto(m, p.bloco.gorro, pos >= 0)}
+          ${pos >= 0 ? `<span class="medalha">${marcas[pos]}</span>` : ""}${q.opcoes ? `<span class="icone">${m.icone}</span>` : rosto(m, p.bloco.gorro, pos >= 0)}
           <div class="nome">${esc(m.nome)}${m.detalhe ? `<small>${esc(m.detalhe)}</small>` : ""}</div></button>`;
       }).join("")}</div>
       <div><label for="causo">Conta o causo <span class="suave">(opcional)</span></label>
-      <textarea id="causo" rows="2" maxlength="280" placeholder="Por que o ouro vai para ${q.opcoes ? "essa escolha" : "essa pessoa"}?"></textarea></div>
+      <textarea id="causo" rows="2" maxlength="280" placeholder="${n === 1 ? "Por que" : "Por que o ouro vai para"} ${q.opcoes ? "essa escolha" : "essa pessoa"}?"></textarea></div>
     </div>
     <div class="rodape"><div>
-      <div class="podio">${MEDALHAS.map((md, i) => `<span class="${v.ranking[i] ? "ok" : ""}">${md} ${v.ranking[i] ? esc(nome(v.ranking[i])) : q.opcoes ? "toque em um" : "toque em alguém"}</span>`).join("")}</div>
-      <button class="btn" data-acao="avancar" ${v.ranking.length < 3 ? "disabled" : ""}>${v.ranking.length < 3 ? `Faltam ${3 - v.ranking.length} no pódio` : "Próxima"}</button>
+      <div class="podio">${marcas.map((md, i) => `<span class="${v.ranking[i] ? "ok" : ""}">${md} ${v.ranking[i] ? esc(nome(v.ranking[i])) : q.opcoes ? "toque em um" : "toque em alguém"}</span>`).join("")}</div>
+      <button class="btn" data-acao="avancar" ${falta ? "disabled" : ""}>${!falta ? "Próxima" : n === 1 ? "Escolha um" : `Faltam ${falta} no pódio`}</button>
     </div></div>`;
   },
 
@@ -278,7 +286,8 @@ function votar(id) {
   const v = (cedula().votos[pid] ||= votoVazio());
   const pos = v.ranking.indexOf(id);
   if (pos >= 0) v.ranking.splice(pos, 1);
-  else if (v.ranking.length < 3) v.ranking.push(id);
+  else if (atual().escolhas === 1) v.ranking = [id]; // voto único: tocar em outro troca a escolha
+  else if (v.ranking.length < atual().escolhas) v.ranking.push(id);
   else return;
   salvar();
   const y = window.scrollY;
