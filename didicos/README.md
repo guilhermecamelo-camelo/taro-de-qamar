@@ -21,7 +21,7 @@ Ninguém vê o acumulado: a leitura exige uma senha que só existe nas variávei
 
 Abra no navegador `…/api/didicos?senha=SUA_SENHA`. Sai o JSON com todas as cédulas do Quem é mais provável de… e a lista de quem já votou. Para os Clássicos do Ano, acrescente `&votacao=classicas`. Salve como `votos.json` e `votos-classicas.json` (ficam fora do Git).
 
-Sem senha, a função só responde a situação de cada pessoa em cada votação (`…/api/didicos?painel=1`: quem começou e quem fechou), nunca o voto. É isso que alimenta o painel "Quem já votou" no fim da capa, aberto para todos. "Começou" é marcado no primeiro voto que a pessoa dá numa votação.
+Sem senha, a função só responde a situação de cada pessoa em cada votação (`…/api/didicos?painel=1`: quem começou e quem fechou), nunca o voto. É isso que alimenta o painel "Quem já votou" no fim da capa, aberto para todos. "Começou" é marcado no primeiro voto que a pessoa dá numa votação. Quem ainda não terminou tem um botão "Cobrar", que abre o WhatsApp com a mensagem pronta e o link pessoal da pessoa; quem clica escolhe para qual conversa mandar (o site não guarda telefone de ninguém).
 
 Pontuação sugerida para a apresentação do Quem é mais provável de…: ouro 3, prata 2, bronze 1. Nos Clássicos é contagem simples.
 

@@ -167,9 +167,16 @@ const SINAIS = { nada: ["⚪", "não começou"], meio: ["🟡", "começou"], ok:
 function tabela() {
   if (!painel) return `<p class="suave">Carregando o painel…</p>`;
   const sinal = (v, m) => SINAIS[noPainel(v, "votou", m.id) ? "ok" : noPainel(v, "iniciou", m.id) ? "meio" : "nada"];
+  // Cobrar: abre o WhatsApp com a mensagem pronta e o link pessoal de quem falta; quem clica escolhe a conversa.
+  const cobrar = (m) => {
+    const faltam = VOTACOES.filter((v) => !noPainel(v, "votou", m.id));
+    if (!faltam.length || m.id === estado.eu) return "<span></span>";
+    const texto = `🐊🍻 ${m.nome}, falta você votar no Didicos Awards 2026: ${faltam.map((v) => v.titulo).join(" e ")}. Leva uns minutos:\n${location.origin}${location.pathname}?eu=${m.id}`;
+    return `<a class="cobrar" href="https://wa.me/?text=${encodeURIComponent(texto)}" target="_blank" rel="noopener" aria-label="Cobrar ${esc(m.nome)} no WhatsApp">Cobrar</a>`;
+  };
   return `
-    <div class="linha cab"><span></span>${VOTACOES.map((v) => `<span title="${esc(v.titulo)}">${v.icone}</span>`).join("")}</div>
-    ${MEMBROS.map((m) => `<div class="linha ${m.id === estado.eu ? "eu" : ""}"><span>${esc(m.nome)}</span>${VOTACOES.map((v) => { const [e, t] = sinal(v, m); return `<span title="${t}" aria-label="${esc(v.titulo)}: ${t}">${e}</span>`; }).join("")}</div>`).join("")}
+    <div class="linha cab"><span></span>${VOTACOES.map((v) => `<span title="${esc(v.titulo)}">${v.icone}</span>`).join("")}<span></span></div>
+    ${MEMBROS.map((m) => `<div class="linha ${m.id === estado.eu ? "eu" : ""}"><span>${esc(m.nome)}</span>${VOTACOES.map((v) => { const [e, t] = sinal(v, m); return `<span title="${t}" aria-label="${esc(v.titulo)}: ${t}">${e}</span>`; }).join("")}${cobrar(m)}</div>`).join("")}
     <p class="suave legenda">${VOTACOES.map((v) => `${v.icone} ${esc(v.titulo)}`).join(" · ")}<br>${Object.values(SINAIS).map(([e, t]) => `${e} ${t}`).join(" · ")}</p>`;
 }
 
