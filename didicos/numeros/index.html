@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Didicos em números</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400..700&family=Rubik:wght@400;600&display=swap">
+<style>
+/* Apresentação: cada <section> é um slide de 1920x1080, encolhido para caber na tela. */
+html,body{margin:0;height:100%;background:#0B0907;overflow:hidden}
+#palco{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0}
+#palco>section{position:absolute;inset:0;box-sizing:border-box;width:1920px;height:1080px;overflow:hidden;display:none}
+#palco>section.atual{display:block}
+#palco>section>aside{display:none}
+#conta{position:fixed;right:16px;bottom:12px;font:14px Arial,sans-serif;color:#A79F8F}
+@media print{html,body{overflow:visible;height:auto}#palco{position:static;transform:none!important}#palco>section{display:block;position:relative;page-break-after:always}#conta{display:none}@page{size:1920px 1080px;margin:0}}
+
+section{padding:128px 128px 160px;background:#15120F;color:#F6F1E7;font-family:'Rubik',Arial,sans-serif}
+section.light{background:#F6F1E7;color:#15120F}
+section.accent{background:#F2B33D;color:#15120F}
+h1,h2,h3{font-family:'Oswald','Trebuchet MS',sans-serif;margin:0}
+h1{font-size:150px;line-height:1.05;font-weight:700;text-transform:uppercase}
+h2{font-size:80px;line-height:1.1;font-weight:600;margin-bottom:48px}
+h3{font-size:44px;line-height:1.15;font-weight:600}
+p{margin:0;font-size:32px;line-height:1.35}
+.eyebrow{font-size:24px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#F2B33D;margin-bottom:16px}
+.light .eyebrow{color:#8A5A00}
+.accent .eyebrow{color:#15120F}
+.soft{color:#CFC6B4}
+.light .soft{color:#4F463A}
+.small{font-size:24px;line-height:1.35}
+.fonte{position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:#A79F8F}
+.light .fonte{color:#5E5648}
+.accent .fonte{color:#3A2F14}
+.row{display:flex;flex-direction:row;gap:48px}
+.col{display:flex;flex-direction:column}
+.grow{flex:1}
+.capa-sub{font-size:44px;line-height:1.25;margin-top:40px;width:1300px}
+.capa-nums{display:flex;flex-direction:row;gap:96px;margin-top:120px}
+.big{font-family:'Oswald','Trebuchet MS',sans-serif;font-size:80px;font-weight:600;line-height:1.1;color:#F2B33D}
+.light .big{color:#15120F}
+.teal{color:#5CC2B5}
+.chart{display:flex;flex-direction:row;align-items:flex-end;gap:6px}
+.bar{flex:1;background:#F2B33D}
+.bar.b{background:#5CC2B5}
+.bar.c{background:#F6F1E7}
+.light .bar{background:#15120F}
+.light .bar.hot{background:#C97A00}
+.axis{display:flex;flex-direction:row;margin-top:12px}
+.axis p{flex:1;font-size:24px}
+.hrow{display:flex;flex-direction:row;align-items:center;gap:20px;margin-bottom:14px}
+.hrow .lab{width:70px;font-size:28px;font-weight:600}
+.hrow .val{font-size:28px}
+.hbar{height:30px;background:#15120F}
+.hbar.hot{background:#C97A00}
+.dia{display:flex;flex-direction:row;align-items:center;gap:48px;padding:22px 0;border-top:2px solid #3A332B}
+.dia .quando{width:300px;font-size:32px;font-weight:600}
+.dia .qtd{width:260px;font-family:'Oswald','Trebuchet MS',sans-serif;font-size:80px;font-weight:600;line-height:1;color:#F2B33D}
+.dia .oque{flex:1;font-size:28px;line-height:1.3}
+table{border-collapse:collapse;width:100%}
+th,td{font-size:32px;padding:14px 16px;text-align:right;border-bottom:2px solid #D8CFBD}
+th{font-size:24px;letter-spacing:.1em;text-transform:uppercase;color:#5E5648;font-weight:600}
+th.t,td.t{text-align:left}
+td.up{color:#00695C;font-weight:600}
+td.down{color:#9A3412;font-weight:600}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:32px}
+.card{background:#231E19;padding:32px 36px;border-top:6px solid #F2B33D}
+.card .papel{font-size:24px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#5CC2B5;margin-bottom:8px}
+.card .feito{font-size:26px;line-height:1.3;color:#CFC6B4;margin-top:10px}
+.ano{flex:1;background:#15120F;color:#F6F1E7;padding:36px 40px}
+.ano .rot{font-size:24px;font-weight:600;letter-spacing:.14em;color:#F2B33D;margin-bottom:8px}
+.ano .resto{font-size:26px;line-height:1.35;color:#CFC6B4;margin-top:14px}
+.fecho{font-family:'Oswald','Trebuchet MS',sans-serif;font-size:44px;font-weight:600;line-height:1.2;margin-top:44px}
+
+</style>
+</head>
+<body>
+<div id="palco">
+<section id="capa" data-transition="fade">
+<p class="eyebrow">Retrospectiva do grupo · 2017 a 2026</p>
+<h1>Didicos em números</h1>
+<p class="capa-sub soft">Nove anos de conversa viraram uma base de dados. Isto é o que ela conta sobre a gente.</p>
+<div class="capa-nums">
+<div class="col"><p class="big">678 mil</p><p class="soft">mensagens no histórico</p></div>
+<div class="col"><p class="big">1.871</p><p class="soft">dias com conversa</p></div>
+<div class="col"><p class="big">18</p><p class="soft">pessoas</p></div>
+</div>
+<aside>Abertura. O histórico vai de outubro de 2017 a 6 de dezembro de 2026. O export tem buracos: 2020 não tem mensagem nenhuma e 2023 tem seis. Por isso as análises a seguir usam 2024 a 2026, os três anos completos.</aside>
+</section>
+
+<section id="volume" data-transition="fade">
+<p class="eyebrow">Volume</p>
+<h2>2024 foi o ano em que ninguém calou a boca</h2>
+<div class="row" style="gap:96px;margin-bottom:44px">
+<div class="col"><p class="big">185.517</p><p class="soft">mensagens em 2024</p></div>
+<div class="col"><p class="big teal">114.677</p><p class="soft">em 2025</p></div>
+<div class="col"><p class="big" style="color:#F6F1E7">115.149</p><p class="soft">em 2026, até 6 de dezembro</p></div>
+</div>
+<div class="chart" style="height:230px"><div class="bar" style="height:167px"></div><div class="bar" style="height:160px"></div><div class="bar" style="height:187px"></div><div class="bar" style="height:196px"></div><div class="bar" style="height:182px"></div><div class="bar" style="height:171px"></div><div class="bar" style="height:230px"></div><div class="bar" style="height:226px"></div><div class="bar" style="height:229px"></div><div class="bar" style="height:209px"></div><div class="bar" style="height:159px"></div><div class="bar" style="height:198px"></div><div class="bar b" style="height:175px"></div><div class="bar b" style="height:204px"></div><div class="bar b" style="height:141px"></div><div class="bar b" style="height:112px"></div><div class="bar b" style="height:132px"></div><div class="bar b" style="height:151px"></div><div class="bar b" style="height:99px"></div><div class="bar b" style="height:82px"></div><div class="bar b" style="height:88px"></div><div class="bar b" style="height:107px"></div><div class="bar b" style="height:71px"></div><div class="bar b" style="height:66px"></div><div class="bar c" style="height:86px"></div><div class="bar c" style="height:96px"></div><div class="bar c" style="height:111px"></div><div class="bar c" style="height:81px"></div><div class="bar c" style="height:108px"></div><div class="bar c" style="height:206px"></div><div class="bar c" style="height:185px"></div><div class="bar c" style="height:136px"></div><div class="bar c" style="height:127px"></div><div class="bar c" style="height:178px"></div><div class="bar c" style="height:92px"></div><div class="bar c" style="height:30px"></div></div>
+<div class="axis"><p>2024, mês a mês</p><p>2025</p><p>2026</p></div>
+<p class="small soft" style="margin-top:20px">O pico foi julho a setembro de 2024, com mais de 18 mil mensagens por mês. O fundo do poço foi dezembro de 2025, com 5,3 mil. Em junho de 2026 o volume dobrou em relação a maio: era Copa.</p>
+<p class="fonte">Fonte: export do WhatsApp do grupo, lido em 06/12/2026.</p>
+<aside>2024 teve 507 mensagens por dia, em média. 2025 caiu para 314 e 2026 ficou em 339. O gráfico mostra os 36 meses: âmbar é 2024, verde é 2025, claro é 2026. Dezembro de 2026 só tem seis dias.</aside>
+</section>
+
+<section id="ritmo" class="light" data-transition="fade">
+<p class="eyebrow">Ritmo</p>
+<h2>O grupo bate ponto</h2>
+<div class="row" style="gap:96px">
+<div class="col" style="width:900px">
+<h3>7 em cada 10 mensagens saem entre 9h e 18h</h3>
+<div class="chart" style="height:300px;margin-top:28px"><div class="bar" style="height:19px"></div><div class="bar" style="height:7px"></div><div class="bar" style="height:3px"></div><div class="bar" style="height:3px"></div><div class="bar" style="height:3px"></div><div class="bar" style="height:3px"></div><div class="bar" style="height:5px"></div><div class="bar" style="height:32px"></div><div class="bar" style="height:122px"></div><div class="bar hot" style="height:283px"></div><div class="bar hot" style="height:300px"></div><div class="bar hot" style="height:277px"></div><div class="bar hot" style="height:248px"></div><div class="bar hot" style="height:262px"></div><div class="bar hot" style="height:207px"></div><div class="bar hot" style="height:172px"></div><div class="bar hot" style="height:181px"></div><div class="bar hot" style="height:198px"></div><div class="bar" style="height:178px"></div><div class="bar" style="height:163px"></div><div class="bar" style="height:115px"></div><div class="bar" style="height:103px"></div><div class="bar" style="height:78px"></div><div class="bar" style="height:56px"></div></div>
+<div class="axis"><p>0h</p><p>3h</p><p>6h</p><p>9h</p><p>12h</p><p>15h</p><p>18h</p><p>21h</p></div>
+</div>
+<div class="col grow">
+<h3>Sábado tem um terço do movimento de sexta</h3>
+<div style="margin-top:28px"><div class="hrow"><p class="lab">seg</p><div class="hbar" style="width:317px"></div><p class="val">57.737</p></div><div class="hrow"><p class="lab">ter</p><div class="hbar" style="width:417px"></div><p class="val">76.051</p></div><div class="hrow"><p class="lab">qua</p><div class="hbar" style="width:396px"></div><p class="val">72.060</p></div><div class="hrow"><p class="lab">qui</p><div class="hbar" style="width:400px"></div><p class="val">72.797</p></div><div class="hrow"><p class="lab">sex</p><div class="hbar" style="width:420px"></div><p class="val">76.517</p></div><div class="hrow"><p class="lab">sáb</p><div class="hbar hot" style="width:140px"></div><p class="val">25.520</p></div><div class="hrow"><p class="lab">dom</p><div class="hbar hot" style="width:190px"></div><p class="val">34.661</p></div></div>
+</div>
+</div>
+<p class="fonte">Fonte: export do WhatsApp do grupo, lido em 06/12/2026.</p>
+<aside>Mensagens de 2024 a 2026. A hora mais cheia é a das 10h, com 41 mil mensagens. Da meia-noite às 6h sai pouco mais de 1% do total. De terça a sexta o volume é quase igual; segunda começa devagar e o fim de semana esvazia. Em laranja: o horário comercial, à esquerda, e o fim de semana, à direita.</aside>
+</section>
+
+<section id="dias" data-transition="fade">
+<p class="eyebrow">Picos</p>
+<h2>Quatro dias que pararam o grupo</h2>
+<div class="dia"><p class="quando">Sex, 3 de maio de 2024</p><p class="qtd">3.215</p><p class="oque soft">Enchente em Porto Alegre, eleição de 2026, pós-graduação, Imposto de Renda e, no fim, as histórias do colégio.</p></div><div class="dia"><p class="quando">Seg, 29 de julho de 2024</p><p class="qtd">2.758</p><p class="oque soft">Olimpíada de Paris: judô da Rafaela Silva, skate, Nadal contra Djokovic.</p></div><div class="dia"><p class="quando">Dom, 4 de outubro de 2026</p><p class="qtd">2.241</p><p class="oque soft">Primeiro turno: filas, seções, urna com defeito e apuração ao vivo.</p></div><div class="dia"><p class="quando">Dom, 25 de outubro de 2026</p><p class="qtd">2.160</p><p class="oque soft">Segundo turno, com a apuração acompanhada voto a voto.</p></div>
+<p class="fonte">Fonte: export do WhatsApp do grupo, lido em 06/12/2026.</p>
+<aside>Um dia normal de 2024 a 2026 tem perto de 390 mensagens. O recorde, 3 de maio de 2024, teve oito vezes isso, numa conversa só, que começou às 7h32 e juntou 15 pessoas. Os outros picos têm um motivo claro: Olimpíada e eleição. Os resumos de cada dia vêm da classificação das conversas por IA.</aside>
+</section>
+
+<section id="temas" class="light" data-transition="fade">
+<p class="eyebrow">Assuntos</p>
+<h2>Menos zoeira pura, mais rolê e futebol</h2>
+<div class="row" style="gap:96px">
+<div class="col" style="width:1000px">
+<table><tr><th class="t">Tema da conversa</th><th>2024</th><th>2025</th><th>2026</th><th>De 2024 a 2026</th></tr>
+<tr><td class="t">Rolê</td><td>14%</td><td>20%</td><td>18%</td><td class="up">subiu</td></tr><tr><td class="t">Futebol</td><td>10%</td><td>11%</td><td>15%</td><td class="up">subiu</td></tr><tr><td class="t">Política e notícias</td><td>7%</td><td>8%</td><td>11%</td><td class="up">subiu</td></tr><tr><td class="t">Tecnologia e jogos</td><td>6%</td><td>8%</td><td>11%</td><td class="up">subiu</td></tr><tr><td class="t">Zoeira pura</td><td>13%</td><td>10%</td><td>9%</td><td class="down">caiu</td></tr><tr><td class="t">Trabalho e dinheiro</td><td>6%</td><td>7%</td><td>5%</td><td class="">estável</td></tr></table>
+</div>
+<div class="col grow">
+<p class="big">6 em 10</p>
+<p>conversas têm tom de zoeira, seja qual for o assunto. Isso quase não mudou em três anos.</p>
+<p class="big" style="margin-top:36px">2%</p>
+<p>têm tom carinhoso.</p>
+</div>
+</div>
+<p class="fonte">Fonte: export do WhatsApp do grupo, lido em 06/12/2026.</p>
+<aside>Cada conversa foi lida e classificada por IA: 3.982 trechos de conversa em três anos. O tema é o assunto principal; o tom é o jeito de falar. A zoeira como assunto caiu de 13% para 9%, mas como tom segue em 60% a 65%. Os percentuais são a parcela dos trechos de cada ano; os temas menores ficaram de fora da tabela.</aside>
+</section>
+
+<section id="pessoas" data-transition="fade">
+<p class="eyebrow">Elenco</p>
+<h2>Cada um tem seu papel</h2>
+<div class="grid">
+<div class="card"><p class="papel">Quem mais fala</p><h3>Olavo</h3><p class="feito">56.537 mensagens em três anos. Daniel Costa vem logo atrás, com 55.450.</p></div><div class="card"><p class="papel">Quem mais ri</p><h3>Carmine</h3><p class="feito">8,6% das mensagens dele têm risada.</p></div><div class="card"><p class="papel">Quem mais faz rir</p><h3>Yuri</h3><p class="feito">61 risadas a cada mil mensagens, a maior taxa entre quem fala muito.</p></div><div class="card"><p class="papel">Quem puxa assunto</p><h3>Daniel Costa</h3><p class="feito">Abriu 818 conversas depois de uma hora de silêncio.</p></div><div class="card"><p class="papel">Coruja do grupo</p><h3>Todeschi</h3><p class="feito">1.068 mensagens antes das 6h, além de 635 áudios e 1.540 figurinhas.</p></div><div class="card"><p class="papel">Alvo preferido</p><h3>Carmine</h3><p class="feito">Foi o zoado em 436 trechos de conversa, líder nos três anos.</p></div></div>
+<p class="fonte">Fonte: export do WhatsApp do grupo, lido em 06/12/2026.</p>
+<aside>Números de 2024 a 2026. “Faz rir” é uma estimativa: conta as risadas que aparecem até dois minutos depois de uma mensagem, e considera só quem mandou mais de 10 mil mensagens. “Alvo preferido” vem da classificação por IA. Outros destaques: Carmine, Olavo, Daniel Costa e Daniel Lopes somam metade das mensagens do grupo.</aside>
+</section>
+
+<section id="bares" class="accent" data-transition="fade">
+<p class="eyebrow">Onde</p>
+<h2>O bar do ano muda todo ano</h2>
+<div class="row" style="gap:32px">
+<div class="ano"><p class="rot">2024</p><h3>Distrital</h3><p class="resto">9 dias de conversa. Depois vêm Domenico, Iracema e Don Julio.</p></div><div class="ano"><p class="rot">2025</p><h3>7 Lendas</h3><p class="resto">13 dias de conversa. Depois vêm Baxo Bar, Iracema e Dona Dora.</p></div><div class="ano"><p class="rot">2026</p><h3>Padrin e Detona</h3><p class="resto">5 dias de conversa cada. Depois vêm Vacatolada, Okinaki e Mercado Novo.</p></div></div>
+<p class="fecho">O que não muda: Comida di Buteco, Natal do Didicos e a zoeira.</p>
+<p class="fonte">Fonte: export do WhatsApp do grupo, lido em 06/12/2026.</p>
+<aside>Bares e restaurantes aonde o grupo foi ou combinou de ir, contados pelos dias em que aparecem nas conversas, segundo a classificação por IA. Não é contagem de presença. Alguns nomes aparecem com grafias diferentes na base (7 Lendas e Sete Lendas, Baxo e Baixo Bar), então os números são um piso. Fecho: os bares mudam, os rituais ficam. É daqui que saem os candidatos a Bar do ano e Rolê do ano de 2026.</aside>
+</section>
+
+</div>
+<div id="conta"></div>
+<script>
+// Setas, espaço ou toque trocam de slide; o número do slide fica no endereço (#3).
+const palco=document.getElementById("palco"),slides=[...palco.children],conta=document.getElementById("conta");
+let i=Math.min(slides.length,Math.max(1,parseInt(location.hash.slice(1))||1))-1;
+function mostrar(){slides.forEach((s,k)=>s.classList.toggle("atual",k===i));conta.textContent=(i+1)+" / "+slides.length;history.replaceState(null,"","#"+(i+1));}
+function ir(p){i=Math.min(slides.length-1,Math.max(0,i+p));mostrar();}
+function caber(){const e=Math.min(innerWidth/1920,innerHeight/1080);palco.style.transform="scale("+e+") translate(-50%,-50%)";}
+addEventListener("keydown",e=>{if(["ArrowRight","PageDown"," "].includes(e.key))ir(1);if(["ArrowLeft","PageUp"].includes(e.key))ir(-1);});
+addEventListener("click",e=>ir(e.clientX<innerWidth/3?-1:1));
+addEventListener("resize",caber);caber();mostrar();
+</script>
+</body>
+</html>
