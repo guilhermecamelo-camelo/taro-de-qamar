@@ -8,7 +8,7 @@ Votação do grupo para a festa de Natal (19/12). Site estático, sem build e se
 2. Depois de dizer quem é, volta para a capa, que passa a mostrar as duas votações: **Quem é mais provável de…** (13 categorias, com o bloco Vorcaro) e **Clássicos do Ano** (18). Cada cartão mostra em qual a pessoa já votou, mesmo que tenha sido em outro aparelho.
 3. No Quem é mais provável de…, cada categoria é um pódio: ouro, prata e bronze. Nos Clássicos é um voto só por categoria (`escolhas: 1` em `dados.js`); rolê, bar e acontecimento do ano têm candidatos fixos. Nas duas dá para contar o causo.
 4. **Didicos Analytics**: para cada um dos outros 16, duas notas de 0 a 10 (presença nos rolês e qualidade da resenha). Ninguém avalia a si mesmo. Só avança quem tocar nas duas réguas; para dar 5, basta tocar na régua onde ela está.
-5. No fim o voto vai para a função `api/didicos.js`, que grava num Redis da Upstash ligado ao projeto na Vercel. Antes de fechar, a pessoa vê a revisão com todas as escolhas e pode editar uma categoria por vez. Depois de fechar, "Editar meus votos" reabre essa revisão no mesmo aparelho. Quem envia de novo substitui o próprio voto, e o envio anterior fica guardado no histórico.
+5. No fim o voto vai para a função `api/didicos.js`, que grava num Redis da Upstash ligado ao projeto na Vercel. Antes de fechar, a pessoa vê a revisão com todas as escolhas e pode editar uma categoria por vez. Depois de fechar, "Editar meus votos" reabre essa revisão, em qualquer aparelho. Quem envia de novo substitui o próprio voto, e o envio anterior fica guardado no histórico.
 
 Ninguém vê o acumulado: a leitura exige uma senha que só existe nas variáveis do projeto na Vercel.
 
@@ -30,7 +30,7 @@ Pontuação sugerida para a apresentação do Quem é mais provável de…: ouro
 
 Cada envio fica guardado, na ordem em que chegou: `…/api/didicos?senha=SUA_SENHA&historico=1` (com `&votacao=classicas` ou `&votacao=analytics` para as outras). Os resultados contam só o último envio de cada pessoa; o histórico serve para ver quantas vezes alguém votou e o que mudou. Só existe para envios feitos depois que o histórico entrou no ar.
 
-A edição só funciona no aparelho em que a pessoa votou, porque as escolhas ficam guardadas nele. O servidor não devolve o voto de ninguém sem a senha: se devolvesse, qualquer um veria o voto dos outros escolhendo o nome deles.
+A edição funciona em qualquer aparelho: quando a pessoa diz quem é, o site busca o voto dela no servidor (`…/api/didicos?cedulas=id`) e abre a revisão já preenchida. **Isso não tem senha nem login.** Quem escolher o nome de outra pessoa vê e pode alterar o voto dela. O acumulado de todos continua só com a senha da apuração, e o histórico mostra se um voto foi trocado.
 
 ## Página de resultados
 

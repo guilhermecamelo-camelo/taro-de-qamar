@@ -2,6 +2,7 @@
 // POST  /api/didicos                 grava a cédula de um votante (a última enviada substitui a anterior)
 // GET   /api/didicos?votante=id      diz só em quais votações essa pessoa já votou, sem mostrar o voto
 // POST  /api/didicos {acao:"iniciou"} marca que a pessoa começou uma votação (para o painel)
+// GET   /api/didicos?cedulas=id      o voto dessa pessoa nas três votações, para editar em outro aparelho (sem senha)
 // GET   /api/didicos?painel=1        quem começou e quem fechou cada votação, aberto para todos, sem mostrar o voto
 // GET   /api/didicos?senha=...&historico=1  todos os envios, inclusive os que foram substituídos por uma edição
 // GET   /api/didicos?senha=...       devolve todas as cédulas; só funciona com a senha de DIDICOS_SENHA
@@ -72,7 +73,7 @@ module.exports = async (req, res) => {
       await redis("HSET", chave, cedula.votante, JSON.stringify(cedula));
       // Histórico: cada envio fica guardado, na ordem em que chegou. Para o resultado só vale o último.
       await redis("RPUSH", chave + ":historico", JSON.stringify(cedula));
-      return res.status(200).json({ ok: true });
+      return res.status(200).json({ ok: true, data: cedula.data });
     }
     if (req.method === "GET" && req.query.painel) {
       const painel = {};
@@ -80,6 +81,17 @@ module.exports = async (req, res) => {
         painel[id] = { iniciou: (await redis("SMEMBERS", chave + ":iniciou")) || [], votou: (await redis("HKEYS", chave)) || [] };
       }
       return res.status(200).json({ ok: true, painel });
+    }
+    // O voto de uma pessoa, para ela editar em outro aparelho. Não há senha nem login: quem escolher o nome
+    // de alguém no site recebe o voto dessa pessoa. O acumulado de todos continua só com a senha.
+    if (req.method === "GET" && req.query.cedulas) {
+      if (!ID.test(req.query.cedulas)) return res.status(400).json({ ok: false, erro: "votante inválido" });
+      const cedulas = {};
+      for (const [id, chave] of Object.entries(CHAVES)) {
+        const bruto = await redis("HGET", chave, req.query.cedulas);
+        cedulas[id] = bruto ? JSON.parse(bruto) : null;
+      }
+      return res.status(200).json({ ok: true, cedulas });
     }
     if (req.method === "GET" && req.query.votante) {
       if (!ID.test(req.query.votante)) return res.status(400).json({ ok: false, erro: "votante inválido" });

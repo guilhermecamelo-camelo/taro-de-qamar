@@ -83,7 +83,42 @@ async function consultar() {
     if (urnas) urnas.innerHTML = cartoes();
     const quadro = document.getElementById("painel");
     if (quadro) quadro.innerHTML = tabela();
+    await trazerVotos();
   } catch {}
+}
+
+// Traz do servidor o voto de quem está identificado, para editar em qualquer aparelho.
+// Não mexe em votação que a pessoa está preenchendo ou editando aqui; só preenche a que está vazia
+// ou a que foi enviada daqui e depois mudou em outro aparelho.
+async function trazerVotos() {
+  const eu = estado.eu;
+  if (!eu || !VOTACOES.some((v) => noPainel(v, "votou", eu))) return;
+  const r = await (await fetch(ENDPOINT + "?cedulas=" + encodeURIComponent(eu))).json();
+  if (!r.ok || estado.eu !== eu || estado.atual) return;
+  let mudou = false;
+  for (const v of VOTACOES) {
+    const doServidor = r.cedulas[v.id], c = estado.v[v.id];
+    const vazia = !Object.keys(c.votos).length && c.passo === 0;
+    if (!doServidor || !(vazia || (c.enviado && c.data !== doServidor.data))) continue;
+    const votos = {};
+    for (const p of perguntasDe(v)) {
+      const voto = doServidor.votos.find((x) => x.pergunta === p.id);
+      if (!voto) continue;
+      const validos = (voto.ranking || []).filter((id) => candidatos(p).some((x) => x.id === id)).slice(0, v.escolhas);
+      votos[p.id] = { ...votoVazio(), ranking: validos, causo: voto.causo || "", texto: voto.texto || "" };
+      if (p.nota && Array.isArray(voto.notas)) votos[p.id].notas = voto.notas;
+    }
+    Object.assign(c, novaCedula(), { votos, palpite: doServidor.palpite || "", faltou: doServidor.faltou || "", data: doServidor.data });
+    // Se entrou categoria nova depois do voto, a votação reabre nela; senão fica como enviada.
+    const falta = passosDe(v).findIndex((p) => p.tipo === "pergunta" && !respondida(p.pergunta, c.votos[p.pergunta.id], v));
+    if (falta >= 0) c.passo = falta;
+    else { c.enviado = true; c.passo = passosDe(v).length - 1; }
+    mudou = true;
+  }
+  if (!mudou) return;
+  salvar();
+  const urnas = document.getElementById("urnas");
+  if (urnas) urnas.innerHTML = cartoes();
 }
 
 // Avisa o servidor que a pessoa começou uma votação (uma vez só por votação).
@@ -160,7 +195,7 @@ function situacao(v) {
     const parou = passosDe(v)[c.passo].pergunta;
     return { classe: "meio", selo: `⏳ Em andamento: ${feitas}/${perguntasDe(v).length}`, texto: parou ? `Você parou em: ${parou.texto}` : "Seus votos estão salvos neste aparelho.", botao: "Continuar" };
   }
-  if (noPainel(v, "votou", estado.eu)) return { classe: "ok", selo: "✅ Você já votou", texto: "Votar de novo substitui o voto anterior.", botao: "Votar de novo" };
+  if (noPainel(v, "votou", estado.eu)) return { classe: "ok", selo: "✅ Você já votou", texto: "", botao: "Carregando…" };
   return { classe: "", selo: "Você ainda não votou", texto: "", botao: "Votar" };
 }
 
@@ -417,6 +452,7 @@ async function enviar(botao) {
       // Sem cabeçalho de tipo: assim o navegador não faz preflight.
       const r = await (await fetch(ENDPOINT, { method: "POST", body: JSON.stringify(dados) })).json();
       if (!r.ok) throw new Error(r.erro || "resposta inesperada");
+      c.data = r.data; // horário do envio no servidor: é por ele que outro aparelho sabe que o voto mudou
     } catch (e) {
       erro.hidden = false;
       erro.textContent = "Não consegui enviar. Seus votos estão salvos neste aparelho: confira a internet e tente de novo.";
