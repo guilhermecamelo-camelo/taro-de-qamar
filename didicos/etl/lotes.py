@@ -16,6 +16,7 @@ from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
 LINHAS_POR_LOTE = 1100
+MAX_CARACTERES = 1500    # textao maior que isso e cortado, para caber na leitura da IA
 LINHAS_POR_PARTE = 350   # conversa maior que isso e cortada, para o tema ficar fiel
 MARCA = {"imagem": "[imagem]", "video": "[video]", "audio": "[audio]", "gif": "[gif]",
          "video_recado": "[video]", "localizacao": "[localizacao]", "documento": "[documento]"}
@@ -42,6 +43,8 @@ def main() -> None:
                 "AND so_risada = 0 AND tipo NOT IN ('figurinha','apagada','sistema','vazia','contato') "
                 "ORDER BY msg_id", (cid,)):
             corpo = " ".join((texto or "").split())
+            if len(corpo) > MAX_CARACTERES:
+                corpo = corpo[:MAX_CARACTERES] + " [...cortado]"
             if tipo in MARCA:
                 corpo = (MARCA[tipo] + " " + corpo).strip()
             if corpo:
