@@ -125,8 +125,8 @@ const BLOCOS_CLASSICAS = [
 // Terceira votação: Didicos Analytics. Cada pessoa dá duas notas de 0 a 10 para cada um dos outros.
 // min e max: o que aparece nas pontas da régua.
 const EIXOS = [
-  { id: "presenca", titulo: "Presença nos rolês", min: "nunca aparece", max: "não perde um rolê" },
-  { id: "resenha", titulo: "Qualidade da resenha", min: "resenha fraca", max: "resenha de elite" },
+  { id: "presenca", curto: "Presença", titulo: "Presença nos rolês", min: "nunca aparece", max: "não perde um rolê" },
+  { id: "resenha", curto: "Resenha", titulo: "Qualidade da resenha", min: "resenha fraca", max: "resenha de elite" },
 ];
 // Os quatro cantos do gráfico (analytics/index.html). A linha que divide cada eixo é a média do grupo.
 const QUADRANTES = [
