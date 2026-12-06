@@ -121,10 +121,21 @@ body[data-tema="trofeu"] {
 /* painel da capa: quem começou e quem terminou cada votação */
 .titulo-painel { font-size: 1.15rem; margin-top: 28px; }
 .painel { text-align: left; border: 2px solid var(--borda); border-radius: 14px; padding: 6px 12px 10px; background: var(--carta); }
-.painel .linha { display: grid; grid-template-columns: 1fr 40px 40px 74px; align-items: center; padding: 5px 0; border-bottom: 1px solid var(--borda); font-size: .92rem; }
+.painel .linha { display: grid; grid-template-columns: 1fr repeat(var(--cols, 2), 34px) 70px; align-items: center; padding: 5px 0; border-bottom: 1px solid var(--borda); font-size: .92rem; }
 .painel .linha span + span { text-align: center; }
 .painel .linha.cab { font-size: 1.2rem; }
 .painel .linha.eu { font-weight: 700; color: var(--destaque); }
 .painel .legenda { margin-top: 8px; font-size: .78rem; text-align: center; }
 .painel .cobrar { justify-self: end; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--destaque); color: var(--destaque); font-size: .76rem; font-weight: 700; text-decoration: none; }
 .painel .cobrar:active { background: var(--destaque); color: #1b1300; }
+
+/* terceira votação: notas de 0 a 10 */
+body[data-tema="analytics"] {
+  --fundo: #0d2530; --fundo2: #15404f; --suave: #a9c9d1; --carta: #163744; --borda: #2c6375; --roupa: #0f3340;
+}
+.boneco.grande { height: 170px; margin-top: 8px; }
+.regua label { display: flex; justify-content: space-between; align-items: baseline; }
+.regua output { font: 700 1.6rem Georgia, serif; color: var(--destaque); min-width: 2ch; text-align: right; }
+.regua input[type="range"] { width: 100%; height: 36px; margin: 0; accent-color: var(--destaque); }
+.regua .pontas { display: flex; justify-content: space-between; gap: 12px; font-size: .78rem; }
+.regua .pontas span + span { text-align: right; }

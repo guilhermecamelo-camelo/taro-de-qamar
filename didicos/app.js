@@ -19,7 +19,10 @@ const votacao = (id) => VOTACOES.find((v) => v.id === id);
 const candidatos = (p) => p.opcoes || MEMBROS;
 const novaCedula = () => ({ passo: 0, votos: {}, palpite: "", faltou: "", enviado: false, viaCodigo: false });
 const votoVazio = () => ({ ranking: [], causo: "", texto: "" });
-const respondida = (p, voto, v = atual()) => !!voto && (p.livre ? !!(voto.texto || "").trim() : voto.ranking.length === v.escolhas);
+const respondida = (p, voto, v = atual()) => !!voto && (p.nota ? Array.isArray(voto.notas) : p.livre ? !!(voto.texto || "").trim() : voto.ranking.length === v.escolhas);
+// Na votação de notas ninguém avalia a si mesmo: a própria pessoa sai do roteiro.
+const passosDe = (v) => v.passos.filter((p) => !(p.pergunta && p.pergunta.alvo === estado.eu));
+const perguntasDe = (v) => v.perguntas.filter((p) => p.alvo !== estado.eu);
 
 let estado = { eu: null, fora: "capa", atual: null, v: {} };
 try {
@@ -34,12 +37,12 @@ try {
 } catch {}
 for (const v of VOTACOES) {
   const c = (estado.v[v.id] = { ...novaCedula(), ...estado.v[v.id] });
-  c.passo = Math.min(c.passo, v.passos.length - 1);
+  c.passo = Math.min(c.passo, passosDe(v).length - 1);
   // Se a votação mudou depois de alguém começar (menos escolhas, pergunta retirada), o que sobrou é aparado.
   for (const voto of Object.values(c.votos)) if (voto.ranking.length > v.escolhas) voto.ranking.length = v.escolhas;
   // Quem já tem votos volta para a primeira categoria sem resposta. Vale também para quem tinha fechado
   // o voto antes de entrar uma categoria nova: a votação reabre só para ela.
-  const falta = v.passos.findIndex((p) => p.tipo === "pergunta" && !p.pergunta.livre && !respondida(p.pergunta, c.votos[p.pergunta.id], v));
+  const falta = passosDe(v).findIndex((p) => p.tipo === "pergunta" && !p.pergunta.livre && !respondida(p.pergunta, c.votos[p.pergunta.id], v));
   if (Object.keys(c.votos).length && falta >= 0) { c.passo = falta; c.enviado = false; }
 }
 // Abrir ou recarregar o link sempre cai na capa: é ela que mostra onde a pessoa parou em cada votação.
@@ -60,7 +63,7 @@ function trocarDe(id) {
 
 const atual = () => votacao(estado.atual);
 const cedula = () => estado.v[estado.atual];
-const passoAtual = () => atual().passos[cedula().passo];
+const passoAtual = () => passosDe(atual())[cedula().passo];
 
 // O que o servidor sabe: quem começou e quem fechou cada votação. É o painel da capa, aberto para todos.
 // Só diz a situação de cada um, nunca o voto.
@@ -83,7 +86,7 @@ async function consultar() {
 // Avisa o servidor que a pessoa começou uma votação (uma vez só por votação).
 function avisarInicio(v) {
   const c = estado.v[v.id], eu = estado.eu;
-  if (!ENDPOINT || !eu || c.avisou || c.enviado || !Object.values(c.votos).some((x) => x.ranking.length)) return;
+  if (!ENDPOINT || !eu || c.avisou || c.enviado || !Object.values(c.votos).some((x) => x.ranking.length || x.notas)) return;
   c.avisou = true;
   fetch(ENDPOINT, { method: "POST", body: JSON.stringify({ acao: "iniciou", votacao: v.id, votante: eu }) })
     .then((r) => { if (!r.ok) throw 0; salvar(); })
@@ -93,15 +96,16 @@ function avisarInicio(v) {
 // Sem servidor, o voto viaja como um código: o JSON compacto em base64, que o apurar.js sabe ler.
 function codigo() {
   const v = atual(), c = cedula();
-  const causos = {}, textos = {};
+  const causos = {}, textos = {}, notas = {};
   const r = v.perguntas.map((q, n) => {
     const voto = c.votos[q.id] || votoVazio();
     if ((voto.causo || "").trim()) causos[n] = voto.causo.trim();
     if ((voto.texto || "").trim()) textos[n] = voto.texto.trim();
+    if (voto.notas) notas[n] = voto.notas;
     return voto.ranking.map((id) => candidatos(q).findIndex((x) => x.id === id));
   });
   const dados = { v: 1, e: MEMBROS.findIndex((m) => m.id === estado.eu), r, c: causos, p: c.palpite, f: c.faltou.trim() };
-  if (v.id !== "awards") Object.assign(dados, { k: v.id, t: textos });
+  if (v.id !== "awards") Object.assign(dados, { k: v.id, t: textos, n: notas });
   const bytes = new TextEncoder().encode(JSON.stringify(dados));
   return "DIDICOS:" + btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
@@ -123,7 +127,7 @@ function mostrar() {
   window.scrollTo(0, 0);
 }
 function ir(n) {
-  cedula().passo = Math.max(0, Math.min(atual().passos.length - 1, n));
+  cedula().passo = Math.max(0, Math.min(passosDe(atual()).length - 1, n));
   mostrar();
 }
 function sair(tela) {
@@ -133,7 +137,7 @@ function sair(tela) {
 }
 
 function topo(passo) {
-  const qs = atual().perguntas;
+  const qs = perguntasDe(atual());
   const i = qs.findIndex((p) => p.id === passo.pergunta.id);
   return `<div class="topo"><button class="voltar" data-acao="voltar" aria-label="Voltar">‹</button>
     <span>${i + 1}/${qs.length}</span><div class="copo"><i style="width:${((i + 1) / qs.length) * 100}%"></i></div></div>`;
@@ -142,15 +146,15 @@ function topo(passo) {
 // Situação de uma votação para quem está identificado: o que este aparelho guarda e o que o servidor diz.
 function situacao(v) {
   const c = estado.v[v.id];
-  const feitas = v.perguntas.filter((p) => respondida(p, c.votos[p.id], v)).length;
+  const feitas = perguntasDe(v).filter((p) => respondida(p, c.votos[p.id], v)).length;
   if (c.enviado && c.viaCodigo) return { classe: "ok", selo: "✅ Voto fechado", texto: "Confira se o código chegou no privado do Camelo.", botao: "Ver comprovante" };
   if (c.enviado) return { classe: "ok", selo: "✅ Você já votou", texto: "Dá para mudar o voto até a festa.", botao: "Ver comprovante" };
   if (feitas || c.passo > 0) {
-    const parou = v.passos[c.passo].pergunta;
-    return { classe: "meio", selo: `⏳ Em andamento: ${feitas}/${v.perguntas.length}`, texto: parou ? `Você parou em: ${parou.texto}` : "Seus votos estão salvos neste aparelho.", botao: "Continuar" };
+    const parou = passosDe(v)[c.passo].pergunta;
+    return { classe: "meio", selo: `⏳ Em andamento: ${feitas}/${perguntasDe(v).length}`, texto: parou ? `Você parou em: ${parou.texto}` : "Seus votos estão salvos neste aparelho.", botao: "Continuar" };
   }
   if (noPainel(v, "votou", estado.eu)) return { classe: "ok", selo: "✅ Você já votou", texto: "Votar de novo substitui o voto anterior.", botao: "Votar de novo" };
-  return { classe: "", selo: "Você ainda não votou", texto: `${v.perguntas.length} categorias.`, botao: "Votar" };
+  return { classe: "", selo: "Você ainda não votou", texto: "", botao: "Votar" };
 }
 
 // Os cartões das votações, com a situação de cada uma.
@@ -189,12 +193,12 @@ const telas = {
       <div class="cena"><canvas role="img" aria-label="A turma no quintal da casa, na beira da Lagoa da Pampulha, com o Mineirão e a Igrejinha ao fundo"></canvas></div>
       <h1><small>🍻 Natal 19/12 🎅</small>Didicos Awards 2026</h1>
       ${estado.eu ? `
-      <p class="suave">Oi, ${esc(membro(estado.eu).nome)}. São duas urnas, e o voto é secreto.</p>
+      <p class="suave">Oi, ${esc(membro(estado.eu).nome)}. São ${VOTACOES.length} urnas, e o voto é secreto.</p>
       <div id="urnas" class="pilha">${cartoes()}</div>
       <button class="link" data-acao="trocar">Não sou ${esc(membro(estado.eu).nome)}</button>` : `
-      <p class="suave">${VOTACOES.length} votações abertas: uma com pódio de ouro, prata e bronze, outra com um voto por categoria.<br>O voto é secreto.</p>
+      <p class="suave">${VOTACOES.length} votações abertas: pódio, voto único e notas de 0 a 10.<br>O voto é secreto.</p>
       <button class="btn" data-acao="entrar">Começar</button>`}
-      ${ENDPOINT ? `<h2 class="titulo-painel">Quem já votou</h2><div id="painel" class="painel">${tabela()}</div>` : ""}
+      ${ENDPOINT ? `<h2 class="titulo-painel">Quem já votou</h2><div id="painel" class="painel" style="--cols:${VOTACOES.length}">${tabela()}</div>` : ""}
     </div>`,
 
   quem: () => `
@@ -224,6 +228,23 @@ const telas = {
       <div><p class="suave">${esc(p.bloco.tema === "vorcaro" ? p.bloco.titulo + ": quem é mais provável de…" : p.bloco.titulo)}</p>
       <h2>${esc(q.texto)}</h2></div>
       ${fala(q.fala)}`;
+    if (q.nota) {
+      const notas = v.notas || EIXOS.map(() => 5);
+      return `
+    <div class="pilha">
+      ${topo(p)}
+      <div class="centro"><p class="suave">${esc(p.bloco.titulo)}</p>
+      <img class="boneco grande" src="sprites/${q.alvo}.png" alt="">
+      <h2>${esc(q.texto)}</h2></div>
+      ${EIXOS.map((e, i) => `
+      <div class="regua"><label for="nota-${i}">${esc(e.titulo)} <output id="valor-${i}">${notas[i]}</output></label>
+      <input type="range" id="nota-${i}" min="0" max="10" step="1" value="${notas[i]}">
+      <div class="pontas suave"><span>0 · ${esc(e.min)}</span><span>${esc(e.max)} · 10</span></div></div>`).join("")}
+    </div>
+    <div class="rodape"><div>
+      <button class="btn" data-acao="avancar">Próxima</button>
+    </div></div>`;
+    }
     if (q.livre) return `
     <div class="pilha">${cabeca}
       <div><label for="texto">${esc(q.rotulo)}</label>
@@ -258,7 +279,7 @@ const telas = {
       ${fala("Últimas duas. Depois disso pode voltar a beber.")}
       <h2>Saideira</h2>
       <div><label for="palpite">Em qual categoria você acha que VOCÊ leva o ouro?</label>
-      <select id="palpite"><option value="">Nenhuma, sou um santo</option>${atual().perguntas.map((q) => `<option value="${q.id}">${esc(q.texto)}</option>`).join("")}</select></div>
+      <select id="palpite"><option value="">Nenhuma, sou um santo</option>${perguntasDe(atual()).map((q) => `<option value="${q.id}">${esc(q.texto)}</option>`).join("")}</select></div>
       <div><label for="faltou">Que categoria faltou, e quem levaria? <span class="suave">(opcional)</span></label>
       <textarea id="faltou" rows="3" maxlength="400"></textarea></div>` : `
       ${fala("Acabou. Confere se não foi injusto com ninguém. Ou foi de propósito?")}
@@ -274,14 +295,15 @@ const telas = {
     const v = atual(), online = ENDPOINT && !cedula().viaCodigo;
     const outra = VOTACOES.find((x) => x.id !== v.id && situacao(x).classe !== "ok");
     const vorcaro = v.blocos.find((b) => b.tema === "vorcaro");
+    const deNotas = v.perguntas.every((q) => q.nota);
     return `
     <div class="capa pilha centro">
       ${jacare()}
       <h1><small>${online ? "Voto computado" : "Voto fechado"}</small>Valeu, ${esc(membro(estado.eu).nome)}!</h1>
       <div class="comprovante">
         COMPROVANTE DE VOTAÇÃO<br>DIDICOS AWARDS 2026<br>${esc(v.titulo).toUpperCase()}<hr>
-        Eleitor: ${esc(membro(estado.eu).nome).toUpperCase()}<br>Categorias: ${v.perguntas.length}<br>${vorcaro ? `Crimes atribuídos: ${vorcaro.perguntas.length * 3}` : `Troféus em disputa: ${v.perguntas.length}`}<hr>
-        Resultado na festa de Natal, 19/12.<br>${vorcaro ? "Delações não serão aceitas." : "Recursos só no bar."}
+        Eleitor: ${esc(membro(estado.eu).nome).toUpperCase()}<br>${deNotas ? "Didicos avaliados" : "Categorias"}: ${perguntasDe(v).length}<br>${vorcaro ? `Crimes atribuídos: ${vorcaro.perguntas.length * 3}` : deNotas ? `Notas dadas: ${perguntasDe(v).length * EIXOS.length}` : `Troféus em disputa: ${perguntasDe(v).length}`}<hr>
+        ${deNotas ? "Gráfico" : "Resultado"} na festa de Natal, 19/12.<br>${vorcaro ? "Delações não serão aceitas." : deNotas ? "A média não aceita recurso." : "Recursos só no bar."}
       </div>
       ${online ? "" : `
       <p class="aviso"><b>Falta um passo.</b> Seu voto só conta quando o código secreto chegar no privado do Camelo. Ninguém consegue ler o código a olho nu.</p>
@@ -300,14 +322,14 @@ function desenhar() {
   let tipo = estado.fora, passo;
   if (estado.atual) {
     const c = cedula();
-    if (c.enviado) c.passo = atual().passos.length - 1;
+    if (c.enviado) c.passo = passosDe(atual()).length - 1;
     passo = passoAtual();
     tipo = passo.tipo;
   }
   document.body.dataset.tema = passo && passo.bloco ? passo.bloco.tema : "boteco";
   app.innerHTML = `<div class="entra">${telas[tipo](passo)}</div>`;
   // Textos digitados entram por propriedade, não por HTML.
-  if (tipo === "pergunta") {
+  if (tipo === "pergunta" && !passo.pergunta.nota) {
     const v = cedula().votos[passo.pergunta.id] || votoVazio();
     const campo = document.getElementById(passo.pergunta.livre ? "texto" : "causo");
     campo.value = (passo.pergunta.livre ? v.texto : v.causo) || "";
@@ -318,6 +340,15 @@ function desenhar() {
     document.getElementById("palpite").value = cedula().palpite;
     document.getElementById("faltou").value = cedula().faltou;
   }
+}
+
+// Tela de notas: guarda o que as réguas mostram. Quem avança sem mexer fica com o 5 que está na tela.
+function guardarNotas() {
+  const q = passoAtual().pergunta;
+  if (!q || !q.nota) return;
+  (cedula().votos[q.id] ||= votoVazio()).notas = EIXOS.map((e, i) => Number(document.getElementById("nota-" + i).value));
+  salvar();
+  avisarInicio(atual());
 }
 
 function votar(id) {
@@ -339,8 +370,9 @@ async function enviar(botao) {
   const erro = document.getElementById("erro");
   const v = atual(), c = cedula();
   // Pergunta de texto que ficou em branco não entra na cédula.
-  const votos = v.perguntas.filter((q) => respondida(q, c.votos[q.id])).map((q) => {
+  const votos = perguntasDe(v).filter((q) => respondida(q, c.votos[q.id])).map((q) => {
     const voto = c.votos[q.id];
+    if (q.nota) return { bloco: q.bloco.id, pergunta: q.id, ranking: [], notas: voto.notas };
     return q.livre ? { bloco: q.bloco.id, pergunta: q.id, ranking: [], texto: voto.texto.trim() } : { bloco: q.bloco.id, pergunta: q.id, ranking: voto.ranking, causo: voto.causo };
   });
   const dados = { votacao: v.id, votante: estado.eu, votos, palpite: c.palpite, faltou: c.faltou };
@@ -362,7 +394,7 @@ async function enviar(botao) {
   }
   c.viaCodigo = !ENDPOINT;
   c.enviado = true;
-  ir(v.passos.length - 1);
+  ir(passosDe(v).length - 1);
 }
 
 app.addEventListener("click", (e) => {
@@ -381,12 +413,12 @@ app.addEventListener("click", (e) => {
     // Quem já está identificado pula a tela "quem é você".
     entrar: () => sair("quem"),
     inicio: () => sair("capa"),
-    avancar: () => ir(cedula().passo + 1),
+    avancar: () => { guardarNotas(); ir(cedula().passo + 1); },
     voltar: () => (cedula().passo === 0 ? sair("capa") : ir(cedula().passo - 1)),
     trocar: () => { trocarDe(null); sair("quem"); },
     enviar: () => enviar(alvo),
-    planob: () => { cedula().viaCodigo = true; cedula().enviado = true; ir(atual().passos.length - 1); },
-    refazer: () => { cedula().enviado = false; ir(atual().passos.findIndex((p) => p.tipo === "pergunta")); },
+    planob: () => { cedula().viaCodigo = true; cedula().enviado = true; ir(passosDe(atual()).length - 1); },
+    refazer: () => { cedula().enviado = false; ir(passosDe(atual()).findIndex((p) => p.tipo === "pergunta")); },
     mandar: () => { location.href = "https://wa.me/?text=" + encodeURIComponent(`Meu voto no Didicos Awards (${atual().titulo}) 🐊\n` + codigo()); },
     copiar: () => navigator.clipboard.writeText(codigo()).then(() => { alvo.textContent = "Código copiado. Cola no privado do Camelo."; }),
     compartilhar: () => {
@@ -401,6 +433,10 @@ app.addEventListener("click", (e) => {
 app.addEventListener("input", (e) => {
   if (!estado.atual) return;
   const passo = passoAtual(), c = cedula();
+  if (e.target.type === "range") {
+    document.getElementById(e.target.id.replace("nota", "valor")).textContent = e.target.value;
+    return guardarNotas();
+  }
   if (e.target.id === "causo") (c.votos[passo.pergunta.id] ||= votoVazio()).causo = e.target.value;
   if (e.target.id === "texto") {
     (c.votos[passo.pergunta.id] ||= votoVazio()).texto = e.target.value;

@@ -4,14 +4,14 @@
 // POST  /api/didicos {acao:"iniciou"} marca que a pessoa começou uma votação (para o painel)
 // GET   /api/didicos?painel=1        quem começou e quem fechou cada votação, aberto para todos, sem mostrar o voto
 // GET   /api/didicos?senha=...       devolve todas as cédulas; só funciona com a senha de DIDICOS_SENHA
-//                                    (&votacao=classicas para a segunda votação)
+//                                    (&votacao=classicas ou &votacao=analytics para as outras votações)
 // Ninguém consegue ler o acumulado sem a senha, e a senha não fica no código.
 const crypto = require("crypto");
 
 const URL_BANCO = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
 const TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
 // Uma gaveta por votação. Cédula sem "votacao" é do Didicos Awards (a primeira).
-const CHAVES = { awards: "didicos:2026:cedulas", classicas: "didicos:2026:classicas" };
+const CHAVES = { awards: "didicos:2026:cedulas", classicas: "didicos:2026:classicas", analytics: "didicos:2026:analytics" };
 const chaveDe = (votacao) => (votacao == null ? CHAVES.awards : Object.hasOwn(CHAVES, votacao) ? CHAVES[votacao] : null);
 const ID = /^[a-z][a-z-]{1,24}$/;
 
@@ -28,6 +28,13 @@ function validar(d) {
   const votos = [];
   for (const v of d.votos) {
     if (!v || !ID.test(v.pergunta) || !Array.isArray(v.ranking)) return null;
+    // Notas (Didicos Analytics): duas notas inteiras de 0 a 10 para outra pessoa, nunca para si.
+    if (Array.isArray(v.notas)) {
+      const ok = v.notas.length === 2 && v.notas.every((n) => Number.isInteger(n) && n >= 0 && n <= 10) && v.ranking.length === 0 && v.pergunta !== d.votante;
+      if (!ok) return null;
+      votos.push({ bloco: String(v.bloco || "").slice(0, 30), pergunta: v.pergunta, ranking: [], notas: v.notas });
+      continue;
+    }
     // Um pódio de três, um voto único ou uma resposta escrita.
     const texto = String(v.texto || "").trim().slice(0, 280);
     const podio = [1, 3].includes(v.ranking.length) && v.ranking.every((x) => ID.test(x)) && new Set(v.ranking).size === v.ranking.length;

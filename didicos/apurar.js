@@ -19,7 +19,7 @@ function ler(texto, votacao = "awards") {
     if (!votante || !Array.isArray(d.r) || d.r.length !== PERGUNTAS.length) { console.warn("Código inválido, ignorado:", b64.slice(0, 20) + "…"); continue; }
     porVotante[votante.id] = {
       votante: votante.id,
-      votos: PERGUNTAS.map((q, n) => ({ pergunta: q.id, bloco: q.bloco, ranking: d.r[n].map((i) => q.candidatos[i].id), causo: (d.c || {})[n] || "", ...((d.t || {})[n] ? { texto: d.t[n] } : {}) })),
+      votos: PERGUNTAS.map((q, n) => ({ pergunta: q.id, bloco: q.bloco, ranking: d.r[n].map((i) => q.candidatos[i].id), causo: (d.c || {})[n] || "", ...((d.t || {})[n] ? { texto: d.t[n] } : {}), ...((d.n || {})[n] ? { notas: d.n[n] } : {}) })),
       palpite: d.p || "",
       faltou: d.f || "",
     };

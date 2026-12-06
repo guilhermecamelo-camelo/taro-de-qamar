@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<script>
+  // Sem a barra no fim (/didicos/analytics), os arquivos da página não são encontrados: corrige o endereço.
+  if (!/\/$|\.html$/.test(location.pathname)) location.replace(location.pathname + "/" + location.search + location.hash);
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Didicos Analytics 2026</title>
+<style>
+  :root { --fundo: #0d2530; --carta: #163744; --borda: #2c6375; --tinta: #fff8e6; --suave: #a9c9d1; --destaque: #f2a900; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--fundo); color: var(--tinta); font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 60px; }
+  h1 { font: 700 2.2rem/1.1 Georgia, serif; text-align: center; margin: 0 0 4px; }
+  .suave { color: var(--suave); font-size: .9rem; text-align: center; margin: 0 0 16px; }
+  form { display: flex; gap: 8px; max-width: 420px; margin: 24px auto; }
+  input, button { font: inherit; padding: 12px; border-radius: 12px; border: 2px solid var(--borda); }
+  input { flex: 1; background: rgba(0,0,0,.25); color: var(--tinta); }
+  button { background: var(--destaque); color: #1b1300; font-weight: 700; border-color: var(--destaque); cursor: pointer; }
+  /* O gráfico: presença na horizontal, resenha na vertical. */
+  .grafico { position: relative; aspect-ratio: 4 / 3; max-height: 78vh; margin: 0 auto 46px 34px; background: var(--carta); border: 2px solid var(--borda); border-radius: 14px; }
+  .divisa { position: absolute; background: var(--destaque); opacity: .7; }
+  .divisa.v { top: 0; bottom: 0; width: 2px; } .divisa.h { left: 0; right: 0; height: 2px; }
+  .canto { position: absolute; padding: 10px 12px; font: 700 clamp(.8rem, 2vw, 1.15rem) Georgia, serif; color: var(--suave); }
+  .ponto { position: absolute; transform: translate(-50%, 50%); text-align: center; font-size: clamp(.6rem, 1.3vw, .8rem); font-weight: 700; white-space: nowrap; text-shadow: 0 1px 2px #000; }
+  .ponto img { display: block; height: clamp(44px, 8vw, 84px); margin: 0 auto -2px; }
+  .ponto:hover { z-index: 5; }
+  .eixo { position: absolute; color: var(--suave); font-size: .82rem; }
+  .eixo.x { left: 0; right: 0; bottom: -40px; display: flex; justify-content: space-between; }
+  .eixo.y { left: -30px; top: 0; bottom: 0; writing-mode: vertical-rl; transform: rotate(180deg); display: flex; justify-content: space-between; }
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  th, td { padding: 6px 8px; border-bottom: 1px solid var(--borda); text-align: left; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  #erro { color: #ffb4a8; text-align: center; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Didicos Analytics 2026</h1>
+  <p class="suave" id="sub">O gráfico só abre com a senha da apuração.</p>
+  <form id="porta"><input id="senha" type="password" placeholder="Senha da apuração" autocomplete="off"><button>Abrir</button></form>
+  <p id="erro" hidden></p>
+  <div id="saida"></div>
+</main>
+<script src="../dados.js"></script>
+<script>
+// Lê as notas (com a senha), tira a média de cada pessoa e desenha os quadrantes.
+// ?demo=1 mostra o gráfico com notas sorteadas, para ensaiar a apresentação sem tocar nos votos.
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const media = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
+const f1 = (n) => n.toFixed(1).replace(".", ",");
+
+function demo() {
+  return MEMBROS.map((votante, i) => ({
+    votante: votante.id,
+    votos: MEMBROS.filter((m) => m !== votante).map((m, j) => ({
+      pergunta: m.id,
+      notas: [0, 1].map((e) => Math.max(0, Math.min(10, Math.round(5 + 4 * Math.sin((MEMBROS.indexOf(m) + 1) * (e ? 2.3 : 1.7)) + 2 * Math.sin(i * 3 + j + e))))),
+    })),
+  }));
+}
+
+function desenhar(cedulas) {
+  // Média das notas que cada pessoa recebeu. Nota para si mesmo, se aparecer, não conta.
+  const pessoas = MEMBROS.map((m) => {
+    const recebidas = cedulas.flatMap((c) => c.votos.filter((v) => v.pergunta === m.id && Array.isArray(v.notas) && c.votante !== m.id).map((v) => v.notas));
+    return { ...m, n: recebidas.length, presenca: recebidas.length ? media(recebidas.map((x) => x[0])) : null, resenha: recebidas.length ? media(recebidas.map((x) => x[1])) : null };
+  }).filter((p) => p.n);
+  document.getElementById("sub").textContent = `${cedulas.length} de ${MEMBROS.length} deram notas. A linha de cada eixo é a média do grupo.`;
+  if (!pessoas.length) { document.getElementById("saida").innerHTML = `<p class="suave">Ainda não chegou nenhuma nota.</p>`; return; }
+
+  // Linha divisória: a média geral do grupo em cada quesito.
+  const corte = { presenca: media(pessoas.map((p) => p.presenca)), resenha: media(pessoas.map((p) => p.resenha)) };
+  // A janela do gráfico abraça os pontos, com folga, para as carinhas não ficarem amontoadas.
+  const faixa = (k) => {
+    const xs = pessoas.map((p) => p[k]), lo = Math.max(0, Math.min(...xs) - 0.8), hi = Math.min(10, Math.max(...xs) + 0.8);
+    return hi - lo < 1 ? [Math.max(0, lo - 0.5), Math.min(10, hi + 0.5)] : [lo, hi];
+  };
+  const fx = faixa("presenca"), fy = faixa("resenha");
+  const pos = (v, [lo, hi]) => ((v - lo) / (hi - lo)) * 100;
+  const canto = (q) => `<div class="canto" style="${q.presenca === "alta" ? "right:0;text-align:right" : "left:0"};${q.resenha === "alta" ? "top:0" : "bottom:0"}">${q.icone} ${esc(q.nome)}</div>`;
+  const quadrante = (p) => QUADRANTES.find((q) => (q.presenca === "alta") === (p.presenca >= corte.presenca) && (q.resenha === "alta") === (p.resenha >= corte.resenha));
+
+  document.getElementById("saida").innerHTML = `
+    <div class="grafico">
+      ${QUADRANTES.map(canto).join("")}
+      <div class="divisa v" style="left:${pos(corte.presenca, fx)}%"></div>
+      <div class="divisa h" style="bottom:${pos(corte.resenha, fy)}%"></div>
+      ${pessoas.map((p) => `<div class="ponto" style="left:${pos(p.presenca, fx)}%;bottom:${pos(p.resenha, fy)}%" title="${esc(p.nome)}: presença ${f1(p.presenca)}, resenha ${f1(p.resenha)}"><img src="../sprites/${p.id}.png" alt="">${esc(p.nome)}</div>`).join("")}
+      <div class="eixo x"><span>← ${esc(EIXOS[0].min)}</span><b>${esc(EIXOS[0].titulo)} (média ${f1(corte.presenca)})</b><span>${esc(EIXOS[0].max)} →</span></div>
+      <div class="eixo y"><span>← ${esc(EIXOS[1].min)}</span><b>${esc(EIXOS[1].titulo)} (média ${f1(corte.resenha)})</b><span>${esc(EIXOS[1].max)} →</span></div>
+    </div>
+    <table>
+      <tr><th>Didico</th><th>Quadrante</th><th class="n">Presença</th><th class="n">Resenha</th><th class="n">Notas recebidas</th></tr>
+      ${[...pessoas].sort((a, b) => b.presenca + b.resenha - a.presenca - a.resenha).map((p) => { const q = quadrante(p); return `<tr><td>${esc(p.nome)}</td><td>${q.icone} ${esc(q.nome)}</td><td class="n">${f1(p.presenca)}</td><td class="n">${f1(p.resenha)}</td><td class="n">${p.n}</td></tr>`; }).join("")}
+    </table>`;
+}
+
+const porta = document.getElementById("porta");
+async function abrir(senha) {
+  const erro = document.getElementById("erro");
+  erro.hidden = true;
+  try {
+    const r = await (await fetch(ENDPOINT + "?votacao=analytics&senha=" + encodeURIComponent(senha))).json();
+    if (!r.ok) throw new Error(r.erro || "sem resposta");
+    porta.hidden = true;
+    desenhar(r.cedulas);
+  } catch (e) {
+    erro.hidden = false;
+    erro.textContent = "Não abriu: " + e.message + ".";
+  }
+}
+porta.addEventListener("submit", (e) => { e.preventDefault(); abrir(document.getElementById("senha").value); });
+if (new URLSearchParams(location.search).has("demo")) {
+  porta.hidden = true;
+  desenhar(demo());
+  document.getElementById("sub").textContent = "Ensaio com notas sorteadas. Não são os votos de verdade.";
+}
+</script>
+</body>
+</html>
