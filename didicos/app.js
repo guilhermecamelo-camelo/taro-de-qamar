@@ -245,7 +245,7 @@ const telas = {
       ${jacare()}
       <h1><small>${online ? "Voto computado" : "Voto fechado"}</small>Valeu, ${esc(membro(estado.eu).nome)}!</h1>
       <div class="comprovante">
-        COMPROVANTE DE VOTAÇÃO<br>${esc(v.titulo).toUpperCase()} 2026<hr>
+        COMPROVANTE DE VOTAÇÃO<br>DIDICOS AWARDS 2026<br>${esc(v.titulo).toUpperCase()}<hr>
         Eleitor: ${esc(membro(estado.eu).nome).toUpperCase()}<br>Categorias: ${v.perguntas.length}<br>${vorcaro ? `Crimes atribuídos: ${vorcaro.perguntas.length * 3}` : `Troféus em disputa: ${v.perguntas.length}`}<hr>
         Resultado na festa de Natal, 19/12.<br>${vorcaro ? "Delações não serão aceitas." : "Recursos só no bar."}
       </div>
@@ -353,7 +353,7 @@ app.addEventListener("click", (e) => {
     enviar: () => enviar(alvo),
     planob: () => { cedula().viaCodigo = true; cedula().enviado = true; ir(atual().passos.length - 1); },
     refazer: () => { cedula().enviado = false; ir(atual().passos.findIndex((p) => p.tipo === "pergunta")); },
-    mandar: () => { location.href = "https://wa.me/?text=" + encodeURIComponent(`Meu voto no ${atual().titulo} 🐊\n` + codigo()); },
+    mandar: () => { location.href = "https://wa.me/?text=" + encodeURIComponent(`Meu voto no Didicos Awards (${atual().titulo}) 🐊\n` + codigo()); },
     copiar: () => navigator.clipboard.writeText(codigo()).then(() => { alvo.textContent = "Código copiado. Cola no privado do Camelo."; }),
     compartilhar: () => {
       const texto = atual().aviso;

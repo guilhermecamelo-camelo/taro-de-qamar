@@ -1,7 +1,7 @@
 // Junta os códigos de voto num JSON.
 // Uso: cole todas as mensagens recebidas num arquivo (ex.: codigos.txt) e rode
 //   node apurar.js codigos.txt
-// Sai o votos.json (Didicos Awards) e o votos-classicas.json (Clássicos do Ano). Se alguém mandou duas vezes, vale o último código do arquivo.
+// Sai o votos.json (Quem é mais provável de…) e o votos-classicas.json (Clássicos do Ano). Se alguém mandou duas vezes, vale o último código do arquivo.
 const fs = require("fs");
 const vm = require("vm");
 

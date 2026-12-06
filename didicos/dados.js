@@ -113,18 +113,18 @@ const BLOCOS_CLASSICAS = [
   },
 ];
 
-// As votações que aparecem na capa. id: vai junto com o voto, para a função saber em qual gaveta guardar.
+// As votações que aparecem na capa. Didicos Awards é o conjunto das duas. id: vai junto com o voto, para a função saber em qual gaveta guardar.
 // saideira: mostra as duas perguntas finais (palpite e categoria que faltou).
 // escolhas: quantos nomes por categoria. 3 (padrão) é o pódio de ouro, prata e bronze; 1 é voto único.
 const VOTACOES = [
   {
-    id: "awards", icone: "🐊", titulo: "Didicos Awards", descricao: "Quem é mais provável de… e os Vorcaro Awards.",
+    id: "awards", icone: "🐊", titulo: "Quem é mais provável de…", descricao: "Quem é mais provável de… e os Vorcaro Awards.",
     blocos: BLOCOS, saideira: true,
-    aviso: "🐊🍻 Já votei no Didicos Awards 2026. E você, vai deixar os outros decidirem quem é o mais criminoso do grupo?",
+    aviso: "🐊🍻 Já votei em Quem é mais provável de… no Didicos Awards 2026. E você, vai deixar os outros decidirem quem é o mais criminoso do grupo?",
   },
   {
     id: "classicas", icone: "🏆", titulo: "Clássicos do Ano", descricao: "O chato, o fofoqueiro, o topa tudo, o rolê, o bar e o acontecimento do ano.",
     blocos: BLOCOS_CLASSICAS, escolhas: 1,
-    aviso: "🏆🍻 Já votei nos Clássicos do Ano dos Didicos. Falta você escolher o mais chato do grupo.",
+    aviso: "🏆🍻 Já votei nos Clássicos do Ano do Didicos Awards 2026. Falta você escolher o mais chato do grupo.",
   },
 ];
