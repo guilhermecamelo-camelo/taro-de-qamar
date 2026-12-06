@@ -95,3 +95,23 @@ label { display: block; font-weight: 600; margin-bottom: 6px; }
 .cena { position: relative; border-radius: 14px; border: 2px solid var(--borda); overflow: hidden; aspect-ratio: 3 / 2; }
 .cena canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .boneco { display: block; width: auto; max-width: 100%; height: 104px; margin: 0 auto 6px; object-fit: contain; object-position: bottom; }
+
+/* segunda votação: clássicos do ano */
+body[data-tema="trofeu"] {
+  --fundo: #141a3a; --fundo2: #232c5e; --suave: #b6bedf; --carta: #232b5a; --borda: #3d4a8f; --roupa: #1b2350;
+}
+.urna {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; width: 100%; text-align: left; padding: 14px 12px;
+  background: var(--carta); border: 2px solid var(--borda); border-radius: 16px;
+}
+.urna:active { transform: scale(.98); }
+.urna .icone { font-size: 2.4rem; flex: none; }
+.urna .miolo { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.urna b { font: 700 1.15rem Georgia, serif; }
+.urna .status { margin-top: 6px; font-weight: 700; font-size: .9rem; }
+.urna .seta { width: 100%; text-align: right; color: var(--destaque); font-weight: 700; font-size: .86rem; }
+.urna.ok { border-color: #4fbf6b; }
+.urna.meio { border-color: var(--destaque); }
+.grade.opcoes { grid-template-columns: repeat(2, 1fr); }
+.carta .icone { display: block; font-size: 3rem; line-height: 1.3; }
+.carta .nome small { display: block; margin-top: 3px; font-weight: 400; font-size: .74rem; color: var(--suave); }
