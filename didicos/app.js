@@ -72,6 +72,13 @@ const passoAtual = () => passosDe(atual())[cedula().passo];
 // Só diz a situação de cada um, nunca o voto.
 let painel = null;
 const noPainel = (v, lista, id) => !!painel && ((painel[v.id] || {})[lista] || []).includes(id);
+// Terminou de verdade: enviou e, numa votação de notas, avaliou todos os outros (inclusive quem entrou depois).
+// Sem a contagem do servidor (versão antiga da função), vale só ter enviado.
+const completo = (v, id) => {
+  if (!noPainel(v, "votou", id)) return false;
+  const avaliados = ((painel[v.id] || {}).avaliados || {})[id];
+  return avaliados == null || avaliados >= v.perguntas.filter((p) => p.nota && p.alvo !== id).length;
+};
 async function consultar() {
   if (!ENDPOINT) return;
   try {
@@ -215,10 +222,10 @@ const cartoes = () => VOTACOES.map((v) => {
 const SINAIS = { nada: ["⚪", "não começou"], meio: ["🟡", "começou"], ok: ["✅", "terminou"] };
 function tabela() {
   if (!painel) return `<p class="suave">Carregando o painel…</p>`;
-  const sinal = (v, m) => SINAIS[noPainel(v, "votou", m.id) ? "ok" : noPainel(v, "iniciou", m.id) ? "meio" : "nada"];
+  const sinal = (v, m) => SINAIS[completo(v, m.id) ? "ok" : noPainel(v, "iniciou", m.id) || noPainel(v, "votou", m.id) ? "meio" : "nada"];
   // Cobrar: abre o WhatsApp com a mensagem pronta e o link pessoal de quem falta; quem clica escolhe a conversa.
   const cobrar = (m) => {
-    const faltam = VOTACOES.filter((v) => !noPainel(v, "votou", m.id));
+    const faltam = VOTACOES.filter((v) => !completo(v, m.id));
     if (!faltam.length || m.id === estado.eu) return "<span></span>";
     const texto = `🐊🍻 ${m.nome}, falta você votar no Didicos Awards 2026: ${faltam.map((v) => v.titulo).join(" e ")}. Leva uns minutos:\n${location.origin}${location.pathname}?eu=${m.id}`;
     return `<a class="cobrar" href="https://wa.me/?text=${encodeURIComponent(texto)}" target="_blank" rel="noopener" aria-label="Cobrar ${esc(m.nome)} no WhatsApp">Cobrar</a>`;
