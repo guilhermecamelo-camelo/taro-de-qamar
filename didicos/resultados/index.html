@@ -11,56 +11,78 @@
 <title>Didicos Awards 2026: resultados</title>
 <style>
   :root { --fundo: #0f2a1c; --carta: #1d4a32; --borda: #2f6a49; --tinta: #fff8e6; --suave: #b9cdb8; --destaque: #f2a900; }
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { scroll-behavior: smooth; scroll-padding-top: 64px; }
   [hidden] { display: none !important; }
   body { margin: 0; background: var(--fundo); color: var(--tinta); font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  main { max-width: 860px; margin: 0 auto; padding: 20px 16px 80px; }
-  h1 { font: 700 2.2rem/1.1 Georgia, serif; text-align: center; margin: 0 0 4px; }
-  h2 { font: 700 1.5rem Georgia, serif; margin: 36px 0 4px; }
+  main { max-width: 860px; margin: 0 auto; padding: 16px 12px calc(80px + env(safe-area-inset-bottom)); }
+  h1 { font: 700 clamp(1.6rem, 6vw, 2.2rem)/1.1 Georgia, serif; text-align: center; margin: 0 0 4px; }
+  h2 { font: 700 clamp(1.25rem, 5vw, 1.5rem) Georgia, serif; margin: 32px 0 4px; }
   .suave { color: var(--suave); font-size: .9rem; margin: 0 0 12px; }
   .centro { text-align: center; }
   form { display: flex; gap: 8px; max-width: 420px; margin: 24px auto; }
   input, button { font: inherit; padding: 12px; border-radius: 12px; border: 2px solid var(--borda); }
-  input { flex: 1; background: rgba(0,0,0,.25); color: var(--tinta); }
+  input { flex: 1; min-width: 0; background: rgba(0,0,0,.25); color: var(--tinta); }
   button { background: var(--destaque); color: #1b1300; font-weight: 700; border-color: var(--destaque); cursor: pointer; }
   button.leve { background: none; color: var(--suave); border-color: var(--borda); font-weight: 400; padding: 8px 12px; font-size: .85rem; }
   #erro { color: #ffb4a8; text-align: center; }
   /* Cada categoria é uma gaveta: fechada mostra só o nome, aberta mostra o pódio. */
   details { background: var(--carta); border: 2px solid var(--borda); border-radius: 14px; margin-top: 10px; }
-  summary { cursor: pointer; padding: 14px 16px; font: 700 1.1rem Georgia, serif; display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+  summary { cursor: pointer; padding: 13px 14px; font: 700 1rem/1.25 Georgia, serif; display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
   summary small { font: 400 .8rem system-ui, sans-serif; color: var(--suave); white-space: nowrap; }
   details[open] { border-color: var(--destaque); }
-  .miolo { padding: 0 16px 16px; }
-  .podio { display: flex; justify-content: center; align-items: flex-end; gap: 10px; margin: 6px 0 14px; }
-  .degrau { flex: 1; max-width: 210px; text-align: center; font-weight: 700; }
-  .degrau img { display: block; height: 110px; margin: 0 auto 4px; }
-  .degrau .icone { font-size: 3.4rem; line-height: 1.3; }
+  .miolo { padding: 0 12px 14px; }
+  .podio { display: flex; justify-content: center; align-items: flex-end; gap: 6px; margin: 6px 0 14px; }
+  .degrau { flex: 1; min-width: 0; max-width: 210px; text-align: center; font-weight: 700; font-size: .88rem; line-height: 1.2; overflow-wrap: anywhere; }
+  .degrau img { display: block; height: 88px; margin: 0 auto 4px; }
+  .degrau .icone { font-size: 2.8rem; line-height: 1.3; }
   .degrau .base { border-radius: 10px 10px 0 0; background: var(--borda); padding: 8px 4px; margin-top: 6px; font-size: 1.5rem; }
   .degrau.p1 .base { min-height: 96px; background: #b8860b; } .degrau.p2 .base { min-height: 66px; } .degrau.p3 .base { min-height: 44px; }
   .degrau .pts { display: block; font: 400 .78rem system-ui, sans-serif; color: var(--tinta); opacity: .85; }
-  .resto { margin: 0; padding: 0; list-style: none; font-size: .9rem; columns: 2; column-gap: 24px; }
+  .resto { margin: 0; padding: 0; list-style: none; font-size: .9rem; columns: 2; column-gap: 20px; }
+  .resto li span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .resto li { display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 1px solid var(--borda); break-inside: avoid; }
   .causos { margin: 14px 0 0; padding: 0; list-style: none; font-size: .9rem; }
   .causos li { background: rgba(0,0,0,.2); border-radius: 10px; padding: 8px 12px; margin-top: 6px; font-style: italic; }
   .causos b { font-style: normal; }
   .barra { display: flex; gap: 8px; justify-content: center; margin: 14px 0; }
   button.leve.ativo { background: var(--destaque); color: #1b1300; border-color: var(--destaque); font-weight: 700; }
-  .rolagem { overflow-x: auto; border: 2px solid var(--borda); border-radius: 14px; background: var(--carta); }
-  table { width: 100%; border-collapse: collapse; font-size: .88rem; }
-  th, td { padding: 7px 10px; border-bottom: 1px solid var(--borda); text-align: left; vertical-align: top; }
-  th { color: var(--suave); font-weight: 600; white-space: nowrap; }
-  tr:last-child td { border-bottom: 0; }
-  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
-  td:nth-child(2), td:nth-child(3) { font-weight: 700; color: var(--destaque); }
-  td:first-child { min-width: 11em; }
-  a.leve { display: inline-block; padding: 8px 12px; border-radius: 12px; border: 2px solid var(--borda); color: var(--suave); font-size: .85rem; text-decoration: none; }
-  td.vazio { color: var(--suave); }
+  /* Barra fixa no topo: troca de página e de visão, e pula para cada votação. */
+  nav { position: sticky; top: 0; z-index: 20; display: flex; gap: 6px; overflow-x: auto; margin: 0 -12px 12px; padding: 8px 12px; background: var(--fundo); border-bottom: 1px solid var(--borda); scrollbar-width: none; }
+  nav::-webkit-scrollbar { display: none; }
+  nav a { flex: none; padding: 8px 12px; border-radius: 999px; border: 2px solid var(--borda); color: var(--suave); font-size: .85rem; text-decoration: none; white-space: nowrap; }
+  nav a.ativo { background: var(--destaque); border-color: var(--destaque); color: #1b1300; font-weight: 700; }
+  nav i { flex: none; width: 1px; background: var(--borda); margin: 4px 2px; }
+  /* Visão em tabela. No celular cada categoria vira um bloco: o nome, o primeiro lugar em destaque e, abaixo, segundo e terceiro. */
+  .placar { border: 2px solid var(--borda); border-radius: 14px; background: var(--carta); overflow: hidden; }
+  .lin { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 10px; padding: 10px 12px; border-bottom: 1px solid var(--borda); font-size: .9rem; }
+  .lin:last-child { border-bottom: 0; }
+  .lin .cat { grid-column: 1 / -1; font: 700 .95rem/1.25 Georgia, serif; }
+  .lugar { display: flex; gap: 6px; align-items: baseline; min-width: 0; }
+  .lugar span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lugar strong { margin-left: auto; padding-left: 4px; font-variant-numeric: tabular-nums; }
+  .lugar.p1 { grid-column: 1 / -1; font-size: 1.05rem; font-weight: 700; color: var(--destaque); }
+  .lugar.p2, .lugar.p3 { font-size: .84rem; color: var(--suave); }
+  .lugar.p2 strong, .lugar.p3 strong { font-weight: 400; }
+  .lin .ced { display: none; }
+  @media (min-width: 720px) {
+    .lin { grid-template-columns: minmax(12em, 2fr) repeat(3, minmax(0, 1.2fr)) 5.5em; gap: 10px; align-items: baseline; }
+    .lin .cat, .lugar.p1 { grid-column: auto; }
+    .lugar.p1 { font-size: .95rem; }
+    .lugar.p2, .lugar.p3 { font-size: .9rem; color: var(--tinta); }
+    .lin .ced { display: block; text-align: right; color: var(--suave); font-size: .8rem; }
+    .degrau { font-size: 1rem; }
+    .degrau img { height: 110px; }
+    .degrau .icone { font-size: 3.4rem; }
+  }
+  .lugar.vazio { color: var(--suave); font-weight: 400; }
   .empate { font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; color: #ffb4a8; }
 </style>
 </head>
 <body>
 <main>
-  <h1>Didicos Awards 2026</h1>
+  <nav id="nav" hidden></nav>
+  <h1 id="topo">Didicos Awards 2026</h1>
   <p class="suave centro" id="sub">Os resultados só abrem com a senha da apuração.</p>
   <form id="porta"><input id="senha" type="password" placeholder="Senha da apuração" autocomplete="off"><button>Abrir</button></form>
   <p id="erro" hidden></p>
@@ -106,7 +128,7 @@ function contar(v, p, cedulas) {
 const figura = (x, primeiro) => (x.icone ? `<div class="icone">${x.icone}</div>` : `<img src="../sprites/${primeiro ? "brinde/" : ""}${x.id}.png" alt="">`);
 const unidade = (v, n) => ((v.escolhas || 3) === 1 ? (n === 1 ? "voto" : "votos") : n === 1 ? "ponto" : "pontos");
 
-const tituloDe = (p, bloco) => (bloco.titulo.endsWith("…") || bloco.tema === "vorcaro" ? `Mais provável de… ${p.texto.charAt(0).toLowerCase()}${p.texto.slice(1)}` : p.texto);
+const tituloDe = (p, bloco) => (bloco.titulo.endsWith("…") || bloco.tema === "vorcaro" ? `…${p.texto.charAt(0).toLowerCase()}${p.texto.slice(1)}` : p.texto);
 
 function categoria(v, p, bloco, cedulas) {
   const { ordem, causos, votos } = contar(v, p, cedulas);
@@ -128,18 +150,16 @@ function categoria(v, p, bloco, cedulas) {
 
 // Visão em tabela: uma linha por categoria, com os três primeiros e os pontos de cada um. Sem imagens.
 function tabela(v, cedulas) {
-  const celula = (x) => (x ? `<td>${x.icone ? x.icone + " " : ""}${esc(x.nome)}</td><td class="n">${x.pontos}</td>` : `<td class="vazio">–</td><td></td>`);
-  const cab = (v.escolhas || 3) === 1 ? "Votos" : "Pts";
+  const lugar = (x, i) => (x ? `<span class="lugar p${i + 1}">${MEDALHAS[i]} <span>${x.icone ? x.icone + " " : ""}${esc(x.nome)}</span><strong>${x.pontos}</strong></span>` : `<span class="lugar p${i + 1} vazio">${MEDALHAS[i]} –</span>`);
   return `
-    <div class="rolagem"><table>
-      <tr><th>Categoria</th><th>🥇 1º</th><th class="n">${cab}</th><th>🥈 2º</th><th class="n">${cab}</th><th>🥉 3º</th><th class="n">${cab}</th><th class="n">Cédulas</th></tr>
+    <div class="placar">
       ${v.blocos.map((b) => b.perguntas.filter((p) => !p.nota && !p.livre).map((p) => {
         const { ordem, votos } = contar(v, p, cedulas);
         // Empate no primeiro lugar aparece marcado, para ninguém anunciar vencedor sem ver.
         const empate = ordem.length > 1 && ordem[1].pos === 1;
-        return `<tr><td>${esc(tituloDe(p, b))}${empate ? ` <b class="empate">empate</b>` : ""}</td>${celula(ordem[0])}${celula(ordem[1])}${celula(ordem[2])}<td class="n">${votos}</td></tr>`;
+        return `<div class="lin"><span class="cat">${esc(tituloDe(p, b))}${empate ? ` <b class="empate">empate</b>` : ""}</span>${[0, 1, 2].map((i) => lugar(ordem[i], i)).join("")}<span class="ced">${votos} ${votos === 1 ? "cédula" : "cédulas"}</span></div>`;
       }).join("")).join("")}
-    </table></div>`;
+    </div>`;
 }
 
 // O que foi lido do servidor e a visão escolhida: "podios" (gavetas com imagem) ou "tabela".
@@ -147,15 +167,22 @@ const ensaio = new URLSearchParams(location.search).has("demo");
 let dados = null, visao = new URLSearchParams(location.search).get("visao") === "tabela" ? "tabela" : "podios";
 function desenhar(porVotacao = dados) {
   dados = porVotacao;
-  if (!new URLSearchParams(location.search).has("demo")) document.getElementById("sub").textContent = visao === "tabela" ? "Uma linha por categoria: os três primeiros e os pontos de cada um." : "Toque numa categoria para revelar o pódio.";
+  if (!new URLSearchParams(location.search).has("demo")) document.getElementById("sub").textContent = visao === "tabela" ? "Os três primeiros de cada categoria, com os pontos." : "Toque numa categoria para revelar o pódio.";
+  const nav = document.getElementById("nav");
+  nav.hidden = false;
+  nav.innerHTML = `
+    <a href="#" class="${visao === "podios" ? "ativo" : ""}" data-visao="podios">🏆 Pódios</a>
+    <a href="#" class="${visao === "tabela" ? "ativo" : ""}" data-visao="tabela">📋 Tabela</a>
+    <a href="../analytics/${ensaio ? "?demo=1" : ""}">📊 Analytics</a>
+    <i></i>
+    ${COM_CATEGORIAS.map((v) => `<a href="#v-${v.id}">${v.icone} ${esc(v.titulo)}</a>`).join("")}`;
   document.getElementById("saida").innerHTML = `
-    <div class="barra"><button class="leve ${visao === "podios" ? "ativo" : ""}" data-visao="podios">Pódios</button><button class="leve ${visao === "tabela" ? "ativo" : ""}" data-visao="tabela">Tabela</button><a class="leve" href="../analytics/${ensaio ? "?demo=1" : ""}">📊 Gráfico do Analytics</a></div>
     ${visao === "podios" ? `<div class="barra"><button class="leve" data-abrir="1">Abrir todas</button><button class="leve" data-abrir="">Fechar todas</button></div>` : ""}
     ${COM_CATEGORIAS.map((v) => {
       const cedulas = porVotacao[v.id] || [];
       const faltou = cedulas.map((c) => (c.faltou || "").trim()).filter(Boolean);
       return `
-      <h2>${v.icone} ${esc(v.titulo)}</h2>
+      <h2 id="v-${v.id}">${v.icone} ${esc(v.titulo)}</h2>
       <p class="suave">${cedulas.length} de ${MEMBROS.length} votaram. ${(v.escolhas || 3) === 1 ? "Cada voto vale 1." : "Ouro vale 3, prata 2, bronze 1."}</p>
       ${visao === "tabela" ? tabela(v, cedulas) : v.blocos.map((b) => b.perguntas.filter((p) => !p.nota && !p.livre).map((p) => categoria(v, p, b, cedulas)).join("")).join("")}
       ${faltou.length ? `<details><summary>Categorias que faltaram, segundo a turma<small>${faltou.length}</small></summary><div class="miolo"><ul class="causos">${faltou.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div></details>` : ""}`;
@@ -200,9 +227,9 @@ async function abrir(senha) {
   }
 }
 porta.addEventListener("submit", (e) => { e.preventDefault(); abrir(document.getElementById("senha").value); });
-document.getElementById("saida").addEventListener("click", (e) => {
+document.addEventListener("click", (e) => {
   const troca = e.target.closest("[data-visao]");
-  if (troca) { visao = troca.dataset.visao; return desenhar(); }
+  if (troca) { e.preventDefault(); visao = troca.dataset.visao; desenhar(); return window.scrollTo(0, 0); }
   const b = e.target.closest("[data-abrir]");
   if (b) document.querySelectorAll("details").forEach((d) => { d.open = !!b.dataset.abrir; });
 });
