@@ -98,7 +98,7 @@ const MEDALHAS = ["🥇", "🥈", "🥉"];
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 // As votações que têm categorias (o Didicos Analytics tem a página dele, em ../analytics/).
 const COM_CATEGORIAS = VOTACOES.filter((v) => v.blocos.some((b) => b.perguntas.some((p) => !p.nota)));
-const candidatos = (p) => p.opcoes || MEMBROS;
+const candidatos = (p) => p.opcoes || VOTAVEIS;
 
 // Soma os pontos de uma categoria. Devolve os candidatos em ordem, com pontos, votos de primeiro lugar e posição
 // (empate divide a mesma posição).

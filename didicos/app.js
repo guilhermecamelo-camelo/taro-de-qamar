@@ -16,7 +16,7 @@ for (const v of VOTACOES) {
   ];
 }
 const votacao = (id) => VOTACOES.find((v) => v.id === id);
-const candidatos = (p) => p.opcoes || MEMBROS;
+const candidatos = (p) => p.opcoes || VOTAVEIS;
 const novaCedula = () => ({ passo: 0, votos: {}, palpite: "", faltou: "", enviado: false, viaCodigo: false });
 const votoVazio = () => ({ ranking: [], causo: "", texto: "" });
 const respondida = (p, voto, v = atual()) => !!voto && (p.nota ? Array.isArray(voto.notas) && voto.notas.every((n) => n != null) : p.livre ? !!(voto.texto || "").trim() : voto.ranking.length === v.escolhas);
