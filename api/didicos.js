@@ -80,6 +80,13 @@ module.exports = async (req, res) => {
       for (const [id, chave] of Object.entries(CHAVES)) {
         painel[id] = { iniciou: (await redis("SMEMBERS", chave + ":iniciou")) || [], votou: (await redis("HKEYS", chave)) || [] };
       }
+      // No Analytics, quantas pessoas cada um já avaliou (só a contagem, nunca as notas). Com isso a capa mostra
+      // em amarelo quem enviou sem avaliar todo mundo, como quem votou antes de entrar alguém novo no grupo.
+      const linhas = (await redis("HGETALL", CHAVES.analytics)) || [];
+      painel.analytics.avaliados = {};
+      for (let i = 0; i < linhas.length; i += 2) {
+        try { painel.analytics.avaliados[linhas[i]] = JSON.parse(linhas[i + 1]).votos.filter((v) => Array.isArray(v.notas)).length; } catch {}
+      }
       return res.status(200).json({ ok: true, painel });
     }
     // O voto de uma pessoa, para ela editar em outro aparelho. Não há senha nem login: quem escolher o nome
