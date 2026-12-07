@@ -11,40 +11,91 @@
 <title>Didicos Analytics 2026</title>
 <style>
   :root { --fundo: #0d2530; --carta: #163744; --borda: #2c6375; --tinta: #fff8e6; --suave: #a9c9d1; --destaque: #f2a900; }
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   [hidden] { display: none !important; }
+  html { scroll-behavior: smooth; scroll-padding-top: 64px; }
   body { margin: 0; background: var(--fundo); color: var(--tinta); font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 60px; }
-  h1 { font: 700 2.2rem/1.1 Georgia, serif; text-align: center; margin: 0 0 4px; }
-  .suave { color: var(--suave); font-size: .9rem; text-align: center; margin: 0 0 16px; }
+  main { max-width: 1100px; margin: 0 auto; padding: 16px 12px calc(60px + env(safe-area-inset-bottom)); }
+  h1 { font: 700 clamp(1.6rem, 6vw, 2.2rem)/1.1 Georgia, serif; text-align: center; margin: 0 0 4px; }
+  h2 { font: 700 1.25rem Georgia, serif; margin: 28px 0 8px; }
+  .suave { color: var(--suave); font-size: .9rem; margin: 0; }
+  .centro { text-align: center; }
   form { display: flex; gap: 8px; max-width: 420px; margin: 24px auto; }
-  input, button { font: inherit; padding: 12px; border-radius: 12px; border: 2px solid var(--borda); }
-  input { flex: 1; background: rgba(0,0,0,.25); color: var(--tinta); }
-  button { background: var(--destaque); color: #1b1300; font-weight: 700; border-color: var(--destaque); cursor: pointer; }
-  /* O gráfico: presença na horizontal, resenha na vertical. */
-  .grafico { position: relative; aspect-ratio: 4 / 3; max-height: 78vh; margin: 0 auto 46px 34px; background: var(--carta); border: 2px solid var(--borda); border-radius: 14px; }
+  input, button { font: inherit; }
+  form input, form button { padding: 12px; border-radius: 12px; border: 2px solid var(--borda); }
+  form input { flex: 1; min-width: 0; background: rgba(0,0,0,.25); color: var(--tinta); }
+  form button { background: var(--destaque); color: #1b1300; font-weight: 700; border-color: var(--destaque); cursor: pointer; }
+  #erro { color: #ffb4a8; text-align: center; }
+
+  /* Barra fixa no topo: leva de uma página de resultado para a outra e para as partes desta. */
+  nav { position: sticky; top: 0; z-index: 20; display: flex; gap: 6px; overflow-x: auto; margin: 0 -12px 12px; padding: 8px 12px; background: var(--fundo); border-bottom: 1px solid var(--borda); scrollbar-width: none; }
+  nav::-webkit-scrollbar { display: none; }
+  nav a { flex: none; padding: 8px 12px; border-radius: 999px; border: 2px solid var(--borda); color: var(--suave); font-size: .85rem; text-decoration: none; white-space: nowrap; }
+  nav a.ativo { background: var(--destaque); border-color: var(--destaque); color: #1b1300; font-weight: 700; }
+  nav i { flex: none; width: 1px; background: var(--borda); margin: 4px 2px; }
+
+  /* O gráfico: presença na horizontal, resenha na vertical. No celular ele fica em pé, para as carinhas terem espaço. */
+  .eixo { display: flex; justify-content: space-between; gap: 8px; color: var(--suave); font-size: .74rem; margin: 6px 2px; }
+  .eixo b { color: var(--tinta); text-align: center; }
+  .eixo span:last-child { text-align: right; }
+  .grafico { position: relative; aspect-ratio: 5 / 6; max-height: 76vh; margin: 0 auto; background: var(--carta); border: 2px solid var(--borda); border-radius: 14px; overflow: hidden; touch-action: manipulation; }
   .divisa { position: absolute; background: var(--destaque); opacity: .7; }
   .divisa.v { top: 0; bottom: 0; width: 2px; } .divisa.h { left: 0; right: 0; height: 2px; }
-  .canto { position: absolute; padding: 10px 12px; font: 700 clamp(.8rem, 2vw, 1.15rem) Georgia, serif; color: var(--suave); }
-  .ponto { position: absolute; transform: translate(-50%, 50%); text-align: center; font-size: clamp(.6rem, 1.3vw, .8rem); font-weight: 700; white-space: nowrap; text-shadow: 0 1px 2px #000; }
-  .ponto img { display: block; height: clamp(44px, 8vw, 84px); margin: 0 auto -2px; }
-  .ponto:hover { z-index: 5; }
-  .eixo { position: absolute; color: var(--suave); font-size: .82rem; }
-  .eixo.x { left: 0; right: 0; bottom: -40px; display: flex; justify-content: space-between; }
-  .eixo.y { left: -30px; top: 0; bottom: 0; writing-mode: vertical-rl; transform: rotate(180deg); display: flex; justify-content: space-between; }
-  table { width: 100%; border-collapse: collapse; font-size: .9rem; }
-  th, td { padding: 6px 8px; border-bottom: 1px solid var(--borda); text-align: left; }
-  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
-  #erro { color: #ffb4a8; text-align: center; }
+  .canto { position: absolute; padding: 6px 8px; font: 700 .72rem Georgia, serif; color: var(--suave); opacity: .9; max-width: 46%; pointer-events: none; }
+  .canto em { display: block; font-style: normal; font-size: 1.5rem; line-height: 1.1; opacity: .8; }
+  .ponto { position: absolute; transform: translate(-50%, 50%); padding: 0; border: 0; background: none; color: var(--tinta); cursor: pointer; text-align: center; font-size: .68rem; font-weight: 700; white-space: nowrap; text-shadow: 0 1px 2px #000, 0 0 4px #000; transition: opacity .2s, filter .2s; }
+  .ponto img { display: block; height: 46px; margin: 0 auto -2px; pointer-events: none; }
+  .ponto span { display: none; }
+  .grafico.escolhido .ponto { opacity: .45; filter: saturate(.5); }
+  .grafico.escolhido .ponto.sel { opacity: 1; filter: none; z-index: 6; }
+  .ponto.sel img { height: 66px; filter: drop-shadow(0 0 6px var(--destaque)); }
+  .ponto.sel span { display: block; color: var(--destaque); font-size: .8rem; }
+
+  /* Ficha de quem está escolhido, com setas para passar de um em um. */
+  .ficha { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 6px; margin-top: 10px; background: var(--carta); border: 2px solid var(--borda); border-radius: 14px; padding: 8px; min-height: 92px; }
+  .ficha > button { height: 100%; min-height: 60px; border: 0; border-radius: 10px; background: rgba(0,0,0,.25); color: var(--tinta); font-size: 1.4rem; cursor: pointer; }
+  .ficha .miolo { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .ficha img { height: 70px; flex: none; }
+  .ficha b { display: block; font: 700 1.15rem Georgia, serif; }
+  .ficha .notas { font-variant-numeric: tabular-nums; font-size: .9rem; }
+  .ficha .notas strong { color: var(--destaque); font-size: 1.1rem; }
+
+  /* Os quatro quadrantes em lista: quem ficou em cada um. */
+  .quadrantes { display: grid; gap: 10px; }
+  .quadrante { background: var(--carta); border: 2px solid var(--borda); border-radius: 14px; padding: 10px 12px; }
+  .quadrante h3 { margin: 0 0 2px; font: 700 1.05rem Georgia, serif; }
+  .quadrante .linha { display: grid; grid-template-columns: 1fr 4.2rem 4.2rem; gap: 6px; align-items: center; width: 100%; padding: 8px 4px; border: 0; border-top: 1px solid var(--borda); background: none; color: var(--tinta); text-align: left; cursor: pointer; }
+  .quadrante .linha.cab { color: var(--suave); font-size: .72rem; cursor: default; border-top: 0; padding-bottom: 2px; }
+  .quadrante .linha span + span { text-align: right; font-variant-numeric: tabular-nums; }
+  .quadrante .linha.sel { color: var(--destaque); font-weight: 700; }
+
+  @media (min-width: 760px) {
+    .grafico { aspect-ratio: 4 / 3; }
+    .canto { font-size: 1.05rem; padding: 10px 12px; }
+    .canto em { display: inline; font-size: 1em; }
+    .ponto { font-size: .78rem; }
+    .ponto img { height: 78px; }
+    .ponto span { display: block; }
+    .ponto.sel img { height: 96px; }
+    .eixo { font-size: .85rem; }
+    .quadrantes { grid-template-columns: 1fr 1fr; }
+    .ficha { max-width: 520px; margin-left: auto; margin-right: auto; }
+  }
 </style>
 </head>
 <body>
 <main>
-  <h1>Didicos Analytics 2026</h1>
-  <p class="suave" id="sub">O gráfico só abre com a senha da apuração.</p>
+  <nav>
+    <a id="volta" href="../resultados/">🏆 Categorias</a>
+    <a class="ativo" href="#topo">📊 Analytics</a>
+    <i></i>
+    <a href="#grafico">Gráfico</a>
+    <a href="#quadrantes">Quadrantes</a>
+  </nav>
+  <h1 id="topo">Didicos Analytics 2026</h1>
+  <p class="suave centro" id="sub">O gráfico só abre com a senha da apuração.</p>
   <form id="porta"><input id="senha" type="password" placeholder="Senha da apuração" autocomplete="off"><button>Abrir</button></form>
   <p id="erro" hidden></p>
-  <p class="suave"><a id="volta" href="../resultados/" style="color:inherit">🏆 Resultados das categorias</a></p>
   <div id="saida"></div>
 </main>
 <script src="../dados.js"></script>
@@ -65,41 +116,90 @@ function demo() {
   }));
 }
 
-function desenhar(cedulas) {
+// pessoas: quem recebeu nota, do melhor para o pior. escolhido: o id de quem está em destaque (ou null).
+let pessoas = [], corte = {}, escolhido = null;
+const quadranteDe = (p) => QUADRANTES.find((q) => (q.presenca === "alta") === (p.presenca >= corte.presenca) && (q.resenha === "alta") === (p.resenha >= corte.resenha));
+
+function calcular(cedulas) {
   // Média das notas que cada pessoa recebeu. Nota para si mesmo, se aparecer, não conta.
-  const pessoas = MEMBROS.map((m) => {
+  pessoas = MEMBROS.map((m) => {
     const recebidas = cedulas.flatMap((c) => c.votos.filter((v) => v.pergunta === m.id && Array.isArray(v.notas) && c.votante !== m.id).map((v) => v.notas));
     return { ...m, n: recebidas.length, presenca: recebidas.length ? media(recebidas.map((x) => x[0])) : null, resenha: recebidas.length ? media(recebidas.map((x) => x[1])) : null };
-  }).filter((p) => p.n);
-  document.getElementById("sub").textContent = `${cedulas.length} de ${MEMBROS.length} deram notas. A linha de cada eixo é a média do grupo.`;
-  if (!pessoas.length) { document.getElementById("saida").innerHTML = `<p class="suave">Ainda não chegou nenhuma nota.</p>`; return; }
-
+  }).filter((p) => p.n).sort((a, b) => b.presenca + b.resenha - a.presenca - a.resenha);
   // Linha divisória: a média geral do grupo em cada quesito.
-  const corte = { presenca: media(pessoas.map((p) => p.presenca)), resenha: media(pessoas.map((p) => p.resenha)) };
-  // A janela do gráfico abraça os pontos, com folga, para as carinhas não ficarem amontoadas.
+  if (pessoas.length) corte = { presenca: media(pessoas.map((p) => p.presenca)), resenha: media(pessoas.map((p) => p.resenha)) };
+}
+
+function ficha() {
+  const i = pessoas.findIndex((p) => p.id === escolhido), p = pessoas[i];
+  return `
+    <button data-passo="-1" aria-label="Anterior">‹</button>
+    <div class="miolo">${p ? `<img src="../sprites/${p.id}.png" alt="">
+      <div><b>${esc(p.nome)}</b><span class="suave">${quadranteDe(p).icone} ${esc(quadranteDe(p).nome)} · ${i + 1}º de ${pessoas.length}</span>
+      <div class="notas">${esc(EIXOS[0].curto)} <strong>${f1(p.presenca)}</strong> · ${esc(EIXOS[1].curto)} <strong>${f1(p.resenha)}</strong> <span class="suave">(${p.n} ${p.n === 1 ? "nota" : "notas"})</span></div></div>`
+      : `<p class="suave">Toque numa carinha, ou use as setas para passar de um em um.</p>`}</div>
+    <button data-passo="1" aria-label="Próximo">›</button>`;
+}
+
+function desenhar(cedulas) {
+  calcular(cedulas);
+  document.getElementById("sub").textContent = `${cedulas.length} de ${MEMBROS.length} deram notas. A linha de cada eixo é a média do grupo.`;
+  if (!pessoas.length) { document.getElementById("saida").innerHTML = `<p class="suave centro">Ainda não chegou nenhuma nota.</p>`; return; }
+
+  // A janela do gráfico abraça os pontos, com folga, para as carinhas não ficarem amontoadas nem cortadas na borda.
   const faixa = (k) => {
-    const xs = pessoas.map((p) => p[k]), lo = Math.max(0, Math.min(...xs) - 0.8), hi = Math.min(10, Math.max(...xs) + 0.8);
-    return hi - lo < 1 ? [Math.max(0, lo - 0.5), Math.min(10, hi + 0.5)] : [lo, hi];
+    const xs = pessoas.map((p) => p[k]), lo = Math.min(...xs), hi = Math.max(...xs), folga = Math.max(0.6, (hi - lo) * 0.12);
+    return [lo - folga, hi + folga];
   };
   const fx = faixa("presenca"), fy = faixa("resenha");
   const pos = (v, [lo, hi]) => ((v - lo) / (hi - lo)) * 100;
-  const canto = (q) => `<div class="canto" style="${q.presenca === "alta" ? "right:0;text-align:right" : "left:0"};${q.resenha === "alta" ? "top:0" : "bottom:0"}">${q.icone} ${esc(q.nome)}</div>`;
-  const quadrante = (p) => QUADRANTES.find((q) => (q.presenca === "alta") === (p.presenca >= corte.presenca) && (q.resenha === "alta") === (p.resenha >= corte.resenha));
+  const canto = (q) => `<div class="canto" style="${q.presenca === "alta" ? "right:0;text-align:right" : "left:0"};${q.resenha === "alta" ? "top:0" : "bottom:0"}"><em>${q.icone}</em> ${esc(q.nome)}</div>`;
 
   document.getElementById("saida").innerHTML = `
-    <div class="grafico">
-      ${QUADRANTES.map(canto).join("")}
-      <div class="divisa v" style="left:${pos(corte.presenca, fx)}%"></div>
-      <div class="divisa h" style="bottom:${pos(corte.resenha, fy)}%"></div>
-      ${pessoas.map((p) => `<div class="ponto" style="left:${pos(p.presenca, fx)}%;bottom:${pos(p.resenha, fy)}%" title="${esc(p.nome)}: presença ${f1(p.presenca)}, resenha ${f1(p.resenha)}"><img src="../sprites/${p.id}.png" alt="">${esc(p.nome)}</div>`).join("")}
-      <div class="eixo x"><span>← ${esc(EIXOS[0].min)}</span><b>${esc(EIXOS[0].titulo)} (média ${f1(corte.presenca)})</b><span>${esc(EIXOS[0].max)} →</span></div>
-      <div class="eixo y"><span>← ${esc(EIXOS[1].min)}</span><b>${esc(EIXOS[1].titulo)} (média ${f1(corte.resenha)})</b><span>${esc(EIXOS[1].max)} →</span></div>
+    <div id="grafico">
+      <div class="eixo"><span>↑ em cima: ${esc(EIXOS[1].max)}</span><b>${esc(EIXOS[1].titulo)} · média ${f1(corte.resenha)}</b><span>embaixo: ${esc(EIXOS[1].min)} ↓</span></div>
+      <div class="grafico">
+        ${QUADRANTES.map(canto).join("")}
+        <div class="divisa v" style="left:${pos(corte.presenca, fx)}%"></div>
+        <div class="divisa h" style="bottom:${pos(corte.resenha, fy)}%"></div>
+        ${pessoas.map((p) => `<button class="ponto" data-id="${p.id}" style="left:${pos(p.presenca, fx)}%;bottom:${pos(p.resenha, fy)}%" aria-label="${esc(p.nome)}: presença ${f1(p.presenca)}, resenha ${f1(p.resenha)}"><img src="../sprites/${p.id}.png" alt=""><span>${esc(p.nome)}</span></button>`).join("")}
+      </div>
+      <div class="eixo"><span>← ${esc(EIXOS[0].min)}</span><b>${esc(EIXOS[0].titulo)} · média ${f1(corte.presenca)}</b><span>${esc(EIXOS[0].max)} →</span></div>
+      <div class="ficha" id="ficha"></div>
     </div>
-    <table>
-      <tr><th>Didico</th><th>Quadrante</th><th class="n">Presença</th><th class="n">Resenha</th><th class="n">Notas recebidas</th></tr>
-      ${[...pessoas].sort((a, b) => b.presenca + b.resenha - a.presenca - a.resenha).map((p) => { const q = quadrante(p); return `<tr><td>${esc(p.nome)}</td><td>${q.icone} ${esc(q.nome)}</td><td class="n">${f1(p.presenca)}</td><td class="n">${f1(p.resenha)}</td><td class="n">${p.n}</td></tr>`; }).join("")}
-    </table>`;
+    <h2 id="quadrantes">Quem ficou em cada quadrante</h2>
+    <div class="quadrantes">${QUADRANTES.map((q) => {
+      const dentro = pessoas.filter((p) => quadranteDe(p) === q);
+      return `<div class="quadrante"><h3>${q.icone} ${esc(q.nome)}</h3><p class="suave">${q.presenca === "alta" ? "Muita" : "Pouca"} presença, ${q.resenha === "alta" ? "muita" : "pouca"} resenha · ${dentro.length} ${dentro.length === 1 ? "pessoa" : "pessoas"}</p>
+        ${dentro.length ? `<div class="linha cab"><span></span><span>${esc(EIXOS[0].curto)}</span><span>${esc(EIXOS[1].curto)}</span></div>` : ""}
+        ${dentro.map((p) => `<button class="linha" data-id="${p.id}"><span>${esc(p.nome)}</span><span>${f1(p.presenca)}</span><span>${f1(p.resenha)}</span></button>`).join("")}</div>`;
+    }).join("")}</div>`;
+  escolher(null);
 }
+
+// Põe uma pessoa em destaque no gráfico, na ficha e na lista. null tira o destaque.
+function escolher(id) {
+  escolhido = id;
+  document.querySelector(".grafico").classList.toggle("escolhido", !!id);
+  document.querySelectorAll("[data-id]").forEach((el) => el.classList.toggle("sel", el.dataset.id === id));
+  document.getElementById("ficha").innerHTML = ficha();
+}
+
+document.getElementById("saida").addEventListener("click", (e) => {
+  const passo = e.target.closest("[data-passo]");
+  if (passo) {
+    const i = pessoas.findIndex((p) => p.id === escolhido), n = pessoas.length;
+    return escolher(pessoas[i < 0 ? (passo.dataset.passo > 0 ? 0 : n - 1) : (i + Number(passo.dataset.passo) + n) % n].id);
+  }
+  const alvo = e.target.closest("[data-id]");
+  if (alvo) {
+    escolher(alvo.dataset.id === escolhido ? null : alvo.dataset.id);
+    // Quem tocou na lista é levado de volta ao gráfico, para ver onde a pessoa está.
+    if (escolhido && alvo.classList.contains("linha")) document.getElementById("grafico").scrollIntoView();
+    return;
+  }
+  if (e.target.closest(".grafico")) escolher(null);
+});
 
 const porta = document.getElementById("porta");
 async function abrir(senha) {
