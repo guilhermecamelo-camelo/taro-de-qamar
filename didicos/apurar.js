@@ -5,11 +5,11 @@
 const fs = require("fs");
 const vm = require("vm");
 
-const { MEMBROS, VOTACOES } = vm.runInNewContext(fs.readFileSync(__dirname + "/dados.js", "utf8") + "; ({ MEMBROS, VOTACOES })");
+const { MEMBROS, VOTAVEIS, VOTACOES } = vm.runInNewContext(fs.readFileSync(__dirname + "/dados.js", "utf8") + "; ({ MEMBROS, VOTAVEIS, VOTACOES })");
 
 // votacao: "awards" (padrão) ou "classicas". Código de outra votação é pulado em silêncio.
 function ler(texto, votacao = "awards") {
-  const PERGUNTAS = VOTACOES.find((v) => v.id === votacao).blocos.flatMap((b) => b.perguntas.map((p) => ({ id: p.id, bloco: b.id, texto: p.texto, candidatos: p.opcoes || MEMBROS })));
+  const PERGUNTAS = VOTACOES.find((v) => v.id === votacao).blocos.flatMap((b) => b.perguntas.map((p) => ({ id: p.id, bloco: b.id, texto: p.texto, candidatos: p.opcoes || VOTAVEIS })));
   const porVotante = {};
   for (const [, b64] of texto.matchAll(/DIDICOS:([A-Za-z0-9_-]+)/g)) {
     let d;

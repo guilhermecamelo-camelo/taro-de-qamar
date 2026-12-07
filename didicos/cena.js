@@ -229,9 +229,11 @@ function iniciarCena(canvas) {
   // de lugar não vai para lá (churrasco, piscina) ou fica com a pose normal (beber, dança).
   const ACOES = {
     beber: {"arthur": 1, "daniel-costa": 2, "guilherme": 1, "marcos": 2, "samuel": 2, "cabula": 3, "jayjay": 3, "matheus": 2, "gabriel": 1, "leonardo": 1, "yuri": 2, "olavo": 1},
-    danca: {"cabula": 2, "daniel-lopes": 1, "leonardo": 3, "olavo": 1, "yuri": 1, "carmine": 1, "fefe": 1, "lucas": 1, "matheus": 1, "todeschi": 1, "arthur": 2, "daniel-costa": 2, "guilherme": 1, "samuel": 3, "jayjay": 1, "marcos": 1, "gabriel": 1},
+    danca: {"cabula": 2, "daniel-lopes": 1, "leonardo": 3, "olavo": 1, "yuri": 1, "carmine": 1, "fefe": 1, "lucas": 1, "matheus": 1, "todeschi": 1, "arthur": 2, "daniel-costa": 2, "guilherme": 1, "samuel": 3, "jayjay": 1, "marcos": 1, "gabriel": 1, "lipe": 2},
     churrasco: {"carmine": 4, "gabriel": 1, "lucas": 3, "todeschi": 2, "arthur": 1, "leonardo": 1, "olavo": 3, "guilherme": 1},
-    piscina: {"fefe": 4, "jayjay": 1, "matheus": 2, "daniel-costa": 1, "guilherme": 1, "marcos": 2, "yuri": 2, "todeschi": 1, "lucas": 1},
+    piscina: {"fefe": 4, "jayjay": 1, "matheus": 2, "daniel-costa": 1, "guilherme": 1, "marcos": 2, "yuri": 2, "todeschi": 1, "lucas": 1, "lipe": 3},
+    // bola: 1 = parado com o pé na bola (no papo), 2 = correndo com a bola (quando anda). Só o Lipe tem.
+    bola: {"lipe": 2},
   };
   const LUGARES = [
     // deck
@@ -347,8 +349,10 @@ function iniciarCena(canvas) {
       if (tipo === "churrasco") return da(p.acoes.churrasco, p.pose) || p.img;
       if (tipo === "danca") return da(p.acoes.danca, p.pose + Math.floor(t / 1.6 + p.fase)) || p.img;
       if (p.gole > 0) return da(p.acoes.beber, p.pose) || p.img;
+      if (tipo === "papo" || tipo === "fila") return da(p.acoes.bola, 0) || p.img;
+      return p.img;
     }
-    return p.img;
+    return da(p.acoes.bola, 1) || p.img; // andando: quem tem bola vai conduzindo
   }
 
   function gente(t, dt) {

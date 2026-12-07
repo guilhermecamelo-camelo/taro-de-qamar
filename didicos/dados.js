@@ -5,6 +5,8 @@
 const ENDPOINT = "/api/didicos";
 
 // id: usado no link pessoal (?eu=id) e no nome do boneco em sprites/. nome: o que aparece na tela.
+// soAnalytics: vota nas três votações, mas só pode ser votado no Didicos Analytics (entrou no grupo depois).
+// Quem entrar depois vai sempre no fim da lista: a posição de cada um vai dentro do código do plano B.
 const MEMBROS = [
   { id: "arthur", nome: "Picinin" },
   { id: "cabula", nome: "Cabula" },
@@ -23,7 +25,10 @@ const MEMBROS = [
   { id: "samuel", nome: "Samuel" },
   { id: "todeschi", nome: "Todeschi" },
   { id: "yuri", nome: "Yuri" },
+  { id: "lipe", nome: "Lipe", soAnalytics: true },
 ];
+// Quem aparece para receber voto nas categorias (Quem é mais provável de… e Clássicos do Ano).
+const VOTAVEIS = MEMBROS.filter((m) => !m.soAnalytics);
 
 // fala: o que o jacaré comenta na pergunta.
 const BLOCOS = [
