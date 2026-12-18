@@ -1,0 +1,275 @@
+// O telão: a cerimônia na festa, adaptada do telão do OSPARS. Abre por cima da página de resultados, em tela cheia.
+// Primeiro escolhe-se o bloco (Clássicos do Ano, Quem é mais provável de…, Vorcaro Awards). Depois, cada toque
+// (clique, espaço ou →) dá um passo; ← volta um passo sem animação; Esc fecha.
+// Música: P pausa e retoma (para o discurso), M corta. Avançar para outra categoria corta sozinho.
+//
+// Nos Clássicos, quem tem roteiro (../cerimonia/roteiro.js) passa por três telas: título e frase, a montagem de IA
+// com a música e o pódio. As outras categorias são simples: título com suspense e depois o pódio.
+// Os arquivos de imagem e som ficam em ../cerimonia/ (ver cerimonia/MUSICAS.md). O que faltar não trava nada:
+// sem montagem, a tela 2 mostra o boneco do vencedor; sem música, segue em silêncio.
+// Usa o que a página de resultados já tem: dados, contar, tituloDe, esc, unidade, MEDALHAS, COM_CATEGORIAS.
+const telao = (() => {
+  const LETRA = 38; // milissegundos por letra
+  const MIDIA = "../cerimonia/";
+  let passos = [], i = 0, el = null, palco = null, tela = null, corrida = 0, rodape = null;
+
+  // ---------- som ----------
+  // Um áudio por vez. Pedir de novo o que já está tocando não reinicia: é assim que a música passa da tela 2
+  // para a 3 sem voltar ao começo.
+  const som = (() => {
+    const cache = {};
+    let atual = null, nome = null, corte = 0, esvai = 0;
+    function arquivo(n) {
+      if (!cache[n]) { const a = new Audio(`${MIDIA}audio/${n}.mp3`); a.preload = "auto"; a.addEventListener("error", () => { a.falhou = true; }); cache[n] = a; }
+      return cache[n];
+    }
+    function parar() {
+      clearTimeout(corte); clearInterval(esvai);
+      if (atual) { atual.pause(); atual.volume = 1; }
+      atual = null; nome = null;
+      mostrar();
+    }
+    // Some em 1,5 s e para.
+    function sumir() {
+      const a = atual;
+      if (!a) return;
+      clearInterval(esvai);
+      esvai = setInterval(() => {
+        if (a !== atual) return clearInterval(esvai);
+        a.volume = Math.max(0, a.volume - 0.07);
+        if (a.volume <= 0) { clearInterval(esvai); a.pause(); a.volume = 1; mostrar(); }
+      }, 100);
+    }
+    function tocar(n, { loop = false, dur = 0 } = {}) {
+      if (n === nome) return;
+      parar();
+      const a = arquivo(n);
+      if (a.falhou) return;
+      nome = n; atual = a;
+      a.loop = loop; a.volume = 1; a.currentTime = 0;
+      a.play().catch(() => {});
+      a.onended = mostrar;
+      if (dur) corte = setTimeout(sumir, dur * 1000);
+      mostrar();
+    }
+    function pausar() {
+      if (!atual) return;
+      if (atual.paused) { atual.play().catch(() => {}); } else atual.pause();
+      mostrar();
+    }
+    const tocando = () => !!atual && !atual.paused;
+    function preparar(ns) { ns.forEach(arquivo); }
+    return { tocar, parar, pausar, tocando, preparar, temNome: () => nome };
+  })();
+  function mostrar() {
+    if (!rodape) return;
+    const b = rodape.querySelector(".pausa");
+    if (b) { b.textContent = som.tocando() ? "⏸ pausar música" : "▶ retomar música"; b.hidden = !som.temNome(); }
+  }
+
+  // ---------- montagens ----------
+  // Procura ../cerimonia/img/ID com .jpg, .png, .webp ou .jpeg; guarda o que achou.
+  const achadas = {};
+  function montagem(id) {
+    if (!achadas[id]) achadas[id] = new Promise((ok) => {
+      const exts = ["jpg", "png", "webp", "jpeg"];
+      const tenta = (k) => {
+        if (k >= exts.length) return ok(null);
+        const im = new Image();
+        im.onload = () => ok(im.src);
+        im.onerror = () => tenta(k + 1);
+        im.src = `${MIDIA}img/${id}.${exts[k]}`;
+      };
+      tenta(0);
+    });
+    return achadas[id];
+  }
+
+  // ---------- roteiro ----------
+  function blocos() {
+    const lista = [];
+    for (const v of COM_CATEGORIAS) for (const b of v.blocos) if (b.perguntas.some((p) => !p.nota && !p.livre)) lista.push({ v, b });
+    // Os Clássicos primeiro: são a cerimônia principal.
+    return lista.sort((x, y) => (y.v.id === "classicas") - (x.v.id === "classicas"));
+  }
+  function montar({ v, b }) {
+    passos = [];
+    const cedulas = dados[v.id] || [];
+    const roteiro = (p) => (v.id === "classicas" && typeof ROTEIRO !== "undefined" ? ROTEIRO[p.id] : null);
+    // Sem roteiro primeiro (rolê, bar, acontecimento abrem a cerimônia); as do roteiro na ordem dele.
+    const perguntas = b.perguntas.filter((p) => !p.nota && !p.livre).sort((x, y) => !!roteiro(x) - !!roteiro(y));
+    const total = perguntas.length;
+    perguntas.forEach((p, n) => {
+      const { ordem, causos } = contar(v, p, cedulas);
+      if (!ordem.length) return;
+      const grupos = [1, 2, 3].map((pos) => ordem.filter((x) => x.pos === pos)).filter((g) => g.length);
+      const r = roteiro(p);
+      const cat = { v, b, p, r, titulo: r ? (r.titulo || p.texto).toUpperCase() : tituloDe(p, b), grupos, causos, conta: `${n + 1}/${total}` };
+      passos.push({ tipo: "titulo", cat });
+      if (cat.r) passos.push({ tipo: "revela", cat });
+      passos.push({ tipo: "podio", cat });
+      if (cat.r) montagem(p.id);
+    });
+    passos.push({ tipo: "fim" });
+    som.preparar(["suspense", "vitoria", "tetra", ...perguntas.filter(roteiro).map((p) => p.id)]);
+  }
+
+  // ---------- telas ----------
+  async function digitar(alvo, texto, minha) {
+    for (let n = 1; n <= texto.length; n++) {
+      if (minha !== corrida) return false;
+      alvo.textContent = texto.slice(0, n);
+      await new Promise((r) => setTimeout(r, LETRA));
+    }
+    return minha === corrida;
+  }
+  const espera = (ms, minha) => new Promise((r) => setTimeout(() => r(minha === corrida), ms));
+  const nomes = (g) => g.map((x) => (x.icone ? `${x.icone} ` : "") + x.nome).join(" e ");
+  const vencedores = (cat) => cat.grupos[0];
+
+  function moldura(html, classe = "") {
+    el.className = classe;
+    el.innerHTML = `${html}<span class="conta">${i + 1} / ${passos.length}</span>`;
+    el.append(tela);
+    rodape = document.createElement("div");
+    rodape.className = "rodape";
+    rodape.innerHTML = `<span class="dica">clique ou espaço: avança · ←: volta · P: pausa · M: corta a música · Esc: sai</span><button class="pausa" hidden></button>`;
+    el.append(rodape);
+    mostrar();
+  }
+
+  async function desenhar(anima) {
+    const minha = ++corrida, passo = passos[i];
+    if (!anima) som.parar(); // voltando, nada toca sozinho
+    if (passo.tipo === "fim") {
+      som.parar();
+      palco.categoria(null);
+      moldura(`<div class="fim"><img src="../sprites/mascote-bebe.png" alt=""><p class="t"></p></div>`, "fim");
+      const t = el.querySelector(".t"), txt = "Feliz Natal, Didicos! 🎄🍻";
+      return anima ? digitar(t, txt, minha) : (t.textContent = txt);
+    }
+    const { cat } = passo, { r, p } = cat;
+    const topo = `<p class="vot">${esc(cat.v.icone)} ${esc(cat.b.titulo)} · ${cat.conta}</p>`;
+
+    if (passo.tipo === "titulo") {
+      palco.categoria(null);
+      moldura(`${topo}<h1 class="cat"><span class="t"></span></h1>${r ? `<p class="frase"><span class="f"></span></p>` : ""}`, "tela-titulo");
+      if (anima) {
+        if (r && r.desdeTela1) som.tocar(p.id, { dur: r.dur });
+        else som.tocar("suspense", { loop: true });
+      }
+      const t = el.querySelector(".t"), f = el.querySelector(".f"), frase = r ? `“${r.frase}”` : "";
+      if (!anima) { t.textContent = cat.titulo; if (f) f.textContent = frase; return; }
+      if (!(await digitar(t, cat.titulo, minha))) return;
+      if (f && (await espera(500, minha))) await digitar(f, frase, minha);
+      return;
+    }
+
+    if (passo.tipo === "revela") {
+      palco.categoria(null);
+      const g = vencedores(cat), src = await montagem(p.id);
+      if (minha !== corrida) return;
+      // A imagem e a música entram juntas, cortando o suspense.
+      if (anima) som.tocar(p.id, { dur: r.dur });
+      const figura = src
+        ? `<img class="montagem" src="${esc(src)}" alt="">`
+        : `<div class="bonecos">${g.map((x) => `<img src="../sprites/brinde/${esc(x.id)}.png" alt="">`).join("")}</div>`;
+      // Com montagem, só a imagem (como no roteiro). Sem ela, o boneco precisa do nome embaixo.
+      moldura(`<div class="revela">${figura}${src ? "" : `<p class="quem"><span class="n"></span></p>`}</div>`, `tela-revela${src ? " com-montagem" : ""}${anima ? " anima" : ""}`);
+      if (src) return;
+      const n = el.querySelector(".n"), txt = `🥇 ${nomes(g)}`;
+      if (!anima) return (n.textContent = txt);
+      if (await espera(src ? 1400 : 500, minha)) await digitar(n, txt, minha);
+      return;
+    }
+
+    // O pódio: colocações, votos e causos. Embaixo, os bonecos correndo para os degraus.
+    // Com outro áudio na tela 3 (o "É TETRA!" do Humorista), o roteiro pede nada de animação: o pódio já aparece montado.
+    const quieto = !!(r && r.tela3);
+    const linhas = cat.grupos.map((g) => {
+      const pos = g[0].pos;
+      return `<div class="l p${pos}"><span>${MEDALHAS[pos - 1]} ${esc(nomes(g))}${g.length > 1 ? ` <small>(empate)</small>` : ""}</span><span class="pts">${g[0].pontos} ${unidade(cat.v, g[0].pontos)}</span></div>`;
+    }).join("");
+    // Todos os causos, primeiro os do 1º lugar, depois os do 2º e do 3º, e por fim os de quem ficou fora do pódio.
+    const noPodio = cat.grupos.flat().map((x) => x.nome), lugar = (c) => (noPodio.includes(c.para) ? noPodio.indexOf(c.para) : 99);
+    const causos = [...cat.causos].sort((a, b) => lugar(a) - lugar(b));
+    moldura(`${topo}<h1 class="cat pequeno">${esc(cat.titulo)}</h1><div class="lugares">${linhas}</div>
+      ${causos.length ? `<ul class="causos${causos.length > 4 ? " muitos" : ""}">${causos.map((c) => `<li><b>${esc(c.para)}:</b> ${esc(c.texto)}</li>`).join("")}</ul>` : ""}`, `tela-podio${anima && !quieto ? " anima" : ""}`);
+    if (anima) {
+      if (r && r.tela3) som.tocar(r.tela3, { dur: 0 });
+      else if (r) som.tocar(p.id, { dur: r.dur }); // já está tocando desde a tela 2: segue
+      else som.tocar("vitoria", { dur: 25 });
+    }
+    const chave = `${cat.v.id}|${p.id}`;
+    palco.categoria("");
+    palco.categoria(chave);
+    cat.grupos.forEach((g) => palco.preparar(g));
+    // Sem animação, todos já em cima. Com, entram do 3º para o 1º, e a festa começa quando todos sobem.
+    const ordem = [...cat.grupos].reverse();
+    if (!anima || quieto) { ordem.forEach((g) => palco.lugar(g[0].pos, g, false)); palco.festa(false); return; }
+    for (const [k, g] of ordem.entries()) {
+      if (k && !(await espera(650, minha))) return;
+      palco.lugar(g[0].pos, g, true);
+    }
+    palco.festa(true);
+  }
+
+  // ---------- controle ----------
+  function ir(d) {
+    if (!passos.length) return;
+    const novo = Math.max(0, Math.min(passos.length - 1, i + d));
+    if (novo === i) return;
+    i = novo;
+    desenhar(d > 0);
+  }
+  function tecla(e) {
+    if (e.key === "Escape") return fechar();
+    if (!passos.length) return;
+    if (e.key === "p" || e.key === "P") { e.preventDefault(); return som.pausar(); }
+    if (e.key === "m" || e.key === "M") { e.preventDefault(); return som.parar(); }
+    if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); ir(-1); }
+    if (e.key === "ArrowRight" || e.key === " " || e.key === "Enter" || e.key === "PageDown") { e.preventDefault(); ir(1); }
+  }
+  function fechar() {
+    corrida++;
+    som.parar();
+    palco?.parar(); palco = null;
+    el?.remove(); el = null; passos = [];
+    document.removeEventListener("keydown", tecla);
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  }
+  // A primeira tela: escolher o bloco. O clique que escolhe também libera o som no navegador.
+  function menu() {
+    passos = []; corrida++;
+    som.parar();
+    palco.categoria(null);
+    const lista = blocos();
+    el.className = "tela-menu";
+    el.innerHTML = `<h1>🐊 Didicos Awards 2026</h1><p class="vot">Qual bloco vai para o telão?</p>
+      <div class="menu">${lista.map(({ v, b }, k) => `<button data-bloco="${k}">${esc(v.id === "classicas" ? "🏆 Clássicos do Ano" : (b.tema === "vorcaro" ? "💸 " : "🐊 ") + b.titulo)}</button>`).join("")}</div>
+      <p class="dica">Esc: sai</p>`;
+    el.append(tela);
+    el.querySelectorAll("[data-bloco]").forEach((bt) => bt.addEventListener("click", (e) => {
+      e.stopPropagation();
+      montar(lista[+bt.dataset.bloco]);
+      i = 0;
+      desenhar(true);
+    }));
+  }
+  function abrir() {
+    if (!dados) return;
+    el = document.createElement("div");
+    el.id = "telao";
+    tela = document.createElement("canvas");
+    palco = podio(tela);
+    el.addEventListener("click", (e) => {
+      if (e.target.closest(".pausa")) { e.stopPropagation(); return som.pausar(); }
+      if (passos.length) ir(1);
+    });
+    document.body.append(el);
+    document.addEventListener("keydown", tecla);
+    document.documentElement.requestFullscreen?.().catch(() => {});
+    menu();
+  }
+  return { abrir, fechar };
+})();

@@ -77,6 +77,50 @@
   }
   .lugar.vazio { color: var(--suave); font-weight: 400; }
   .empate { font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; color: #ffb4a8; }
+  /* O telão (telao.js): a cerimônia na festa, em tela cheia, por cima da página. */
+  #telao { position: fixed; inset: 0; z-index: 50; background: radial-gradient(ellipse at 50% 30%, #1d4a32, #0a1f14 75%); color: var(--tinta); display: flex; flex-direction: column; padding: 5vh 6vw 38vh; cursor: pointer; user-select: none; overflow: hidden; font-size: clamp(16px, 2.2vw, 34px); }
+  #telao canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  #telao .vot { font-size: .7em; color: var(--suave); margin: 0 0 1em; letter-spacing: .04em; }
+  #telao .cat { font: 700 2.3em/1.15 Georgia, serif; color: var(--destaque); margin: 0 0 .5em; min-height: 1.2em; }
+  #telao .cat.pequeno { font-size: 1.5em; }
+  #telao .frase { font: italic 1.5em/1.3 Georgia, serif; margin: 0; max-width: 34em; min-height: 1.3em; }
+  #telao.tela-titulo { justify-content: center; padding-bottom: 12vh; text-align: center; align-items: center; }
+  #telao.tela-titulo .cat { font-size: 3.2em; }
+  #telao.tela-podio { align-items: center; text-align: center; }
+  #telao .lugares { display: flex; flex-direction: column; gap: .3em; width: min(30em, 100%); text-align: left; }
+  #telao .l { display: flex; gap: .8em; align-items: baseline; }
+  #telao .l .pts { margin-left: auto; font-size: .7em; color: var(--suave); white-space: nowrap; }
+  #telao .l.p1 { font: 700 1.5em Georgia, serif; color: var(--destaque); }
+  #telao .l small { font-size: .55em; color: #ffb4a8; text-transform: uppercase; letter-spacing: .06em; }
+  #telao .causos { list-style: none; padding: 0; margin: .9em 0 0; max-width: 40em; font-size: .72em; }
+  #telao .causos li { font-style: italic; margin-top: .35em; opacity: .9; }
+  #telao .causos.muitos { columns: 2; column-gap: 2em; font-size: .6em; max-height: 34vh; overflow: hidden; text-align: left; max-width: 60em; }
+  #telao .causos.muitos li { break-inside: avoid; }
+  #telao .causos b { font-style: normal; color: var(--destaque); }
+  #telao.anima .l, #telao.anima .causos li { animation: surge .5s both; }
+  #telao.anima .l.p2 { animation-delay: .7s; } #telao.anima .l.p1 { animation-delay: 1.4s; }
+  #telao.anima .causos li { animation-delay: 2.2s; }
+  #telao.tela-revela { padding: 3vh 3vw 2vh; justify-content: center; align-items: center; background: #050f0a; }
+  #telao .revela { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; width: 100%; gap: 2vh; }
+  #telao .montagem { max-width: 100%; max-height: 80vh; object-fit: contain; border-radius: 8px; box-shadow: 0 0 80px rgba(242,169,0,.35); }
+  #telao .bonecos { display: flex; gap: 4vw; align-items: flex-end; }
+  #telao .bonecos img { height: 52vh; image-rendering: pixelated; }
+  #telao.anima .montagem, #telao.anima .bonecos { animation: revela 1.1s cubic-bezier(.2,.8,.2,1) both; }
+  #telao .quem { font: 700 1.8em Georgia, serif; color: var(--destaque); margin: 0; min-height: 1.2em; text-shadow: 0 2px 12px #000; }
+  #telao.fim { justify-content: center; align-items: center; padding-bottom: 5vh; }
+  #telao .fim { text-align: center; } #telao .fim img { height: 40vh; image-rendering: pixelated; }
+  #telao .fim .t { font: 700 2.6em Georgia, serif; color: var(--destaque); min-height: 1.2em; }
+  #telao.tela-menu { justify-content: center; align-items: center; padding-bottom: 5vh; cursor: default; text-align: center; }
+  #telao.tela-menu h1 { font: 700 2.4em Georgia, serif; color: var(--destaque); margin: 0 0 .3em; }
+  #telao .menu { display: flex; flex-direction: column; gap: .6em; min-width: min(22em, 90vw); }
+  #telao .menu button { font: 700 1em Georgia, serif; padding: .7em 1em; border-radius: 14px; }
+  #telao .conta { position: absolute; right: 2vw; top: 2vh; font-size: .5em; opacity: .45; z-index: 2; }
+  #telao .rodape { position: absolute; right: 7vw; top: 1.4vh; display: flex; gap: 1em; align-items: center; z-index: 2; }
+  #telao .dica { font-size: .5em; opacity: .45; }
+  #telao.tela-menu .dica { position: absolute; left: 2vw; bottom: 2vh; margin: 0; }
+  #telao .pausa { font-size: .5em; padding: .4em .8em; background: rgba(0,0,0,.35); color: var(--tinta); border-color: var(--borda); font-weight: 400; }
+  @keyframes surge { from { transform: translateY(30%); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes revela { from { transform: scale(.4) rotate(-4deg); opacity: 0; filter: brightness(3); } to { transform: none; opacity: 1; filter: none; } }
 </style>
 </head>
 <body>
@@ -173,6 +217,7 @@ function desenhar(porVotacao = dados) {
   nav.innerHTML = `
     <a href="#" class="${visao === "podios" ? "ativo" : ""}" data-visao="podios">🏆 Pódios</a>
     <a href="#" class="${visao === "tabela" ? "ativo" : ""}" data-visao="tabela">📋 Tabela</a>
+    <a href="#" data-telao="1">📺 Telão</a>
     <a href="../analytics/${ensaio ? "?demo=1" : ""}">📊 Analytics</a>
     <i></i>
     ${COM_CATEGORIAS.map((v) => `<a href="#v-${v.id}">${v.icone} ${esc(v.titulo)}</a>`).join("")}`;
@@ -228,6 +273,7 @@ async function abrir(senha) {
 }
 porta.addEventListener("submit", (e) => { e.preventDefault(); abrir(document.getElementById("senha").value); });
 document.addEventListener("click", (e) => {
+  if (e.target.closest("[data-telao]")) { e.preventDefault(); return telao.abrir(); }
   const troca = e.target.closest("[data-visao]");
   if (troca) { e.preventDefault(); visao = troca.dataset.visao; desenhar(); return window.scrollTo(0, 0); }
   const b = e.target.closest("[data-abrir]");
@@ -240,5 +286,8 @@ if (ensaio) {
   document.getElementById("sub").textContent = "Ensaio com votos sorteados. Não são os votos de verdade. Toque numa categoria para revelar.";
 }
 </script>
+<script src="../cerimonia/roteiro.js"></script>
+<script src="podio.js"></script>
+<script src="telao.js"></script>
 </body>
 </html>

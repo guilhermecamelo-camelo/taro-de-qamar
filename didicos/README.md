@@ -36,6 +36,12 @@ A edição funciona em qualquer aparelho: quando a pessoa diz quem é, o site bu
 
 Abra `…/didicos/resultados/` e digite a senha da apuração. A página conta as cédulas das duas votações de categorias e mostra um pódio por categoria, fechado até alguém tocar nele: dá para revelar um por vez na festa. No Quem é mais provável de…, ouro vale 3, prata 2 e bronze 1; nos Clássicos do Ano cada voto vale 1 (de cédula antiga, com três nomes, só conta o primeiro). Empate em pontos é desfeito por quem teve mais primeiros lugares. Os causos aparecem sem o nome de quem escreveu. No topo dá para trocar para a visão **Tabela**: uma linha por categoria, com os três primeiros e os pontos de cada um, sem imagens (`?visao=tabela` já abre nela). Para ensaiar, `…/didicos/resultados/?demo=1` usa votos sorteados.
 
+## Telão da cerimônia
+
+Na página de resultados, **📺 Telão** abre a cerimônia em tela cheia (adaptada do telão do OSPARS). Escolhe-se o bloco (Clássicos do Ano, Quem é mais provável de… ou Vorcaro Awards) e cada clique, espaço ou → avança; ← volta sem animação; **P** pausa e retoma a música (para o discurso), **M** corta; Esc sai.
+
+Nos Clássicos, as 15 categorias do roteiro do Dani (`cerimonia/roteiro.js`) têm três telas: título e frase com suspense, a montagem de IA com a música da categoria e o pódio com votos e causos, sem reiniciar a música. Rolê, bar e acontecimento abrem a cerimônia no formato simples: título com suspense e depois o pódio. No pódio (`resultados/podio.js`), os bonecos entram correndo (`sprites/corre/`), pulam no degrau e comemoram (`sprites/comemora/`) com confete. As imagens e os sons vão em `cerimonia/img/` e `cerimonia/audio/`; os nomes dos arquivos e os prompts do ElevenLabs estão em `cerimonia/MUSICAS.md`. O que faltar não trava nada. `?demo=1` também vale para o telão.
+
 ## Gráfico do Didicos Analytics
 
 Abra `…/didicos/analytics/` e digite a senha da apuração. A página tira a média das notas que cada um recebeu e põe as carinhas no gráfico: presença na horizontal, resenha na vertical. A linha de cada eixo é a média do grupo, e os cantos são os quadrantes de `QUADRANTES`, em `dados.js`. Para ensaiar a apresentação sem tocar nos votos, `…/didicos/analytics/?demo=1` mostra o gráfico com notas sorteadas. As cédulas brutas saem em `…/api/didicos?senha=SUA_SENHA&votacao=analytics`.
