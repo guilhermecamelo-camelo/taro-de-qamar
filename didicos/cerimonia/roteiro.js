@@ -1,10 +1,11 @@
 // O roteiro da cerimônia dos Clássicos do Ano (Didicos_Awards_2026_Roteiro_Classicos.pdf, do Dani).
-// Cada categoria com roteiro tem três telas no telão (resultados/telao.js):
+// Cada categoria com roteiro tem dois passos no telão (resultados/telao.js):
 //   1. título e frase, com uma trilha de tensão em loop (audio/tensao-teatro, -cinema ou -circo, uma de cada vez);
-//   2. a montagem de IA do vencedor (img/ID.jpg, .png ou .webp) e a música da categoria (audio/ID.mp3), juntas;
-//   3. o pódio, com votos e causos. A música segue, sem reiniciar.
+//   2. a montagem de IA do vencedor (img/ID.jpg, .png ou .webp) e a música da categoria (audio/ID.mp3), juntas.
+//      A montagem fica sozinha uns 7 s (um clique antecipa); depois vai para a esquerda e o pódio, com votos e
+//      causos, entra à direita, na mesma tela. A música segue, sem reiniciar.
 // A música não repete e some aos poucos depois de "dur" segundos. Avançar para a próxima categoria corta o som.
-// Exceções: desdeTela1 (a música da categoria já toca na tela 1, sem suspense) e tela3 (outro áudio na tela 3).
+// Exceções: desdeTela1 (a música da categoria já toca na tela 1, sem suspense) e tela3 (outro áudio quando o pódio entra).
 // Categoria dos Clássicos sem roteiro (rolê, bar, acontecimento) é simples: título com suspense, depois o pódio
 // com uma das trilhas de pódio (audio/podio-teatro, -cinema ou -circo, em revezamento). Elas abrem a cerimônia; as do roteiro vêm depois, na ordem do roteiro.
 // titulo: quando o nome no roteiro é outro que o da votação. No telão, os títulos do roteiro saem em caixa alta, como no PDF.

@@ -10,11 +10,12 @@
 // Usa o que a página de resultados já tem: dados, contar, tituloDe, esc, unidade, MEDALHAS, COM_CATEGORIAS.
 const telao = (() => {
   const LETRA = 38; // milissegundos por letra
+  const SO_IMAGEM = 7000; // na revelação, quanto tempo a montagem fica sozinha antes de o pódio entrar
   const MIDIA = "../cerimonia/";
   // As trilhas que se revezam (cerimonia/audio/): a tensão da tela 1 e a música do pódio das categorias simples.
   const TENSAO = ["tensao-teatro", "tensao-cinema", "tensao-circo"];
   const PODIO = ["podio-teatro", "podio-cinema", "podio-circo"];
-  let passos = [], i = 0, el = null, palco = null, tela = null, corrida = 0, rodape = null;
+  let passos = [], i = 0, el = null, palco = null, tela = null, corrida = 0, rodape = null, antecipa = null;
 
   // ---------- som ----------
   // Um áudio por vez. Pedir de novo o que já está tocando não reinicia: é assim que a música passa da tela 2
@@ -113,8 +114,8 @@ const telao = (() => {
       if (!(r && r.desdeTela1)) cat.tensao = TENSAO[nTensao++ % TENSAO.length];
       if (!r) cat.festa = PODIO[nPodio++ % PODIO.length];
       passos.push({ tipo: "titulo", cat });
-      if (cat.r) passos.push({ tipo: "revela", cat });
-      passos.push({ tipo: "podio", cat });
+      // Nas do roteiro, a revelação já traz o pódio (depois de uns segundos só com a montagem).
+      passos.push({ tipo: cat.r ? "revela" : "podio", cat });
       if (cat.r) montagem(p.id);
     });
     passos.push({ tipo: "fim" });
@@ -147,6 +148,7 @@ const telao = (() => {
 
   async function desenhar(anima) {
     const minha = ++corrida, passo = passos[i];
+    antecipa = null;
     if (!anima) som.parar(); // voltando, nada toca sozinho
     if (passo.tipo === "fim") {
       som.parar();
@@ -181,14 +183,24 @@ const telao = (() => {
       const figura = src
         ? `<img class="montagem" src="${esc(src)}" alt="">`
         : `<div class="bonecos">${g.map((x) => `<img src="../sprites/brinde/${esc(x.id)}.png" alt="">`).join("")}</div>`;
-      // Com montagem, só a imagem (como no roteiro). Sem ela, o boneco precisa do nome embaixo.
-      moldura(`<div class="revela">${figura}${src ? "" : `<p class="quem"><span class="n"></span></p>`}</div>`, `tela-revela${src ? " com-montagem" : ""}${anima ? " anima" : ""}`);
-      if (src) return;
-      const n = el.querySelector(".n"), txt = `🥇 ${nomes(g)}`;
-      if (!anima) return (n.textContent = txt);
-      if (await espera(src ? 1400 : 500, minha)) await digitar(n, txt, minha);
-      return;
+      // Voltando, já mostra a tela completa, com a imagem e o pódio.
+      if (!anima) return mostrarPodio(cat, false, minha, figura);
+      // Primeiro só a imagem, por SO_IMAGEM ms (um clique antecipa). Sem montagem, o boneco precisa do nome embaixo.
+      moldura(`<div class="revela">${figura}${src ? "" : `<p class="quem"><span class="n"></span></p>`}</div>`, `tela-revela${src ? " com-montagem" : ""} anima`);
+      if (!src) { const n = el.querySelector(".n"); espera(500, minha).then((ok) => ok && digitar(n, `🥇 ${nomes(g)}`, minha)); }
+      await new Promise((ok) => { antecipa = ok; setTimeout(ok, SO_IMAGEM); });
+      antecipa = null;
+      if (minha !== corrida) return;
+      return mostrarPodio(cat, true, minha, figura);
     }
+    return mostrarPodio(cat, anima, minha);
+  }
+
+  // O pódio: colocações, votos e causos, com os bonecos correndo para os degraus. Nas categorias do roteiro,
+  // a montagem fica à esquerda (figura) e o pódio à direita, na mesma tela.
+  async function mostrarPodio(cat, anima, minha, figura) {
+    const { r, p } = cat;
+    const topo = `<p class="vot">${esc(cat.v.icone)} ${esc(cat.b.titulo)} · ${cat.conta}</p>`;
 
     // O pódio: colocações, votos e causos. Embaixo, os bonecos correndo para os degraus.
     // Com outro áudio na tela 3 (o "É TETRA!" do Humorista), o roteiro pede nada de animação: o pódio já aparece montado.
@@ -200,11 +212,14 @@ const telao = (() => {
     // Todos os causos, primeiro os do 1º lugar, depois os do 2º e do 3º, e por fim os de quem ficou fora do pódio.
     const noPodio = cat.grupos.flat().map((x) => x.nome), lugar = (c) => (noPodio.includes(c.para) ? noPodio.indexOf(c.para) : 99);
     const causos = [...cat.causos].sort((a, b) => lugar(a) - lugar(b));
-    moldura(`${topo}<h1 class="cat pequeno">${esc(cat.titulo)}</h1><div class="lugares">${linhas}</div>
-      ${causos.length ? `<ul class="causos${causos.length > 4 ? " muitos" : ""}">${causos.map((c) => `<li><b>${esc(c.para)}:</b> ${esc(c.texto)}</li>`).join("")}</ul>` : ""}`, `tela-podio${anima && !quieto ? " anima" : ""}`);
+    const texto = `${topo}<h1 class="cat pequeno">${esc(cat.titulo)}</h1><div class="lugares">${linhas}</div>
+      ${causos.length ? `<ul class="causos${causos.length > 4 ? " muitos" : ""}">${causos.map((c) => `<li><b>${esc(c.para)}:</b> ${esc(c.texto)}</li>`).join("")}</ul>` : ""}`;
+    const anim = anima && !quieto ? " anima" : "";
+    if (figura) moldura(`<div class="junto-img${anima ? " entra" : ""}">${figura}</div><div class="junto-txt">${texto}</div>`, `tela-podio tela-junto${anim}`);
+    else moldura(texto, `tela-podio${anim}`);
     if (anima) {
       if (r && r.tela3) som.tocar(r.tela3, { dur: 0 });
-      else if (r) som.tocar(p.id, { dur: r.dur }); // já está tocando desde a tela 2: segue
+      else if (r) som.tocar(p.id, { dur: r.dur }); // já está tocando desde a revelação: segue
       else som.tocar(cat.festa, { dur: 25 });
     }
     const chave = `${cat.v.id}|${p.id}`;
@@ -224,6 +239,7 @@ const telao = (() => {
   // ---------- controle ----------
   function ir(d) {
     if (!passos.length) return;
+    if (d > 0 && antecipa) { const ok = antecipa; antecipa = null; return ok(); }
     const novo = Math.max(0, Math.min(passos.length - 1, i + d));
     if (novo === i) return;
     i = novo;

@@ -46,7 +46,11 @@ function podio(canvas) {
   function medir() {
     const r = devicePixelRatio || 1, w = Math.round(canvas.clientWidth * r), h = Math.round(canvas.clientHeight * r);
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
-    S = (h * 0.27) / ALTURA; W = w / S; H = h / S;
+    S = (h * 0.27) / ALTURA;
+    // Se o pódio (com empates, fica largo) não couber na largura do canvas, encolhe tudo até caber.
+    const largura = [1, 2, 3].reduce((t, pos) => t + larguraDe(pos), 0) + 60;
+    if (largura * S > w) S = w / largura;
+    W = w / S; H = h / S;
   }
   const chao = () => H - 8;
   const larguraDe = (pos) => Math.max(130, Math.min(MAX_POR_DEGRAU, bonecos.filter((b) => b.pos === pos).length) * 100 + 30);
