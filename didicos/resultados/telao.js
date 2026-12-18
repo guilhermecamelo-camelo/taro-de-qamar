@@ -11,6 +11,9 @@
 const telao = (() => {
   const LETRA = 38; // milissegundos por letra
   const MIDIA = "../cerimonia/";
+  // As trilhas que se revezam (cerimonia/audio/): a tensão da tela 1 e a música do pódio das categorias simples.
+  const TENSAO = ["tensao-teatro", "tensao-cinema", "tensao-circo"];
+  const PODIO = ["podio-teatro", "podio-cinema", "podio-circo"];
   let passos = [], i = 0, el = null, palco = null, tela = null, corrida = 0, rodape = null;
 
   // ---------- som ----------
@@ -99,19 +102,23 @@ const telao = (() => {
     // Sem roteiro primeiro (rolê, bar, acontecimento abrem a cerimônia); as do roteiro na ordem dele.
     const perguntas = b.perguntas.filter((p) => !p.nota && !p.livre).sort((x, y) => !!roteiro(x) - !!roteiro(y));
     const total = perguntas.length;
+    let nTensao = 0, nPodio = 0;
     perguntas.forEach((p, n) => {
       const { ordem, causos } = contar(v, p, cedulas);
       if (!ordem.length) return;
       const grupos = [1, 2, 3].map((pos) => ordem.filter((x) => x.pos === pos)).filter((g) => g.length);
       const r = roteiro(p);
       const cat = { v, b, p, r, titulo: r ? (r.titulo || p.texto).toUpperCase() : tituloDe(p, b), grupos, causos, conta: `${n + 1}/${total}` };
+      // A tensão da tela 1 e a música do pódio simples se revezam: teatro, cinema, circo, de novo teatro...
+      if (!(r && r.desdeTela1)) cat.tensao = TENSAO[nTensao++ % TENSAO.length];
+      if (!r) cat.festa = PODIO[nPodio++ % PODIO.length];
       passos.push({ tipo: "titulo", cat });
       if (cat.r) passos.push({ tipo: "revela", cat });
       passos.push({ tipo: "podio", cat });
       if (cat.r) montagem(p.id);
     });
     passos.push({ tipo: "fim" });
-    som.preparar(["suspense", "vitoria", "tetra", ...perguntas.filter(roteiro).map((p) => p.id)]);
+    som.preparar([...TENSAO, ...PODIO, "tetra", ...perguntas.filter(roteiro).map((p) => p.id)]);
   }
 
   // ---------- telas ----------
@@ -156,7 +163,7 @@ const telao = (() => {
       moldura(`${topo}<h1 class="cat"><span class="t"></span></h1>${r ? `<p class="frase"><span class="f"></span></p>` : ""}`, "tela-titulo");
       if (anima) {
         if (r && r.desdeTela1) som.tocar(p.id, { dur: r.dur });
-        else som.tocar("suspense", { loop: true });
+        else som.tocar(cat.tensao, { loop: true });
       }
       const t = el.querySelector(".t"), f = el.querySelector(".f"), frase = r ? `“${r.frase}”` : "";
       if (!anima) { t.textContent = cat.titulo; if (f) f.textContent = frase; return; }
@@ -198,7 +205,7 @@ const telao = (() => {
     if (anima) {
       if (r && r.tela3) som.tocar(r.tela3, { dur: 0 });
       else if (r) som.tocar(p.id, { dur: r.dur }); // já está tocando desde a tela 2: segue
-      else som.tocar("vitoria", { dur: 25 });
+      else som.tocar(cat.festa, { dur: 25 });
     }
     const chave = `${cat.v.id}|${p.id}`;
     palco.categoria("");

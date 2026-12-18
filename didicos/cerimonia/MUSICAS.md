@@ -5,8 +5,8 @@ cerimônia: sem montagem, a tela 2 mostra o boneco do vencedor; sem música, a t
 
 ```
 cerimonia/
-  audio/suspense.mp3      trilha de suspense da tela 1 (toca em loop)
-  audio/vitoria.mp3       pódio das categorias simples (rolê, bar, acontecimento, Mais provável, Vorcaro)
+  audio/tensao-*.mp3      as 3 trilhas de tensão da tela 1 (teatro, cinema, circo), em loop e em revezamento
+  audio/podio-*.mp3       as 3 trilhas do pódio das categorias simples (teatro, cinema, circo), em revezamento
   audio/tetra.mp3         tela 3 do Humorista
   audio/ID.mp3            a música de cada categoria do roteiro
   img/ID.jpg              a montagem de IA de cada categoria (.jpg, .png ou .webp)
@@ -16,7 +16,7 @@ Para testar sem os votos de verdade: `resultados/?demo=1` → 📺 Telão.
 
 ## Músicas no ElevenLabs (Music)
 
-As 18 faixas já foram geradas pela API (18/12) com os prompts abaixo e estão em `audio/`, com o volume igualado. Para refazer uma, apague o arquivo e gere de novo com o mesmo prompt.
+As faixas já foram geradas pela API (18/12) com os prompts abaixo e estão em `audio/`, com o volume igualado. Para refazer uma, apague o arquivo e gere de novo com o mesmo prompt.
 
 As músicas originais têm direitos autorais, e o ElevenLabs recusa nomes de artistas e de músicas no
 pedido. Por isso cada prompt descreve o estilo da trilha do roteiro, com letra própria em português.
@@ -30,8 +30,8 @@ Como gerar:
 
 | Arquivo | Categoria | Referência do Dani |
 |---|---|---|
-| `suspense.mp3` | todas, tela 1 | trilha padrão de suspense |
-| `vitoria.mp3` | categorias simples | (fanfarra genérica) |
+| `tensao-teatro.mp3`, `tensao-cinema.mp3`, `tensao-circo.mp3` | tela 1, uma por categoria em revezamento | trilha padrão de suspense |
+| `podio-teatro.mp3`, `podio-cinema.mp3`, `podio-circo.mp3` | pódio das categorias simples, em revezamento | (fanfarra) |
 | `alcoolatra.mp3` | Alcoólatra | Beber, Cair e Levantar |
 | `fofoqueiro.mp3` | Fofoqueiro | Pantera Cor-de-Rosa |
 | `gala.mp3` | Galã | Careless Whisper |
@@ -49,11 +49,15 @@ Como gerar:
 | `sabe-tudo.mp3` | Sabe tudo | Show do Milhão (toca desde a tela 1) |
 | `amado.mp3` | Mais amado | I Will Always Love You |
 
-### suspense.mp3
-> Tense award-show suspense underscore, instrumental. Low sustained strings, steady timpani roll building slowly, ticking clock, deep pulses. No melody resolution, no ending hit, so it can loop. 40 seconds.
+### Tensão e pódio (teatro, cinema, circo)
+As seis trilhas que se revezam no telão, para a cerimônia não repetir a mesma música. Tensão com 40 s (em loop), pódio com 30 s.
 
-### vitoria.mp3
-> Triumphant short award fanfare, instrumental. Bright brass, snare rolls and cymbal crash on the first beat, then a festive party groove with handclaps. Starts immediately with the fanfare, no intro. 25 seconds.
+- `tensao-teatro.mp3`: Theatrical suspense underscore for a stage award ceremony, instrumental. Tremolo strings, low cellos creeping, soft timpani rolls, a music-box celesta motif, the feeling of a velvet curtain about to rise. Building tension, no resolution, no ending hit, so it can loop.
+- `tensao-cinema.mp3`: Cinematic movie-trailer suspense, instrumental. Deep pulsing synth bass, ticking clock, rising string ostinato, distant brass braams, heartbeat drum, Hollywood thriller tension. No resolution, no final hit, so it can loop.
+- `tensao-circo.mp3`: Circus suspense before a death-defying act, instrumental. Long snare drum roll under the big top, low tuba and bassoon sneaking, eerie calliope organ, cymbal swells, the audience holding its breath. No resolution, no final hit, so it can loop.
+- `podio-teatro.mp3`: Grand theatrical finale for a stage show, instrumental. Full orchestra curtain-call fanfare, triumphant brass, crashing cymbals, then a joyful waltz with thunderous applause and bravos. Starts immediately on the fanfare, no intro.
+- `podio-cinema.mp3`: Triumphant Hollywood award-winner orchestral theme, instrumental. Soaring strings and heroic French horns, big timpani, epic movie-ending victory feeling, like walking up to receive the golden statue. Starts immediately on the main theme, no intro.
+- `podio-circo.mp3`: Triumphant circus march after the grand act, instrumental. Fast galop with brass band, trumpets, tuba, snare and cymbals, calliope flourishes, crowd cheering under the big top. Starts immediately on the march, no intro.
 
 ### alcoolatra.mp3
 > Upbeat Brazilian sertanejo universitário party song, male duo vocals, accordion, acoustic guitar, crowd singing along at a bar. Start immediately on the chorus, no intro. Lyrics in Brazilian Portuguese:
