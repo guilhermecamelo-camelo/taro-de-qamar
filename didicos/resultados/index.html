@@ -94,6 +94,8 @@
   #telao .l small { font-size: .55em; color: #ffb4a8; text-transform: uppercase; letter-spacing: .06em; }
   #telao .causos { list-style: none; padding: 0; margin: .9em 0 0; max-width: 40em; font-size: .72em; }
   #telao .causos li { font-style: italic; margin-top: .35em; opacity: .9; }
+  #telao .causos.muitos { columns: 2; column-gap: 2em; font-size: .6em; max-height: 34vh; overflow: hidden; text-align: left; max-width: 60em; }
+  #telao .causos.muitos li { break-inside: avoid; }
   #telao .causos b { font-style: normal; color: var(--destaque); }
   #telao.anima .l, #telao.anima .causos li { animation: surge .5s both; }
   #telao.anima .l.p2 { animation-delay: .7s; } #telao.anima .l.p1 { animation-delay: 1.4s; }

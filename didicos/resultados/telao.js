@@ -103,7 +103,8 @@ const telao = (() => {
       const { ordem, causos } = contar(v, p, cedulas);
       if (!ordem.length) return;
       const grupos = [1, 2, 3].map((pos) => ordem.filter((x) => x.pos === pos)).filter((g) => g.length);
-      const cat = { v, b, p, r: roteiro(p), titulo: tituloDe(p, b), grupos, causos, conta: `${n + 1}/${total}` };
+      const r = roteiro(p);
+      const cat = { v, b, p, r, titulo: r ? (r.titulo || p.texto).toUpperCase() : tituloDe(p, b), grupos, causos, conta: `${n + 1}/${total}` };
       passos.push({ tipo: "titulo", cat });
       if (cat.r) passos.push({ tipo: "revela", cat });
       passos.push({ tipo: "podio", cat });
@@ -173,7 +174,9 @@ const telao = (() => {
       const figura = src
         ? `<img class="montagem" src="${esc(src)}" alt="">`
         : `<div class="bonecos">${g.map((x) => `<img src="../sprites/brinde/${esc(x.id)}.png" alt="">`).join("")}</div>`;
-      moldura(`<div class="revela">${figura}<p class="quem"><span class="n"></span></p></div>`, `tela-revela${src ? " com-montagem" : ""}${anima ? " anima" : ""}`);
+      // Com montagem, só a imagem (como no roteiro). Sem ela, o boneco precisa do nome embaixo.
+      moldura(`<div class="revela">${figura}${src ? "" : `<p class="quem"><span class="n"></span></p>`}</div>`, `tela-revela${src ? " com-montagem" : ""}${anima ? " anima" : ""}`);
+      if (src) return;
       const n = el.querySelector(".n"), txt = `🥇 ${nomes(g)}`;
       if (!anima) return (n.textContent = txt);
       if (await espera(src ? 1400 : 500, minha)) await digitar(n, txt, minha);
@@ -181,15 +184,17 @@ const telao = (() => {
     }
 
     // O pódio: colocações, votos e causos. Embaixo, os bonecos correndo para os degraus.
+    // Com outro áudio na tela 3 (o "É TETRA!" do Humorista), o roteiro pede nada de animação: o pódio já aparece montado.
+    const quieto = !!(r && r.tela3);
     const linhas = cat.grupos.map((g) => {
       const pos = g[0].pos;
       return `<div class="l p${pos}"><span>${MEDALHAS[pos - 1]} ${esc(nomes(g))}${g.length > 1 ? ` <small>(empate)</small>` : ""}</span><span class="pts">${g[0].pontos} ${unidade(cat.v, g[0].pontos)}</span></div>`;
     }).join("");
-    // Os causos de quem está no pódio, primeiro os do 1º lugar. Até quatro, para caber no telão.
-    const noPodio = cat.grupos.flat().map((x) => x.nome);
-    const causos = cat.causos.filter((c) => noPodio.includes(c.para)).sort((a, b) => noPodio.indexOf(a.para) - noPodio.indexOf(b.para)).slice(0, 4);
+    // Todos os causos, primeiro os do 1º lugar, depois os do 2º e do 3º, e por fim os de quem ficou fora do pódio.
+    const noPodio = cat.grupos.flat().map((x) => x.nome), lugar = (c) => (noPodio.includes(c.para) ? noPodio.indexOf(c.para) : 99);
+    const causos = [...cat.causos].sort((a, b) => lugar(a) - lugar(b));
     moldura(`${topo}<h1 class="cat pequeno">${esc(cat.titulo)}</h1><div class="lugares">${linhas}</div>
-      ${causos.length ? `<ul class="causos">${causos.map((c) => `<li><b>${esc(c.para)}:</b> ${esc(c.texto)}</li>`).join("")}</ul>` : ""}`, `tela-podio${anima ? " anima" : ""}`);
+      ${causos.length ? `<ul class="causos${causos.length > 4 ? " muitos" : ""}">${causos.map((c) => `<li><b>${esc(c.para)}:</b> ${esc(c.texto)}</li>`).join("")}</ul>` : ""}`, `tela-podio${anima && !quieto ? " anima" : ""}`);
     if (anima) {
       if (r && r.tela3) som.tocar(r.tela3, { dur: 0 });
       else if (r) som.tocar(p.id, { dur: r.dur }); // já está tocando desde a tela 2: segue
@@ -201,7 +206,7 @@ const telao = (() => {
     cat.grupos.forEach((g) => palco.preparar(g));
     // Sem animação, todos já em cima. Com, entram do 3º para o 1º, e a festa começa quando todos sobem.
     const ordem = [...cat.grupos].reverse();
-    if (!anima) { ordem.forEach((g) => palco.lugar(g[0].pos, g, false)); palco.festa(false); return; }
+    if (!anima || quieto) { ordem.forEach((g) => palco.lugar(g[0].pos, g, false)); palco.festa(false); return; }
     for (const [k, g] of ordem.entries()) {
       if (k && !(await espera(650, minha))) return;
       palco.lugar(g[0].pos, g, true);

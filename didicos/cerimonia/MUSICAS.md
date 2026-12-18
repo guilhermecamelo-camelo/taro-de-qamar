@@ -16,6 +16,8 @@ Para testar sem os votos de verdade: `resultados/?demo=1` → 📺 Telão.
 
 ## Músicas no ElevenLabs (Music)
 
+As 18 faixas já foram geradas pela API (18/12) com os prompts abaixo e estão em `audio/`, com o volume igualado. Para refazer uma, apague o arquivo e gere de novo com o mesmo prompt.
+
 As músicas originais têm direitos autorais, e o ElevenLabs recusa nomes de artistas e de músicas no
 pedido. Por isso cada prompt descreve o estilo da trilha do roteiro, com letra própria em português.
 

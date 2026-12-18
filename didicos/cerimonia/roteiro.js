@@ -7,6 +7,7 @@
 // Exceções: desdeTela1 (a música da categoria já toca na tela 1, sem suspense) e tela3 (outro áudio na tela 3).
 // Categoria dos Clássicos sem roteiro (rolê, bar, acontecimento) é simples: título com suspense, depois o pódio
 // com audio/vitoria.mp3. Elas abrem a cerimônia; as do roteiro vêm depois, na ordem do roteiro.
+// titulo: quando o nome no roteiro é outro que o da votação. No telão, os títulos do roteiro saem em caixa alta, como no PDF.
 // "cena" e "trilha" são só referência para quem gera as montagens e as músicas (ver MUSICAS.md).
 const ROTEIRO = {
   alcoolatra: {
@@ -40,6 +41,7 @@ const ROTEIRO = {
     trilha: "I'm Too Sexy",
   },
   "la-ele": {
+    titulo: "Prêmio lá ele do grupo",
     frase: "A quinta série nunca acabou.", dur: 25,
     cena: "O meme de Leonardo DiCaprio apontando para a televisão em Era Uma Vez em... Hollywood, com o vencedor no lugar do ator.",
     trilha: "Lá Ele",
