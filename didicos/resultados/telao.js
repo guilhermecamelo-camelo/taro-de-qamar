@@ -126,7 +126,7 @@ const telao = (() => {
       if (completo(p)) montagem(p.id);
     });
     passos.push({ tipo: "fim" });
-    som.preparar([...TENSAO, ...PODIO, "tetra", ...perguntas.filter(roteiro).map((p) => p.id)]);
+    som.preparar([...TENSAO, ...PODIO, "tetra", "natal", ...perguntas.filter(roteiro).map((p) => p.id)]);
   }
 
   // ---------- telas ----------
@@ -158,7 +158,8 @@ const telao = (() => {
     antecipa = null;
     if (!anima) som.parar(); // voltando, nada toca sozinho
     if (passo.tipo === "fim") {
-      som.parar();
+      // A música de encerramento: "Então é Natal", de Dani e Camelo (audio/natal.mp3), inteira e sem repetir.
+      if (anima) som.tocar("natal"); else som.parar();
       palco.categoria(null);
       moldura(`<div class="fim"><img src="../sprites/mascote-bebe.png" alt=""><p class="t"></p></div>`, "fim");
       const t = el.querySelector(".t"), txt = "Feliz Natal, Didicos! 🎄🍻";

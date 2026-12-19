@@ -8,6 +8,7 @@ cerimonia/
   audio/tensao-*.mp3      as 3 trilhas de tensão da tela 1 (teatro, cinema, circo), em loop e em revezamento
   audio/podio-*.mp3       as 3 trilhas do pódio das categorias simples (teatro, cinema, circo), em revezamento
   audio/tetra.mp3         tela 3 do Humorista
+  audio/natal.mp3         "Então é Natal", de Dani e Camelo, na tela final (Feliz Natal, Didicos!)
   audio/ID.mp3            a música de cada categoria do roteiro
   img/ID.jpg              a montagem de IA de cada categoria (.jpg, .png ou .webp)
 ```
