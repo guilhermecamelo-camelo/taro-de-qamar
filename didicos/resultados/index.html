@@ -119,6 +119,16 @@
   #telao .dica { font-size: .5em; opacity: .45; }
   #telao.tela-menu .dica { position: absolute; left: 2vw; bottom: 2vh; margin: 0; }
   #telao .pausa { font-size: .5em; padding: .4em .8em; background: rgba(0,0,0,.35); color: var(--tinta); border-color: var(--borda); font-weight: 400; }
+  /* Revelação com pódio: a montagem à esquerda, o pódio à direita (os bonecos correm só na metade direita). */
+  #telao.tela-junto { flex-direction: row; align-items: stretch; text-align: left; padding: 8vh 3vw 3vh; gap: 3vw; }
+  #telao .junto-img { flex: 0 0 44vw; display: flex; align-items: center; justify-content: center; }
+  #telao .junto-img .montagem { max-width: 100%; max-height: 86vh; }
+  #telao .junto-img .bonecos img { height: 44vh; }
+  #telao .junto-img.entra { animation: encolhe .9s cubic-bezier(.3,.8,.3,1) both; }
+  #telao .junto-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; text-align: center; padding-bottom: 36vh; }
+  #telao.tela-junto canvas { left: auto; right: 0; width: 52vw; }
+  #telao.tela-junto .causos.muitos { columns: 1; max-height: 22vh; }
+  @keyframes encolhe { from { transform: translateX(28vw) scale(1.5); } to { transform: none; } }
   @keyframes surge { from { transform: translateY(30%); opacity: 0; } to { transform: none; opacity: 1; } }
   @keyframes revela { from { transform: scale(.4) rotate(-4deg); opacity: 0; filter: brightness(3); } to { transform: none; opacity: 1; filter: none; } }
 </style>
