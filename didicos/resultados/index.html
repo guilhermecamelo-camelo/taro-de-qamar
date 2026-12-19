@@ -114,6 +114,13 @@
   #telao.tela-menu h1 { font: 700 2.4em Georgia, serif; color: var(--destaque); margin: 0 0 .3em; }
   #telao .menu { display: flex; flex-direction: column; gap: .6em; min-width: min(22em, 90vw); }
   #telao .menu button { font: 700 1em Georgia, serif; padding: .7em 1em; border-radius: 14px; }
+  #telao .menu button.principal { font-size: 1.15em; background: var(--destaque); color: #0a1f14; }
+  #telao.tela-ato .vot { font-size: .9em; letter-spacing: .3em; text-transform: uppercase; color: var(--destaque); }
+  #telao.tela-pagina { padding: 0; cursor: default; background: #0B0907; }
+  #telao .pagina { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; z-index: 1; }
+  #telao.tela-pagina .rodape .dica, #telao.tela-pagina .conta { display: none; }
+  #telao .seguir { position: absolute; right: 1.5vw; bottom: 2vh; z-index: 3; font-size: .55em; opacity: .55; }
+  #telao .seguir:hover { opacity: 1; }
   #telao .conta { position: absolute; right: 2vw; top: 2vh; font-size: .5em; opacity: .45; z-index: 2; }
   #telao .rodape { position: absolute; right: 7vw; top: 1.4vh; display: flex; gap: 1em; align-items: center; z-index: 2; }
   #telao .dica { font-size: .5em; opacity: .45; }
