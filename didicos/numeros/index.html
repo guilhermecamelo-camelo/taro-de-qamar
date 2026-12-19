@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400..700&family=Rubik:wght@400;600&display=swap">
 <style>
 /* Apresentação: cada <section> é um slide de 1920x1080, encolhido para caber na tela. */
-html,body{margin:0;height:100%;background:#0B0907;overflow:hidden}
+html,body{margin:0;height:100%;background:#0B0907;overflow:hidden;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 #palco{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0}
 #palco>section{position:absolute;inset:0;box-sizing:border-box;width:1920px;height:1080px;overflow:hidden;display:none}
 #palco>section.atual{display:block}
@@ -229,7 +229,11 @@ function contar(n,atraso,minha){
 function ir(p){if(parent!==window&&((p>0&&i===slides.length-1)||(p<0&&i===0)))return parent.postMessage(p>0?"didicos-proximo":"didicos-anterior",location.origin);i=Math.min(slides.length-1,Math.max(0,i+p));mostrar();}
 function caber(){const e=Math.min(innerWidth/1920,innerHeight/1080);palco.style.transform="scale("+e+") translate(-50%,-50%)";}
 addEventListener("keydown",e=>{if(["ArrowRight","PageDown"," "].includes(e.key))ir(1);if(["ArrowLeft","PageUp"].includes(e.key))ir(-1);});
-addEventListener("click",e=>ir(e.clientX<innerWidth/3?-1:1));
+// Toque e arraste (celular) ou clique: arrastar para a esquerda avança; um toque no terço esquerdo volta, no resto avança.
+// Usa pointerup em vez de click porque o Safari do iPhone não entrega o click de áreas que não parecem clicáveis.
+let x0=null;
+addEventListener("pointerdown",e=>{x0=e.isPrimary?e.clientX:null;});
+addEventListener("pointerup",e=>{if(x0===null||!e.isPrimary)return;const dx=e.clientX-x0;x0=null;if(Math.abs(dx)>50)return ir(dx<0?1:-1);ir(e.clientX<innerWidth/3?-1:1);});
 addEventListener("resize",caber);caber();mostrar();
 </script>
 </body>
