@@ -1,5 +1,5 @@
 // O telão: a cerimônia na festa, adaptada do telão do OSPARS. Abre por cima da página de resultados, em tela cheia.
-// Primeiro escolhe-se o bloco (Clássicos do Ano, Quem é mais provável de…, Vorcaro Awards). Depois, cada toque
+// Primeiro escolhe-se a cerimônia completa (os 7 atos de cerimonia/SEQUENCIA.md) ou um bloco avulso. Depois, cada toque
 // (clique, espaço ou →) dá um passo; ← volta um passo sem animação; Esc fecha.
 // Música: P pausa e retoma (para o discurso), M corta. Avançar para outra categoria corta sozinho.
 //
@@ -93,40 +93,74 @@ const telao = (() => {
   }
 
   // ---------- roteiro ----------
-  function blocos() {
-    const lista = [];
-    for (const v of COM_CATEGORIAS) for (const b of v.blocos) if (b.perguntas.some((p) => !p.nota && !p.livre)) lista.push({ v, b });
-    // Os Clássicos primeiro: são a cerimônia principal.
-    return lista.sort((x, y) => (y.v.id === "classicas") - (x.v.id === "classicas"));
+  // A cerimônia completa (cerimonia/SEQUENCIA.md): sete atos, do leve para o pesado. Cada ato abre com uma
+  // cartela. Os atos 1 e 5 são páginas do site (Em números e o gráfico do Analytics), abertas dentro do telão.
+  // A música de encerramento só toca no fim da cerimônia completa; um bloco avulso termina numa tela de fim de bloco.
+  const roteiro = (p) => (typeof ROTEIRO !== "undefined" && ROTEIRO[p.id]) || null;
+  const completo = (p) => !!roteiro(p) && !roteiro(p).rapido;
+  const demoUrl = () => (typeof ensaio !== "undefined" && ensaio ? "?demo=1" : "");
+  function grupo(id) {
+    for (const v of COM_CATEGORIAS) for (const b of v.blocos) {
+      const qs = b.perguntas.filter((p) => !p.nota && !p.livre);
+      if (id === "esquenta" && v.id === "classicas") return { v, b, rotulo: "🍻 Esquenta", perguntas: qs.filter((p) => !completo(p)) };
+      if (id === "classicos" && v.id === "classicas") return { v, b, rotulo: "🏆 Clássicos do Ano", perguntas: qs.filter(completo) };
+      if (b.id === id) return { v, b, rotulo: `${b.tema === "vorcaro" ? "💸" : "🐊"} ${b.titulo}`, perguntas: qs };
+    }
+    return null;
   }
-  function montar({ v, b }) {
-    passos = [];
-    const cedulas = dados[v.id] || [];
-    const roteiro = (p) => (typeof ROTEIRO !== "undefined" && ROTEIRO[p.id]) || null;
-    const completo = (p) => !!roteiro(p) && !roteiro(p).rapido;
-    // As rápidas primeiro (rolê, bar, acontecimento abrem a cerimônia); as do roteiro principal na ordem dele.
-    const perguntas = b.perguntas.filter((p) => !p.nota && !p.livre).sort((x, y) => completo(x) - completo(y));
-    const total = perguntas.length;
-    let nTensao = 0, nPodio = 0;
-    perguntas.forEach((p, n) => {
+  const GRUPOS = [
+    { id: "esquenta", menu: "🍻 Esquenta: Rolê, Bar e Acontecimento" },
+    { id: "provavel", menu: "🐊 Quem é mais provável de…" },
+    { id: "vorcaro", menu: "💸 Vorcaro Awards" },
+    { id: "classicos", menu: "🏆 Clássicos do Ano (as 15)" },
+  ];
+  const ATOS = [
+    { titulo: "Didicos em números", frase: "Nove anos de conversa viraram uma base de dados.", pagina: () => "../numeros/", foco: true },
+    { titulo: "Esquenta", frase: "Rolê, bar e acontecimento do ano.", grupo: "esquenta" },
+    { titulo: "Quem é mais provável de…", frase: "Sete perguntas. Ninguém sai ileso.", grupo: "provavel" },
+    { titulo: "Vorcaro Awards", frase: "Bon vivant & crimes financeiros.", grupo: "vorcaro" },
+    { titulo: "Didicos Analytics", frase: "Presença × resenha: quem é quem no grupo.", pagina: () => "../analytics/" + demoUrl() },
+    { titulo: "Clássicos do Ano", frase: "Os 15 troféus de sempre, do deboche ao carinho.", grupo: "classicos" },
+  ];
+  let nTensao = 0, nPodio = 0, audios = [];
+  // As categorias de um grupo: título e, depois, a revelação (roteiro principal) ou o pódio.
+  function categorias(id) {
+    const g = grupo(id);
+    if (!g) return [];
+    const { v, b, rotulo } = g, cedulas = dados[v.id] || [], saida = [];
+    const total = g.perguntas.length;
+    g.perguntas.forEach((p, n) => {
       const { ordem, causos } = contar(v, p, cedulas);
       if (!ordem.length) return;
-      const grupos = [1, 2, 3].map((pos) => ordem.filter((x) => x.pos === pos)).filter((g) => g.length);
+      const grupos = [1, 2, 3].map((pos) => ordem.filter((x) => x.pos === pos)).filter((gr) => gr.length);
       const r = roteiro(p);
       // Nos Clássicos, os títulos saem em caixa alta, como no PDF. Nos outros blocos, a pergunta é o próprio título.
       const caixaAlta = r && (!r.rapido || v.id === "classicas");
-      const cat = { v, b, p, r, titulo: caixaAlta ? (r.titulo || p.texto).toUpperCase() : tituloDe(p, b), grupos, causos, conta: `${n + 1}/${total}` };
-      // A tensão da tela 1 e a música do pódio simples se revezam: teatro, cinema, circo, de novo teatro...
+      const cat = { v, b, p, r, rotulo, titulo: caixaAlta ? (r.titulo || p.texto).toUpperCase() : tituloDe(p, b), grupos, causos, conta: `${n + 1}/${total}` };
+      // A tensão da tela 1 e a trilha de pódio de reserva se revezam: teatro, cinema, circo, de novo teatro...
       if (!(r && r.desdeTela1)) cat.tensao = TENSAO[nTensao++ % TENSAO.length];
-      // A música do pódio: a da categoria nas rápidas (com uma trilha de pódio de reserva, se faltar o arquivo).
       if (!r || r.rapido) cat.festa = PODIO[nPodio++ % PODIO.length];
-      passos.push({ tipo: "titulo", cat });
+      saida.push({ tipo: "titulo", cat });
       // No roteiro principal, a revelação já traz o pódio (depois de uns segundos só com a montagem).
-      passos.push({ tipo: completo(p) ? "revela" : "podio", cat });
+      saida.push({ tipo: completo(p) ? "revela" : "podio", cat });
       if (completo(p)) montagem(p.id);
+      if (r) audios.push(p.id);
     });
-    passos.push({ tipo: "fim" });
-    som.preparar([...TENSAO, ...PODIO, "tetra", "natal", ...perguntas.filter(roteiro).map((p) => p.id)]);
+    return saida;
+  }
+  function montar(qual) {
+    nTensao = 0; nPodio = 0; audios = [];
+    if (qual === "cerimonia") {
+      passos = [];
+      ATOS.forEach((a, k) => {
+        passos.push({ tipo: "ato", n: k + 1, ato: a });
+        if (a.pagina) passos.push({ tipo: "pagina", n: k + 1, ato: a });
+        else passos.push(...categorias(a.grupo));
+      });
+      passos.push({ tipo: "fim" });
+    } else if (qual === "fim") passos = [{ tipo: "fim" }];
+    else passos = [...categorias(qual), { tipo: "fimBloco" }];
+    som.preparar([...TENSAO, ...PODIO, "tetra", "natal", ...audios]);
   }
 
   // ---------- telas ----------
@@ -165,8 +199,34 @@ const telao = (() => {
       const t = el.querySelector(".t"), txt = "Feliz Natal, Didicos! 🎄🍻";
       return anima ? digitar(t, txt, minha) : (t.textContent = txt);
     }
+    if (passo.tipo === "fimBloco") {
+      som.parar();
+      palco.categoria(null);
+      moldura(`<div class="fim"><p class="t">Fim do bloco</p><p class="vot">Esc fecha o telão</p></div>`, "fim");
+      return;
+    }
+    if (passo.tipo === "ato") {
+      som.parar(); // a cartela corta o que estava tocando
+      palco.categoria(null);
+      moldura(`<p class="vot">Ato ${passo.n} de ${ATOS.length + 1}</p><h1 class="cat"><span class="t"></span></h1><p class="frase"><span class="f"></span></p>`, "tela-titulo tela-ato");
+      const t = el.querySelector(".t"), f = el.querySelector(".f");
+      if (!anima) { t.textContent = passo.ato.titulo; f.textContent = passo.ato.frase; return; }
+      if (!(await digitar(t, passo.ato.titulo, minha))) return;
+      if (await espera(400, minha)) await digitar(f, passo.ato.frase, minha);
+      return;
+    }
+    if (passo.tipo === "pagina") {
+      // Em números e o Analytics, dentro do telão. Nos slides, as setas valem lá dentro; passar do último slide
+      // segue a cerimônia. O botão "seguir" vale nos dois.
+      som.parar();
+      palco.categoria(null);
+      moldura(`<iframe class="pagina" src="${esc(passo.ato.pagina())}" title="${esc(passo.ato.titulo)}"></iframe><button class="seguir">seguir para o ato ${passo.n + 1} ▶</button>`, "tela-pagina");
+      const fr = el.querySelector("iframe");
+      if (passo.ato.foco) fr.addEventListener("load", () => { if (minha === corrida) { fr.focus(); fr.contentWindow?.focus(); } });
+      return;
+    }
     const { cat } = passo, { r, p } = cat;
-    const topo = `<p class="vot">${esc(cat.v.icone)} ${esc(cat.b.titulo)} · ${cat.conta}</p>`;
+    const topo = `<p class="vot">${esc(cat.rotulo)} · ${cat.conta}</p>`;
 
     if (passo.tipo === "titulo") {
       palco.categoria(null);
@@ -208,7 +268,7 @@ const telao = (() => {
   // a montagem fica à esquerda (figura) e o pódio à direita, na mesma tela.
   async function mostrarPodio(cat, anima, minha, figura) {
     const { r, p } = cat;
-    const topo = `<p class="vot">${esc(cat.v.icone)} ${esc(cat.b.titulo)} · ${cat.conta}</p>`;
+    const topo = `<p class="vot">${esc(cat.rotulo)} · ${cat.conta}</p>`;
 
     // O pódio: colocações, votos e causos. Embaixo, os bonecos correndo para os degraus.
     // Com outro áudio na tela 3 (o "É TETRA!" do Humorista), o roteiro pede nada de animação: o pódio já aparece montado.
@@ -262,12 +322,19 @@ const telao = (() => {
     if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); ir(-1); }
     if (e.key === "ArrowRight" || e.key === " " || e.key === "Enter" || e.key === "PageDown") { e.preventDefault(); ir(1); }
   }
+  // Os slides de Em números avisam quando passam do último (ou voltam do primeiro).
+  function recado(e) {
+    if (e.origin !== location.origin || !passos.length || passos[i].tipo !== "pagina") return;
+    if (e.data === "didicos-proximo") { ir(1); window.focus(); }
+    if (e.data === "didicos-anterior") ir(-1);
+  }
   function fechar() {
     corrida++;
     som.parar();
     palco?.parar(); palco = null;
     el?.remove(); el = null; passos = [];
     document.removeEventListener("keydown", tecla);
+    window.removeEventListener("message", recado);
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   }
   // A primeira tela: escolher o bloco. O clique que escolhe também libera o som no navegador.
@@ -275,15 +342,15 @@ const telao = (() => {
     passos = []; corrida++;
     som.parar();
     palco.categoria(null);
-    const lista = blocos();
+    const op = [["cerimonia", "🎬 Cerimônia completa (7 atos)"], ...GRUPOS.map((g) => [g.id, g.menu]), ["fim", "🎄 Só o encerramento"]];
     el.className = "tela-menu";
-    el.innerHTML = `<h1>🐊 Didicos Awards 2026</h1><p class="vot">Qual bloco vai para o telão?</p>
-      <div class="menu">${lista.map(({ v, b }, k) => `<button data-bloco="${k}">${esc(v.id === "classicas" ? "🏆 Clássicos do Ano" : (b.tema === "vorcaro" ? "💸 " : "🐊 ") + b.titulo)}</button>`).join("")}</div>
-      <p class="dica">Esc: sai</p>`;
+    el.innerHTML = `<h1>🐊 Didicos Awards 2026</h1><p class="vot">O que vai para o telão?</p>
+      <div class="menu">${op.map(([id, nome], k) => `<button data-bloco="${id}"${k ? "" : ` class="principal"`}>${esc(nome)}</button>`).join("")}</div>
+      <p class="dica">A cerimônia completa segue cerimonia/SEQUENCIA.md. Os blocos avulsos servem para repetir ou pular um ato. Esc: sai</p>`;
     el.append(tela);
     el.querySelectorAll("[data-bloco]").forEach((bt) => bt.addEventListener("click", (e) => {
       e.stopPropagation();
-      montar(lista[+bt.dataset.bloco]);
+      montar(bt.dataset.bloco);
       i = 0;
       desenhar(true);
     }));
@@ -296,10 +363,12 @@ const telao = (() => {
     palco = podio(tela);
     el.addEventListener("click", (e) => {
       if (e.target.closest(".pausa")) { e.stopPropagation(); return som.pausar(); }
+      if (e.target.closest(".seguir")) { e.stopPropagation(); return ir(1); }
       if (passos.length) ir(1);
     });
     document.body.append(el);
     document.addEventListener("keydown", tecla);
+    window.addEventListener("message", recado);
     document.documentElement.requestFullscreen?.().catch(() => {});
     menu();
   }

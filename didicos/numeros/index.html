@@ -225,7 +225,8 @@ function contar(n,atraso,minha){
     })(t0);
   },atraso);
 }
-function ir(p){i=Math.min(slides.length-1,Math.max(0,i+p));mostrar();}
+// Dentro do telão (num iframe), passar do último slide ou voltar do primeiro avisa o telão.
+function ir(p){if(parent!==window&&((p>0&&i===slides.length-1)||(p<0&&i===0)))return parent.postMessage(p>0?"didicos-proximo":"didicos-anterior",location.origin);i=Math.min(slides.length-1,Math.max(0,i+p));mostrar();}
 function caber(){const e=Math.min(innerWidth/1920,innerHeight/1080);palco.style.transform="scale("+e+") translate(-50%,-50%)";}
 addEventListener("keydown",e=>{if(["ArrowRight","PageDown"," "].includes(e.key))ir(1);if(["ArrowLeft","PageUp"].includes(e.key))ir(-1);});
 addEventListener("click",e=>ir(e.clientX<innerWidth/3?-1:1));

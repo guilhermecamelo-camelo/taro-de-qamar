@@ -45,10 +45,11 @@ Como foi estimado o tempo de cada categoria: título e leitura (20 a 30 s), mais
 - **Mais provável e Vorcaro sem causos lidos em voz alta:** só o pódio e a música, cerca de −5 min nos dois.
 - **Intervalo** entre o ato 4 e o ato 5, para pegar bebida, se a noite pedir.
 
-## O que muda no telão para seguir esta sequência
+## Como rodar no telão
 
-- Um modo "Cerimônia completa" que encadeia os atos 2, 3, 4 e 6 na ordem, com uma tela de abertura em cada ato ("Ato 3 · Quem é mais provável de…").
-- Rolê, Bar e Acontecimento num bloco próprio, separado das 15.
-- A música de encerramento só no fim do último ato. No fim dos outros, a tela de abertura do ato seguinte.
-- Telas de aviso para os atos 1 e 5 ("Agora: Didicos em números", "Agora: Didicos Analytics") e um link direto para essas páginas.
-- Os blocos soltos continuam no menu, para repetir ou pular um ato.
+Na página de resultados, **📺 Telão** → **🎬 Cerimônia completa (7 atos)**. São 71 passos, e cada clique, espaço ou → avança um.
+
+- **Cartela de cada ato:** "Ato 3 de 7", com o nome e uma frase. Ela corta o som que estava tocando.
+- **Atos 1 e 5 (Em números e Analytics):** abrem dentro do telão, sem sair da tela cheia. Nos slides de Em números, as setas valem lá dentro, e passar do último slide segue para o ato 2. No Analytics, a senha já vem da página de resultados; para seguir, use → ou o botão "seguir para o ato 6", no canto.
+- **Ato 7:** a tela "Feliz Natal, Didicos!" com a música de Dani e Camelo, que toca uma vez só, no fim.
+- **Blocos avulsos no menu**, para repetir ou pular um ato: Esquenta, Quem é mais provável de…, Vorcaro Awards, Clássicos do Ano (as 15) e Só o encerramento. Eles terminam numa tela "Fim do bloco", sem a música.
