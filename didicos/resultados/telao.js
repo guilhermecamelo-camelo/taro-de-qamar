@@ -3,8 +3,9 @@
 // (clique, espaço ou →) dá um passo; ← volta um passo sem animação; Esc fecha.
 // Música: P pausa e retoma (para o discurso), M corta. Avançar para outra categoria corta sozinho.
 //
-// Nos Clássicos, quem tem roteiro (../cerimonia/roteiro.js) passa por três telas: título e frase, a montagem de IA
-// com a música e o pódio. As outras categorias são simples: título com suspense e depois o pódio.
+// Os roteiros do Dani estão em ../cerimonia/roteiro.js. Os 15 Clássicos principais têm duas telas: título e frase,
+// depois a montagem de IA com a música, à qual o pódio se junta. Os blocos rápidos (rapido: true) também têm duas:
+// título com suspense e o pódio, que entra com a música da categoria. Sem roteiro, o pódio usa uma trilha de pódio.
 // Os arquivos de imagem e som ficam em ../cerimonia/ (ver cerimonia/MUSICAS.md). O que faltar não trava nada:
 // sem montagem, a tela 2 mostra o boneco do vencedor; sem música, segue em silêncio.
 // Usa o que a página de resultados já tem: dados, contar, tituloDe, esc, unidade, MEDALHAS, COM_CATEGORIAS.
@@ -44,17 +45,19 @@ const telao = (() => {
         if (a.volume <= 0) { clearInterval(esvai); a.pause(); a.volume = 1; mostrar(); }
       }, 100);
     }
+    // Devolve false quando o arquivo não existe, para quem chamou tocar outra coisa.
     function tocar(n, { loop = false, dur = 0 } = {}) {
-      if (n === nome) return;
+      if (n === nome) return true;
       parar();
       const a = arquivo(n);
-      if (a.falhou) return;
+      if (a.falhou) return false;
       nome = n; atual = a;
       a.loop = loop; a.volume = 1; a.currentTime = 0;
       a.play().catch(() => {});
       a.onended = mostrar;
       if (dur) corte = setTimeout(sumir, dur * 1000);
       mostrar();
+      return true;
     }
     function pausar() {
       if (!atual) return;
@@ -99,9 +102,10 @@ const telao = (() => {
   function montar({ v, b }) {
     passos = [];
     const cedulas = dados[v.id] || [];
-    const roteiro = (p) => (v.id === "classicas" && typeof ROTEIRO !== "undefined" ? ROTEIRO[p.id] : null);
-    // Sem roteiro primeiro (rolê, bar, acontecimento abrem a cerimônia); as do roteiro na ordem dele.
-    const perguntas = b.perguntas.filter((p) => !p.nota && !p.livre).sort((x, y) => !!roteiro(x) - !!roteiro(y));
+    const roteiro = (p) => (typeof ROTEIRO !== "undefined" && ROTEIRO[p.id]) || null;
+    const completo = (p) => !!roteiro(p) && !roteiro(p).rapido;
+    // As rápidas primeiro (rolê, bar, acontecimento abrem a cerimônia); as do roteiro principal na ordem dele.
+    const perguntas = b.perguntas.filter((p) => !p.nota && !p.livre).sort((x, y) => completo(x) - completo(y));
     const total = perguntas.length;
     let nTensao = 0, nPodio = 0;
     perguntas.forEach((p, n) => {
@@ -109,14 +113,17 @@ const telao = (() => {
       if (!ordem.length) return;
       const grupos = [1, 2, 3].map((pos) => ordem.filter((x) => x.pos === pos)).filter((g) => g.length);
       const r = roteiro(p);
-      const cat = { v, b, p, r, titulo: r ? (r.titulo || p.texto).toUpperCase() : tituloDe(p, b), grupos, causos, conta: `${n + 1}/${total}` };
+      // Nos Clássicos, os títulos saem em caixa alta, como no PDF. Nos outros blocos, a pergunta é o próprio título.
+      const caixaAlta = r && (!r.rapido || v.id === "classicas");
+      const cat = { v, b, p, r, titulo: caixaAlta ? (r.titulo || p.texto).toUpperCase() : tituloDe(p, b), grupos, causos, conta: `${n + 1}/${total}` };
       // A tensão da tela 1 e a música do pódio simples se revezam: teatro, cinema, circo, de novo teatro...
       if (!(r && r.desdeTela1)) cat.tensao = TENSAO[nTensao++ % TENSAO.length];
-      if (!r) cat.festa = PODIO[nPodio++ % PODIO.length];
+      // A música do pódio: a da categoria nas rápidas (com uma trilha de pódio de reserva, se faltar o arquivo).
+      if (!r || r.rapido) cat.festa = PODIO[nPodio++ % PODIO.length];
       passos.push({ tipo: "titulo", cat });
-      // Nas do roteiro, a revelação já traz o pódio (depois de uns segundos só com a montagem).
-      passos.push({ tipo: cat.r ? "revela" : "podio", cat });
-      if (cat.r) montagem(p.id);
+      // No roteiro principal, a revelação já traz o pódio (depois de uns segundos só com a montagem).
+      passos.push({ tipo: completo(p) ? "revela" : "podio", cat });
+      if (completo(p)) montagem(p.id);
     });
     passos.push({ tipo: "fim" });
     som.preparar([...TENSAO, ...PODIO, "tetra", ...perguntas.filter(roteiro).map((p) => p.id)]);
@@ -162,12 +169,12 @@ const telao = (() => {
 
     if (passo.tipo === "titulo") {
       palco.categoria(null);
-      moldura(`${topo}<h1 class="cat"><span class="t"></span></h1>${r ? `<p class="frase"><span class="f"></span></p>` : ""}`, "tela-titulo");
+      moldura(`${topo}<h1 class="cat"><span class="t"></span></h1>${r && r.frase ? `<p class="frase"><span class="f"></span></p>` : ""}`, "tela-titulo");
       if (anima) {
         if (r && r.desdeTela1) som.tocar(p.id, { dur: r.dur });
         else som.tocar(cat.tensao, { loop: true });
       }
-      const t = el.querySelector(".t"), f = el.querySelector(".f"), frase = r ? `“${r.frase}”` : "";
+      const t = el.querySelector(".t"), f = el.querySelector(".f"), frase = r && r.frase ? `“${r.frase}”` : "";
       if (!anima) { t.textContent = cat.titulo; if (f) f.textContent = frase; return; }
       if (!(await digitar(t, cat.titulo, minha))) return;
       if (f && (await espera(500, minha))) await digitar(f, frase, minha);
@@ -219,7 +226,8 @@ const telao = (() => {
     else moldura(texto, `tela-podio${anim}`);
     if (anima) {
       if (r && r.tela3) som.tocar(r.tela3, { dur: 0 });
-      else if (r) som.tocar(p.id, { dur: r.dur }); // já está tocando desde a revelação: segue
+      else if (r && !r.rapido) som.tocar(p.id, { dur: r.dur }); // já está tocando desde a revelação: segue
+      else if (r) { if (!som.tocar(p.id, { dur: r.dur })) som.tocar(cat.festa, { dur: 25 }); } // rápida: corta o suspense
       else som.tocar(cat.festa, { dur: 25 });
     }
     const chave = `${cat.v.id}|${p.id}`;

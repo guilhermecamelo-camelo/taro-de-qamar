@@ -6,8 +6,9 @@
 //      causos, entra à direita, na mesma tela. A música segue, sem reiniciar.
 // A música não repete e some aos poucos depois de "dur" segundos. Avançar para a próxima categoria corta o som.
 // Exceções: desdeTela1 (a música da categoria já toca na tela 1, sem suspense) e tela3 (outro áudio quando o pódio entra).
-// Categoria dos Clássicos sem roteiro (rolê, bar, acontecimento) é simples: título com suspense, depois o pódio
-// com uma das trilhas de pódio (audio/podio-teatro, -cinema ou -circo, em revezamento). Elas abrem a cerimônia; as do roteiro vêm depois, na ordem do roteiro.
+// Os blocos rápidos (rapido: true, no fim deste arquivo) têm só duas telas: título com suspense e o pódio com a música
+// da categoria. Rolê, bar e acontecimento abrem os Clássicos; as outras 15 vêm depois, na ordem do roteiro.
+// Categoria sem nada aqui usa uma das trilhas de pódio (audio/podio-teatro, -cinema ou -circo, em revezamento).
 // titulo: quando o nome no roteiro é outro que o da votação. No telão, os títulos do roteiro saem em caixa alta, como no PDF.
 // "cena" e "trilha" são só referência para quem gera as montagens e as músicas (ver MUSICAS.md).
 const ROTEIRO = {
@@ -87,4 +88,24 @@ const ROTEIRO = {
     cena: "A comemoração de Messi na Copa de 2022, com o vencedor de camisa da Argentina nos ombros dos jogadores, com a taça e confete dourado.",
     trilha: "I Will Always Love You",
   },
+
+  // ---------- Blocos rápidos (Didicos_Awards_2026_Roteiro_Blocos_Rapidos.pdf, do Dani) ----------
+  // rapido: só duas telas, título (com a tensão) e o pódio, que entra com a música da categoria (audio/ID.mp3).
+  // Sem montagem: nos Clássicos, os ícones; nos outros blocos, os bonecos.
+  role: { rapido: true, frase: "Algumas noites passam. Outras viram patrimônio dos Didicos.", dur: 25, trilha: "Tá Escrito (Grupo Revelação), direto no refrão" },
+  bar: { rapido: true, frase: "O reconhecimento máximo da Academia Didicana de Botecos.", dur: 25, trilha: "Saideira (Skank), direto no refrão" },
+  acontecimento: { rapido: true, frase: "O evento canônico dos Didicos em 2026.", dur: 30, trilha: "Viva La Vida (Coldplay), primeiro refrão" },
+  expulso: { rapido: true, dur: 25, trilha: "Eu Bebo Sim (Elizeth Cardoso), refrão" },
+  milionario: { rapido: true, dur: 25, trilha: "Billionaire (Travie McCoy e Bruno Mars), primeira frase" },
+  praia: { rapido: true, dur: 25, trilha: "Do Leme ao Pontal (Tim Maia), refrão" },
+  demitido: { rapido: true, dur: 25, trilha: "Metamorfose Ambulante (Raul Seixas), primeira frase" },
+  ilha: { rapido: true, dur: 25, trilha: "I Will Survive (Gloria Gaynor), primeiro refrão" },
+  reality: { rapido: true, dur: 25, trilha: "Vida Real (Paulo Ricardo, tema do BBB), guitarra da abertura" },
+  "proximo-pai": { rapido: true, dur: 25, trilha: "Baby Shark, primeira parte cantada" },
+  piramide: { rapido: true, dur: 25, trilha: "Tá Tranquilo, Tá Favorável (MC Bin Laden), refrão" },
+  "cem-milhoes": { rapido: true, dur: 25, trilha: "Não Quero Dinheiro (Tim Maia), refrão" },
+  pf: { rapido: true, dur: 25, trilha: "Tema de Missão Impossível, melodia de abertura" },
+  delacao: { rapido: true, dur: 25, trilha: "Amigo, Estou Aqui (Toy Story), primeira frase" },
+  contatos: { rapido: true, dur: 25, trilha: "International Love (Pitbull e Chris Brown), primeiro refrão" },
+  forbes: { rapido: true, dur: 25, trilha: "Paparazzi (Lady Gaga), primeiro refrão" },
 };

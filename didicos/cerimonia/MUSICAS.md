@@ -118,6 +118,48 @@ Usar o áudio original do Galvão, se tiver o arquivo. Se não tiver, gerar no E
 > Epic soul power ballad climax, instrumental pause then a huge female vocal enters on the final chorus with a key change, drums crash in, gospel choir. Start immediately on that explosive final chorus. Lyrics in Brazilian Portuguese:
 > "E eu… vou te amar pra sempre, irmão / no grupo, no bar e no coração / e eu… vou te amar até o fim / os Didicos inteiros cantando assim"
 
+## Blocos rápidos
+
+Do roteiro `Didicos_Awards_2026_Roteiro_Blocos_Rapidos.pdf`: título com suspense e depois o pódio, que entra com a música da categoria (corte em 25 s; 30 s no Acontecimento). Sem montagem. Geradas em 19/12, 30 s cada, com o volume igualado. Se faltar o arquivo, o pódio usa uma das trilhas de pódio.
+
+| Arquivo | Categoria | Referência do Dani |
+|---|---|---|
+| `role.mp3` | Rolê do ano | Tá Escrito |
+| `bar.mp3` | Bar do ano | Saideira |
+| `acontecimento.mp3` | Acontecimento do ano | Viva La Vida |
+| `expulso.mp3` | …ser expulso de um bar ou balada? | Eu Bebo Sim |
+| `milionario.mp3` | …ficar milionário e perder tudo? | Billionaire |
+| `praia.mp3` | …negócio duvidoso na praia? | Do Leme ao Pontal |
+| `demitido.mp3` | …ser demitido por falar o que não devia? | Metamorfose Ambulante |
+| `ilha.mp3` | …sobreviver numa ilha deserta? | I Will Survive |
+| `reality.mp3` | …ganhar um reality show? | Vida Real (tema do BBB) |
+| `proximo-pai.mp3` | …ser o próximo pai do grupo? | Baby Shark |
+| `piramide.mp3` | …montar um esquema de pirâmide? | Tá Tranquilo, Tá Favorável |
+| `cem-milhoes.mp3` | …esconder R$ 100 milhões? | Não Quero Dinheiro |
+| `pf.mp3` | …mentir para a PF? | Tema de Missão Impossível |
+| `delacao.mp3` | …delação premiada? | Amigo, Estou Aqui |
+| `contatos.mp3` | …ministro, sertanejo e sheik? | International Love |
+| `forbes.mp3` | …Forbes e noticiário policial? | Paparazzi |
+
+Prompts:
+
+- `role.mp3`: Uplifting Brazilian romantic pagode, male group vocals in harmony, cavaquinho, banjo, pandeiro, tantã and surdo, warm and celebratory, crowd clapping along. Start immediately on the main chorus, no intro. Lyrics in Brazilian Portuguese: "Tava escrito que essa noite ia ser lenda / van lotada, camisa e boné, ninguém se rende / seis botecos num dia só, que resenha / tem noite que passa, essa aqui virou patrimônio, ê-ê"
+- `bar.mp3`: Festive Brazilian 1990s pop rock with ska offbeat guitars and a bright horn section, male lead vocal, bar crowd singing along, raising glasses. Start directly on the chorus, no intro. Lyrics in Brazilian Portuguese: "Mais uma, só mais uma, a última da noite / o garçom já sabe o nome, já conhece o meu pedido / fecha a conta amanhã, hoje ninguém vai embora / desce a saideira, desce a saideira!"
+- `acontecimento.mp3`: Anthemic orchestral pop rock, instrumental with wordless choir. Driving staccato string section, big timpani and booming percussion, church bells, a huge crowd choir singing "oh-oh-oh", triumphant, historic and grand, like a coronation. Start immediately at the first chorus with strings and percussion, no intro.
+- `expulso.mp3`: Vintage Brazilian 1970s samba-canção with a sultry female vocal, cavaquinho, seven-string guitar, soft brushed percussion and a smoky bossa feel, bohemian bar atmosphere. Start immediately on the main chorus, no intro. Lyrics in Brazilian Portuguese: "Eu bebo, sim, e o segurança já me conhece / me põe pra fora e eu volto, que a noite não esquece / a porta é a da rua, mas o coração é do bar / me expulsa hoje, amanhã eu torno a voltar"
+- `milionario.mp3`: Laid-back sunny reggae pop with acoustic guitar, ukulele, light whistling and a smooth soulful male vocal, carefree and dreamy. Start immediately with the singing, no intro. Lyrics in Brazilian Portuguese: "Eu quero ser milionário, de iate e de mansão / capa de revista, jatinho e cartão / mas em dois anos, oh, já vendi o violão / tava rico na segunda, na terça, sem um tostão"
+- `praia.mp3`: Groovy 1970s Brazilian soul funk, punchy brass section, tight funky bass, wah guitar, a powerful raspy male soul vocal, sunny Rio beach vibe. Start directly on the main chorus, no intro. Lyrics in Brazilian Portuguese: "Larguei o escritório e fui pra beira-mar / abri um quiosque que ninguém sabe explicar / açaí com cripto, chopp e consórcio / da areia até o pontal, meu negócio é duvidoso, ô-ô"
+- `demitido.mp3`: 1970s Brazilian rock, strummed acoustic guitar with electric guitar fills, a raspy, defiant and philosophical male vocal, rebellious but playful. Start immediately with the first sung line, no intro. Lyrics in Brazilian Portuguese: "Eu prefiro falar o que penso a ficar calado / mandei no grupo da firma e saí demitido, coitado / hoje eu digo uma coisa, amanhã eu digo outra / mas o crachá, esse aí, já foi pra caixa e pra rua"
+- `ilha.mp3`: Classic late-1970s disco anthem, four-on-the-floor beat, lush strings, funky octave bass, piano chords, a powerful defiant female diva vocal. Start immediately at the first chorus with the full disco beat, no intro. Lyrics in Brazilian Portuguese: "Eu vou sobreviver, sem wi-fi e sem iFood / pesco com a mão, faço fogo, tô de boa, tô de boa / coqueiro é meu hotel, a areia é meu colchão / e se o barco não voltar, eu vou sobreviver, sim"
+- `reality.mp3`: Early-2000s Brazilian pop rock TV show opening theme, starts immediately with an iconic, catchy overdriven electric guitar riff, then a passionate male rock vocal, big drums, dramatic and anthemic. No intro before the guitar. Lyrics in Brazilian Portuguese: "Câmera ligada, a casa inteira vai te ver / paredão de domingo, o Brasil vai escolher / é a vida real, sem roteiro e sem perdão / o prêmio de um milhão tá na palma da mão"
+- `proximo-pai.mp3`: Super catchy children's song, bouncy ukulele and xylophone, hand claps, a cheerful sing-along with kids' choir, very simple repetitive chant. Start immediately with the first sung part, no intro. Lyrics in Brazilian Portuguese: "Papai, tu-ru-ru-ru-ru-ru / papai, tu-ru-ru-ru-ru-ru / fralda e mamadeira, tu-ru-ru-ru-ru-ru / o próximo papai é você!"
+- `piramide.mp3`: Brazilian funk ostentação, 130 BPM tamborzão beat, heavy 808 bass, a confident MC vocal with crowd hype shouts, flashy and cocky. Start immediately on the main chorus, no intro. Lyrics in Brazilian Portuguese: "Tá suave, tá rendendo, chama mais um pra base / cada um traz dois amigos, olha o topo da pirâmide / não é golpe, é negócio, multinível de verdade / o dinheiro sobe, sobe, e embaixo fica a saudade"
+- `cem-milhoes.mp3`: Groovy 1970s Brazilian soul, warm horns, funky bass and rhodes, a big charismatic raspy male soul vocal, playful and ironic. Start immediately on the main chorus, no intro. Lyrics in Brazilian Portuguese: "Eu não quero dinheiro, eu só quero um Pix / guardei cem milhões, mas tá tudo no paraíso fiscal / me empresta cinquenta, que eu te pago sexta / amigo é pra essas coisas, ô-ô, amigo é pra essas coisas"
+- `pf.mp3`: Classic 1960s spy TV theme, instrumental, in 5/4 time. Starts immediately with the tense pulsing bongo and bass ostinato and the famous-style sneaky flute and brass melody, sharp brass stabs, suspense and action, secret agent on a mission. No intro.
+- `delacao.mp3`: A warm, gentle piano-led singer-songwriter ballad with a friendly slightly raspy male vocal, upright bass, soft brushes, heartfelt and ironic tone. Start immediately with the first sung line, no intro. Lyrics in Brazilian Portuguese: "Amigo, eu tô aqui, do teu lado até o fim / mas o delegado perguntou e eu contei tudo, sim / entreguei a planilha, o print e o grupo do zap / amizade é pra sempre, mas a delação é premiada". The song should evoke the feeling of a heartfelt friendship anthem with a nostalgic and tender mood, without referencing any specific movie styles.
+- `contatos.mp3`: Energetic 2010s Latin EDM pop party anthem, four-on-the-floor, big synth drops, a smooth R&B male singer on the chorus and a hype male rapper, international jet-set vibe. Start immediately on the first chorus, no intro. Lyrics in Brazilian Portuguese: "De Brasília a Dubai, eu tenho um amigo em cada lugar / ministro no café, sertanejo no jantar / o sheik me liga, o jatinho vem buscar / amor internacional, ninguém sabe explicar"
+- `forbes.mp3`: Dark, glamorous late-2000s electropop, pulsing synths, camera-flash and shutter sound effects, a dramatic theatrical female pop vocal, obsessive and catchy. Start directly on the first chorus, no intro. Lyrics in Brazilian Portuguese: "Flash, flash, na capa da revista / segunda na Forbes, na sexta na delegacia / sorrio pra câmera do paparazzi e do camburão / a fama é a mesma, só muda a manchete, então"
+
 ## Montagens de IA
 
 Uma por categoria do roteiro. Usar a foto do vencedor como referência do rosto e salvar como `img/ID.jpg`.
