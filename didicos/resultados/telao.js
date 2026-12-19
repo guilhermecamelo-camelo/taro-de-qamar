@@ -182,7 +182,7 @@ const telao = (() => {
     el.append(tela);
     rodape = document.createElement("div");
     rodape.className = "rodape";
-    rodape.innerHTML = `<span class="dica">clique ou espaço: avança · ←: volta · P: pausa · M: corta a música · Esc: sai</span><button class="pausa" hidden></button>`;
+    rodape.innerHTML = `<span class="dica">clique ou espaço: avança · ←: volta · P: pausa · M: corta a música · Esc: sai</span><button class="pausa" hidden></button><button class="volta" aria-label="Voltar">◀</button><button class="avanca" aria-label="Avançar">▶</button>`;
     el.append(rodape);
     mostrar();
   }
@@ -361,7 +361,19 @@ const telao = (() => {
     el.id = "telao";
     tela = document.createElement("canvas");
     palco = podio(tela);
+    // No celular, o toque também é lido direto (touchend), porque o Safari do iPhone nem sempre entrega o click.
+    // O que chegar primeiro vale; o outro é ignorado por 700 ms. Botões têm o próprio click.
+    let toque = 0;
+    el.addEventListener("touchend", (e) => {
+      if (e.target.closest("button, iframe") || !passos.length) return;
+      if (Date.now() - toque < 700) return;
+      toque = Date.now(); ir(1);
+    }, { passive: true });
     el.addEventListener("click", (e) => {
+      if (e.target.closest(".volta")) { e.stopPropagation(); return ir(-1); }
+      if (e.target.closest(".avanca")) { e.stopPropagation(); return ir(1); }
+      if (!e.target.closest("button") && Date.now() - toque < 700) return;
+      if (!e.target.closest("button")) toque = Date.now();
       if (e.target.closest(".pausa")) { e.stopPropagation(); return som.pausar(); }
       if (e.target.closest(".seguir")) { e.stopPropagation(); return ir(1); }
       if (passos.length) ir(1);
