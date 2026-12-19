@@ -229,6 +229,7 @@ function desenhar(porVotacao = dados) {
     <a href="#" class="${visao === "tabela" ? "ativo" : ""}" data-visao="tabela">📋 Tabela</a>
     <a href="#" data-telao="1">📺 Telão</a>
     <a href="../analytics/${ensaio ? "?demo=1" : ""}">📊 Analytics</a>
+    <a href="../numeros/" target="_blank">📈 Em números</a>
     <i></i>
     ${COM_CATEGORIAS.map((v) => `<a href="#v-${v.id}">${v.icone} ${esc(v.titulo)}</a>`).join("")}`;
   document.getElementById("saida").innerHTML = `
